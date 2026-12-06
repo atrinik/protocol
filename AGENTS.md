@@ -13,8 +13,12 @@
   merge, exact-revision checks and complete source-release preparation. Cargo and
   repository semantic-release versions remain independent. `policy/crate-release.json`
   owns the public allowlist, workflow identity, required checks and immutable
-  historical lineage. Keep the existing 0.1.0 and 0.2.0 pins unchanged; a future
-  source version updates its candidate declaration in the same reviewed change.
+  historical lineage. Keep the existing 0.1.0 and 0.2.0 pins unchanged. `Cargo.toml`
+  alone carries the source crate version; when `crate_prepare.py check-version`
+  requires a bump, apply `crate_prepare.py bump-version` in the same reviewed change.
+  A library's embedded `Cargo.lock` is not release content. Release workflow pins
+  ignore only allowlisted action commit updates; any other edit to `release.yml`
+  or `publish-crate.yml` updates its expected digest in the same reviewed change.
   Generated release manifests record actual revisions/digests, never predicted pins.
 - GP1 is not the numeric C/Python registry in `atrinik/classic/protocol`. Do
   not add classic IDs, MAP2/ADS compatibility, C/Python bindings, or a dual

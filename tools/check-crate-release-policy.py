@@ -18,8 +18,27 @@ PUBLISH_WORKFLOW = WORKFLOWS / "publish-crate.yml"
 BOOTSTRAP_CHECK = ROOT / "tools" / "check-crate-publication.py"
 SOURCE_WORKFLOW = WORKFLOWS / "release.yml"
 PACKAGE_SCRIPT = ROOT / "tools" / "package-release.sh"
-EXPECTED_SOURCE_WORKFLOW_SHA256 = "818d6584dc464997c8fb1021243159ceac2096a8d73d186462930fc7fc904d29"
-EXPECTED_PUBLICATION_WORKFLOW_SHA256 = "b0491b93c39cb1b58e73afff2ac49a9aea8854a53c1de2df04a66ca639ffe58a"
+# SHA-256 of each release workflow after pinned_workflow_digest() replaces every
+# pinned action commit (and its version comment) with PINNED_ACTION_PLACEHOLDER.
+EXPECTED_SOURCE_WORKFLOW_SHA256 = "e0548cac9cf54c1c7958f362834bf1453b43b9a493a4b177ef0ea6c09c78d60d"
+EXPECTED_PUBLICATION_WORKFLOW_SHA256 = "fd40b1068088817bffc9588dde93c103fd7c0691387d7dd3c93d9968ef77489e"
+# The only actions each release workflow may use, always as a full commit pin.
+PINNED_ACTIONS = {
+    "release.yml": {
+        "actions/attest-build-provenance", "actions/checkout", "actions/download-artifact",
+        "actions/setup-go", "actions/setup-node", "actions/upload-artifact",
+    },
+    "publish-crate.yml": {"actions/checkout", "rust-lang/crates-io-auth-action"},
+}
+# One complete `uses:` line as Dependabot writes it: a 40-hex commit and an
+# optional version comment, the only parts it rewrites on an action update.
+ACTION_PIN = re.compile(
+    r"(?P<prefix> *(?:- )?uses: )(?P<action>[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_./-]+)?)"
+    r"@[0-9a-f]{40}(?: # v[0-9]+(?:\.[0-9]+){0,2})?"
+)
+# Anything shaped like a `uses` key: plain, quoted, spaced or in a flow mapping.
+USES_KEY = re.compile(r"""(?:^|[\s{,])["']?uses["']?\s*:""")
+PINNED_ACTION_PLACEHOLDER = "PINNED"
 EXPECTED_WORKFLOWS = {
     "dependency-review.yml", "pr-title.yml", "release.yml", "validate.yml",
     "publish-crate.yml", "crate-release-reconcile.yml",
@@ -77,6 +96,30 @@ def workflow_permissions(text: str) -> list[str] | None:
     return entries
 
 
+def pinned_workflow_digest(path: Path) -> str:
+    """Require allowlisted full-SHA action pins, then hash the workflow without them.
+
+    Only a `uses:` line that is exactly an allowlisted action at a 40-hex commit
+    is normalized, keeping its indentation and action identity. Every other byte
+    (permissions, steps, env, run scripts, comments) stays in the hash, so any
+    change other than an action commit bump still needs a reviewed re-pin.
+    """
+    # Decode without newline translation so the hash covers the exact bytes.
+    lines = path.read_bytes().decode("utf-8").split("\n")
+    allowed = PINNED_ACTIONS[path.name]
+    for index, line in enumerate(lines):
+        pin = ACTION_PIN.fullmatch(line)
+        if pin is None:
+            if USES_KEY.search(line):
+                raise SystemExit(f"{path.name} must pin each action to a full commit SHA"
+                                 f" with at most a '# vX.Y.Z' comment: {line.strip()}")
+            continue
+        if pin["action"] not in allowed:
+            raise SystemExit(f"unreviewed action in {path.name}: {pin['action']}")
+        lines[index] = pin["prefix"] + pin["action"] + "@" + PINNED_ACTION_PLACEHOLDER
+    return hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()
+
+
 def check_source_read_token(text: str, script: str) -> None:
     start, end = text.find("\n  package:\n"), text.find("\n  attest:\n")
     if start < 0 or end < start:
@@ -113,25 +156,16 @@ def main() -> None:
     release = load_json(RELEASE_POLICY)
     workspace = tomllib.loads((ROOT / "Cargo.toml").read_text())
     workspace_version = workspace["workspace"]["package"]["version"]
-    candidate_path = ROOT / "policy" / "rust-crate-candidate.json"
-    if workspace_version != release["version"]:
-        if not candidate_path.is_file():
-            raise SystemExit("unpublished crate requires explicit candidate policy")
-        manifest = tomllib.loads((ROOT / "crates/atrinik-protocol/Cargo.toml").read_text())
-        if manifest["package"].get("publish") != ["crates-io"]:
-            raise SystemExit("prepared crate manifest must restrict publish to crates-io")
-        candidate = load_json(candidate_path)
-        expected_candidate = {
-            "schema_version": 1, "name": release["name"],
-            "version": workspace_version, "base_published_version": release["version"],
-            "status": "unpublished", "publication": "reviewed-automatic-publication",
-        }
-        if candidate != expected_candidate or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", workspace_version):
-            raise SystemExit("unpublished crate candidate policy changed")
-        if tuple(map(int, workspace_version.split("."))) <= tuple(map(int, release["version"].split("."))):
-            raise SystemExit("unpublished crate must advance the immutable published version")
-    elif candidate_path.exists():
-        raise SystemExit("published crate cannot be relabeled as an unpublished candidate")
+    # The Cargo manifest is the only source of the crate version. Whether a version
+    # needs a bump, or may be reused, is decided by crate_prepare.py check-version
+    # and by preparation against the owning archive, not by a policy copy.
+    manifest = tomllib.loads((ROOT / "crates/atrinik-protocol/Cargo.toml").read_text())
+    if manifest["package"].get("publish") != ["crates-io"]:
+        raise SystemExit("prepared crate manifest must restrict publish to crates-io")
+    if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", workspace_version):
+        raise SystemExit("crate version must be MAJOR.MINOR.PATCH")
+    if tuple(map(int, workspace_version.split("."))) <= tuple(map(int, release["version"].split("."))):
+        raise SystemExit("crate version must advance the immutable published version")
 
     expected_published = {
         key: release[key]
@@ -156,9 +190,10 @@ def main() -> None:
     if not PUBLISH_WORKFLOW.is_file():
         raise SystemExit("reviewed publication workflow is required")
     # Fence the complete reviewed job/step/permission graph, not substrings that
-    # could overlook a YAML placement or expression change. A workflow edit
-    # requires changing this anchor and its independent policy review together.
-    if hashlib.sha256(PUBLISH_WORKFLOW.read_bytes()).hexdigest() != EXPECTED_PUBLICATION_WORKFLOW_SHA256:
+    # could overlook a YAML placement or expression change. Any edit other than
+    # an allowlisted action's commit pin requires changing this anchor and its
+    # independent policy review together.
+    if pinned_workflow_digest(PUBLISH_WORKFLOW) != EXPECTED_PUBLICATION_WORKFLOW_SHA256:
         raise SystemExit("reviewed publication workflow changed")
     if BOOTSTRAP_CHECK.exists():
         raise SystemExit("one-time bootstrap checker must remain removed")
@@ -173,11 +208,12 @@ def main() -> None:
 
     check_source_read_token(SOURCE_WORKFLOW.read_text(encoding="utf-8"),
                             PACKAGE_SCRIPT.read_text(encoding="utf-8"))
+    source_workflow_reviewed = pinned_workflow_digest(SOURCE_WORKFLOW) == EXPECTED_SOURCE_WORKFLOW_SHA256
     for workflow in workflow_paths:
         text = workflow.read_text(encoding="utf-8")
         for fragment in FORBIDDEN_WORKFLOW_FRAGMENTS:
             if (workflow == SOURCE_WORKFLOW and fragment == "id-token: write"
-                    and hashlib.sha256(workflow.read_bytes()).hexdigest() == EXPECTED_SOURCE_WORKFLOW_SHA256):
+                    and source_workflow_reviewed):
                 continue
             if workflow != PUBLISH_WORKFLOW and fragment in text:
                 raise SystemExit(

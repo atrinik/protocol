@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import signal
 import subprocess
 import tempfile
 import tomllib
@@ -70,62 +71,21 @@ def pending(config):
     return any((name, version) not in existing for name, version in versions(config).items())
 
 
-def locked_dependencies(lock_text, name):
-    """Return the Cargo.lock graph reachable from one workspace crate.
-
-    Cargo trims a packaged crate's Cargo.lock to this graph. The workspace graph
-    also follows the crate's dev-dependency edges and optional features enabled
-    by other members, so it can only over-approximate the packaged lock. All
-    top-level sections other than the package list are compared verbatim.
-    """
-    lock = tomllib.loads(lock_text)
-    packages = lock.get('package', [])
-    R.require(isinstance(packages, list) and all(isinstance(entry, dict) for entry in packages), 'Cargo.lock package list')
-
-    def resolve(reference):
-        R.require(isinstance(reference, str), 'Cargo.lock dependency reference')
-        parts = reference.split(' ', 2)
-        source = None
-        if len(parts) == 3:
-            R.require(parts[2].startswith('(') and parts[2].endswith(')'), 'Cargo.lock dependency source')
-            source = parts[2][1:-1]
-        found = [entry for entry in packages if entry.get('name') == parts[0]
-                 and (len(parts) == 1 or entry.get('version') == parts[1])
-                 and (source is None or entry.get('source') == source)]
-        R.require(len(found) == 1, 'Cargo.lock dependency must resolve to exactly one package')
-        return found[0]
-
-    roots = [entry for entry in packages if entry.get('name') == name and 'source' not in entry]
-    R.require(len(roots) == 1, 'published crate must be exactly one Cargo.lock workspace package')
-    graph, pending = {}, roots
-    while pending:
-        entry = pending.pop()
-        key = R.canonical(entry)
-        if key not in graph:
-            graph[key] = entry
-            pending.extend(resolve(reference) for reference in entry.get('dependencies', []))
-    # Keep every other top-level section (format version, [metadata] and future
-    # tables) so lockfile data Cargo may carry into the package still counts.
-    return R.canonical({key: value for key, value in lock.items() if key != 'package'}), sorted(graph)
-
-
-def check_version(config, base):
+def check_version(config, base, enforce=True):
+    """Return the crates whose packaged inputs changed without a version bump."""
     R.require(R.SHA.fullmatch(base), 'base must be immutable revision')
     git('cat-file', '-e', base + '^{commit}')
     # First onboarding has no previous public-package policy. Real preparation
     # still compares every coordinate against public release/registry history.
     if subprocess.run(['git', 'cat-file', '-e', base + ':policy/crate-release.json'],
                       cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode:
-        return
+        return []
     previous = json.loads(git('show', base + ':policy/crate-release.json'))
     previous_names = {row['name']: row for row in previous['crates']}
     current_versions = versions(config)
     changed = set(git('diff', '--name-only', base, '--').splitlines())
     old_workspace = tomllib.loads(git('show', base + ':Cargo.toml')).get('workspace', {}).get('package', {})
-    # A lockfile-only change matters when it reaches a published crate's graph;
-    # preparation still compares complete packaged content with the owning archive.
-    old_lock = git('show', base + ':Cargo.lock') if 'Cargo.lock' in changed else None
-    new_lock = (ROOT / 'Cargo.lock').read_text() if 'Cargo.lock' in changed else None
+    unbumped = []
     for row in config['crates']:
         if row['name'] not in previous_names:
             continue
@@ -136,12 +96,101 @@ def check_version(config, base):
             old_version = old_workspace['version']
         version = current_versions[row['name']]
         R.require(tuple(map(int, version.split('.'))) >= tuple(map(int, old_version.split('.'))), 'crate version moved backward')
+        # A library's embedded Cargo.lock is not release content (see
+        # R.owned_content_digest), so a lockfile-only change needs no bump.
         package_changed = (row['path'] != prior['path'] or config['toolchain'] != previous['toolchain']
             or any(path.startswith((row['path'] + '/', prior['path'] + '/', '.cargo/')) for path in changed)
             or bool(changed & {'Cargo.toml', 'rust-toolchain', 'rust-toolchain.toml'})
-            or (new_lock is not None
-                and locked_dependencies(old_lock, prior['name']) != locked_dependencies(new_lock, row['name'])))
-        R.require(not package_changed or version != old_version, 'package content changed without reviewed version bump')
+            or ('Cargo.lock' in changed and binary_crate(row['path'], ROOT)))
+        if package_changed and version == old_version:
+            unbumped.append(row['name'])
+    R.require(not enforce or not unbumped, 'package content changed without reviewed version bump')
+    return unbumped
+
+
+def binary_crate(path, root):
+    """Source-tree form of R.binary_target, so check-version agrees with preparation."""
+    directory = root / path
+    manifest = tomllib.loads((directory / 'Cargo.toml').read_text())
+    sources = [file.relative_to(directory).as_posix() for file in (directory / 'src').rglob('*')]
+    return R.binary_target(manifest, sources)
+
+
+def bump_version(config, base, root=ROOT):
+    """Apply the patch bump that check-version requires, if it requires one.
+
+    Public crates share the workspace version, so this advances
+    [workspace.package].version, every internal =VERSION constraint and the
+    workspace entries in Cargo.lock together. The result is still reviewed in the PR.
+    """
+    if not check_version(config, base, enforce=False):
+        return None
+    manifest_path, lock_path = root / 'Cargo.toml', root / 'Cargo.lock'
+    manifest = manifest_path.read_text()
+    workspace = tomllib.loads(manifest).get('workspace', {}).get('package', {})
+    for crate in config['crates']:
+        package = tomllib.loads((root / crate['path'] / 'Cargo.toml').read_text())['package']
+        R.require(package['version'] == {'workspace': True}, 'automatic bump requires workspace version inheritance')
+    old = workspace['version']
+    major, minor, patch = map(int, old.split('.'))
+    new = f'{major}.{minor}.{patch + 1}'
+    lines, section = [], None
+    for line in manifest.splitlines(keepends=True):
+        stripped = line.strip()
+        if stripped.startswith('['):
+            section = stripped
+        elif section == '[workspace.package]' and stripped == f'version = "{old}"':
+            line = line.replace(f'"{old}"', f'"{new}"')
+        elif section == '[workspace.dependencies]' and 'path = "' in line:
+            line = line.replace(f'version = "={old}"', f'version = "={new}"')
+        lines.append(line)
+    updated = ''.join(lines)
+    R.require(tomllib.loads(updated)['workspace']['package']['version'] == new, 'workspace version rewrite')
+    blocks = lock_path.read_text().split('\n\n')
+    for index, block in enumerate(blocks):
+        if block.startswith('[[package]]') and '\nsource = ' not in block:
+            blocks[index] = block.replace(f'\nversion = "{old}"', f'\nversion = "{new}"', 1)
+    lock = '\n\n'.join(blocks)
+    locked = {(entry.get('name'), entry.get('version')) for entry in tomllib.loads(lock).get('package', [])
+              if 'source' not in entry}
+    R.require(all((crate['name'], new) in locked for crate in config['crates']), 'Cargo.lock version rewrite')
+    publish_together({manifest_path: updated.encode(), lock_path: lock.encode()})
+    return old, new
+
+
+def publish_together(outputs):
+    """Replace every file in outputs, or none of them.
+
+    All outputs are staged and synced beside their destinations first. The
+    renames then run with SIGINT/SIGTERM held, and a failed rename restores the
+    files already replaced, so cancellation leaves the old or the new set.
+    """
+    staged, published = {}, []
+    try:
+        for path, data in outputs.items():
+            descriptor, name = tempfile.mkstemp(prefix='.' + path.name + '.', dir=path.parent)
+            staged[path] = Path(name)
+            with os.fdopen(descriptor, 'wb') as handle:
+                handle.write(data)
+                handle.flush()
+                os.fsync(handle.fileno())
+            os.chmod(name, path.stat().st_mode & 0o7777)
+        originals = {path: path.read_bytes() for path in outputs}
+        held = signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGINT, signal.SIGTERM})
+        try:
+            for path, name in staged.items():
+                os.replace(name, path)
+                published.append(path)
+        except BaseException:
+            for path in published:
+                path.write_bytes(originals[path])
+            raise
+        finally:
+            signal.pthread_sigmask(signal.SIG_SETMASK, held)
+    finally:
+        for path, name in staged.items():
+            if path not in published:
+                name.unlink(missing_ok=True)
 
 
 def write_exact(path, data):
@@ -152,15 +201,18 @@ def write_exact(path, data):
 
 
 def old_content(config, entry):
+    """Owned content of the authenticated original archive of a published coordinate."""
     if isinstance(entry, dict):
         release = R.api(config, 'releases/tags/' + entry['source_tag'])
         data = R.asset_bytes(config, release, entry['asset'])
         R.require(R.digest(data) == entry['sha256'], 'historical artifact changed')
-        return R.content_digest(R.archive(data, entry['name'], entry['version']))
+        return R.owned_content_digest(R.archive(data, entry['name'], entry['version']))
     release, manifest, row, _ = entry
     data = R.asset_bytes(config, release, row['asset'])
+    # The manifest's content_sha256 still binds the exact original archive,
+    # including its Cargo.lock; only the reuse comparison below may ignore it.
     R.verify_archive(row, data, manifest['revision'])
-    return row['content_sha256']
+    return R.owned_content_digest(R.archive(data, row['name'], row['version']))
 
 
 def prepare(config, tag, output, archives=None, dry_run=False):
@@ -225,9 +277,11 @@ def prepare(config, tag, output, archives=None, dry_run=False):
                 continue
             key = (name, version)
             if key in previous:
-                R.require(old_content(config, previous[key]) == row['content_sha256'], 'owned crate version has changed package contents')
+                R.require(old_content(config, previous[key]) == R.owned_content_digest(files),
+                          'owned crate version has changed package contents')
                 # Verification used the complete staged graph. A later source
-                # release must not attach this version with new VCS metadata.
+                # release must not attach this version with new VCS metadata or,
+                # for a library, a newer Cargo.lock: the original bytes stay published.
                 if archives is not None:
                     (archives / asset).unlink()
                 continue
@@ -245,7 +299,7 @@ def prepare(config, tag, output, archives=None, dry_run=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('operation', choices=['check-version', 'prepare', 'pending'])
+    parser.add_argument('operation', choices=['check-version', 'bump-version', 'prepare', 'pending'])
     parser.add_argument('--base'); parser.add_argument('--source-tag')
     parser.add_argument('--output', type=Path); parser.add_argument('--archives', type=Path)
     parser.add_argument('--dry-run', action='store_true')
@@ -253,6 +307,9 @@ def main():
     config = R.policy()
     if args.operation == 'check-version':
         check_version(config, args.base)
+    elif args.operation == 'bump-version':
+        bumped = bump_version(config, args.base)
+        print(json.dumps({'bumped': bumped is not None, 'from': bumped and bumped[0], 'to': bumped and bumped[1]}))
     elif args.operation == 'pending':
         print(json.dumps({'pending': pending(config)}))
     else:

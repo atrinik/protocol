@@ -54,7 +54,6 @@ jq empty \
   schema/metaserver-directory-v2.schema.json \
   schema/metaserver-game-publisher-v2.schema.json \
   schema/metaserver-classic-publisher-v3.schema.json \
-  policy/rust-crate-candidate.json \
   fixtures/framing.json \
   fixtures/metaserver-directory-v1.json \
   fixtures/metaserver-directory-v1/*.json \
@@ -128,12 +127,9 @@ assert value["source_tag"] == "v0.0.0"
 assert value["crates"][0]["name"] == "atrinik-protocol"
 PYTHON
 
-# Published artifact policy remains immutable while source advances a
-# separately validated, explicitly unpublished candidate.
+# Published artifact policy remains immutable; the Cargo manifest alone names
+# the source crate version, which the policy check requires to advance past it.
 python3 tools/check-crate-release-policy.py
-if [[ "$(jq -er '.version' policy/rust-crate-release.json)" != "${protocol_crate_version}" ]]; then
-  test "$(jq -er '.version' policy/rust-crate-candidate.json)" = "${protocol_crate_version}"
-fi
 protocol_crate_release=$(jq -er '.repository_release' \
   policy/rust-crate-release.json)
 protocol_crate_revision=$(jq -er '.revision' policy/rust-crate-release.json)

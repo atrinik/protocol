@@ -171,9 +171,9 @@ After one-time Trusted Publishing setup, a reviewed Cargo version bump publishes
 without a second release approval. Repository semantic-release versions remain
 independent. `policy/crate-release.json` defines the public crate allowlist,
 required source checks, workflow/environment identity and historical pins.
-`policy/rust-crate-candidate.json` accompanies a new source version in the same PR;
-future candidates use `reviewed-automatic-publication`. No post-release policy PR
-is needed to copy a checksum back into source.
+`[workspace.package].version` in `Cargo.toml` is the only copy of the source crate
+version; no policy file repeats it, and no post-release policy PR is needed to copy
+a checksum back into source.
 
 The read-only source job plans the next repository version, runs the aggregate,
 packages the public crate graph twice and builds the extracted archives. Only its
@@ -186,10 +186,12 @@ once and hands it only to `crate_prepare.py`, which strips it again before Cargo
 packages or verifies the crate graph. It emits
 `crate-release.json` with actual source revision, source tag, inventory, registry
 metadata, archive SHA-256 and a content checksum excluding only VCS metadata.
-Changed package content with a reused Cargo version fails. Historical 0.1.0 and
-0.2.0 retain their original bytes; unchanged versions are omitted from subsequent
-source releases. A pending publish set forces at least a patch source release
-even when ordinary commit rules would otherwise skip it.
+A reused Cargo version must match its owning archive apart from VCS metadata and,
+for a library, its embedded `Cargo.lock`; any other difference fails. Historical
+0.1.0 and 0.2.0 and every later version retain their original bytes; unchanged
+versions are omitted from subsequent source releases. A pending publish set
+forces at least a patch source release even when ordinary commit rules would
+otherwise skip it.
 Maintenance branches keep their ordinary source/binary releases, but their real
 publication manifests contain no registry coordinates and omit registry crate
 assets. Only mainline preparation may establish a crate's owning source release;
@@ -260,10 +262,32 @@ python3 tools/crate_prepare.py prepare --dry-run --source-tag v0.0.0 --output /t
 python3 -m unittest tools.test_crate_release
 ```
 
-`check-version` counts a `Cargo.lock`-only change as package content only when it
-changes the locked graph reachable from a published crate, so dependency updates
-confined to unpublished workspace tools need no crate version bump. Preparation
-still compares the complete packaged content with the owning archive.
+`check-version` requires a Cargo version bump when a published crate's directory,
+the root `Cargo.toml`, a `rust-toolchain` file, `.cargo/`, or the crate's policy
+path or toolchain changes. A library's embedded `Cargo.lock` is not release
+content, so a lockfile-only change, such as most Cargo Dependabot updates, needs
+no bump. The published archive then keeps its original `Cargo.lock`; library
+consumers resolve their own graph, and dependency, licence and source checks
+still run on the repository lockfile. A crate with a binary target keeps
+`Cargo.lock` as content, in `check-version` and in preparation. When a bump is
+required, one command applies it:
+
+```sh
+python3 tools/crate_prepare.py bump-version --base BASE_COMMIT
+```
+
+It advances `[workspace.package].version` by one patch step together with the
+workspace entries in `Cargo.lock`, prints the old and new versions, and changes
+nothing when no bump is required. Commit its result in the same reviewed change.
+
+`tools/check-crate-release-policy.py` pins `release.yml` and `publish-crate.yml`
+by a SHA-256 taken after it replaces each `uses: OWNER/REPO@COMMIT` line's 40-hex
+commit and `# vX.Y.Z` comment with a placeholder. Every `uses:` in these files
+must be a full commit pin of an action the file already uses: tags, branches,
+other reference forms and new actions fail. An action commit update as Dependabot
+writes it keeps the pin. Any other edit (permissions, steps, environment, run
+scripts or action identity) updates the expected digest in the same reviewed
+change, and changes under `.github/` still need code-owner review.
 
 The dry-run manifest is preparation evidence only. Live publication requires a
 clean reviewed revision, complete immutable source release and configured identity.

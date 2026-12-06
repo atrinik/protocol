@@ -72,25 +72,6 @@ def make_archive(members=None, special=None):
     return output.getvalue()
 
 
-CRATES_IO = 'registry+https://github.com/rust-lang/crates.io-index'
-
-
-def lockfile(sha2=('0.11.0',), bytes_version='1.12.1', example_dependencies=('prost',), version=4, metadata=''):
-    """Workspace lock with a published crate and an unpublished conformance tool."""
-    def package(name, package_version, dependencies=(), registry=True):
-        lines = ['[[package]]', f'name = "{name}"', f'version = "{package_version}"']
-        if registry:
-            lines += [f'source = "{CRATES_IO}"', f'checksum = "{R.digest(f"{name}@{package_version}".encode())}"']
-        if dependencies:
-            lines.append('dependencies = [' + ', '.join(f'"{item}"' for item in dependencies) + ']')
-        return '\n'.join(lines)
-    packages = [package('example', '0.1.0', example_dependencies, registry=False),
-                package('rendezvous-conformance', '0.0.0', ('hmac', 'sha2'), registry=False),
-                package('prost', '0.14.4', ('bytes',)), package('bytes', bytes_version),
-                package('hmac', '0.13.0')] + [package('sha2', item) for item in sha2]
-    return f'version = {version}\n\n' + '\n\n'.join(packages) + '\n' + metadata
-
-
 def row():
     data = make_archive()
     contents = R.archive(data, 'example', '0.1.0')
@@ -174,6 +155,28 @@ class ArchiveTests(unittest.TestCase):
         self.assertEqual(R.content_digest(value), original)
         value['Cargo.lock'] += b'\n# dependency graph changed\n'
         self.assertNotEqual(R.content_digest(value), original)
+
+    def test_owned_content_ignores_a_library_lockfile_only(self):
+        value = files(); original = R.owned_content_digest(value)
+        value['.cargo_vcs_info.json'] = b'different revision'
+        value['Cargo.lock'] += b'\n# dependency graph changed\n'
+        self.assertEqual(R.owned_content_digest(value), original)
+        self.assertNotEqual(R.content_digest(value), R.content_digest(files()))
+        for name, data in (('src/lib.rs', b'pub fn changed() {}\n'), ('Cargo.toml', files()['Cargo.toml'] + b'# changed\n'),
+                           ('src/extra.rs', b'')):
+            with self.subTest(name=name):
+                self.assertNotEqual(R.owned_content_digest(dict(files(), **{name: data})), original)
+
+    def test_owned_content_keeps_a_binary_crate_lockfile(self):
+        for case, extra in (('bin table', {'Cargo.toml': files()['Cargo.toml'] + b'[[bin]]\nname="tool"\npath="src/tool.rs"\n'}),
+                            ('main source', {'src/main.rs': b'fn main() {}\n'}),
+                            ('bin directory', {'src/bin/tool.rs': b'fn main() {}\n'})):
+            with self.subTest(case=case):
+                value = dict(files(), **extra); original = R.owned_content_digest(value)
+                value['.cargo_vcs_info.json'] = b'different revision'
+                self.assertEqual(R.owned_content_digest(value), original)
+                value['Cargo.lock'] += b'\n# dependency graph changed\n'
+                self.assertNotEqual(R.owned_content_digest(value), original)
 
     def test_locked_git_dependency_rejected(self):
         entry, _ = row(); contents = files()
@@ -544,6 +547,57 @@ class BoundaryTests(unittest.TestCase):
             self.assertFalse((output / entry['asset']).exists())
             known.assert_not_called()
 
+    def test_reused_library_version_ignores_only_its_embedded_lockfile(self):
+        def snapshot(contents):
+            data = make_archive(contents)
+            unpacked = R.archive(data, 'example', '0.1.0')
+            return {'name': 'example', 'version': '0.1.0', 'path': 'crates/example', 'asset': 'example-0.1.0.crate',
+                    'sha256': R.digest(data), 'content_sha256': R.content_digest(unpacked),
+                    'inventory': sorted(unpacked), 'metadata': R.metadata(unpacked, 'example', '0.1.0')}, data
+
+        def newer_lock(contents):
+            return dict(contents, **{'Cargo.lock': contents['Cargo.lock'].replace(b'"1.2.0"', b'"1.2.1"')})
+
+        binary = dict(files(), **{'Cargo.toml': files()['Cargo.toml'] + b'[[bin]]\nname="tool"\npath="src/main.rs"\n',
+                                  'src/main.rs': b'fn main() {}\n'})
+        cases = (('library lockfile', files(), newer_lock(files()), None, True),
+                 ('historical library lockfile', files(), newer_lock(files()), None, False),
+                 ('library source', files(), dict(files(), **{'src/lib.rs': b'pub fn other() {}\n'}), 'changed package contents', True),
+                 ('binary lockfile', binary, newer_lock(binary), 'changed package contents', True))
+        for case, old_contents, new_contents, error, automatic in cases:
+            old_row, old_data = snapshot(old_contents)
+            _, new_data = snapshot(new_contents)
+            self.assertNotEqual(old_data, new_data)
+            previous = ((({'tag_name': 'v1.0.0'}, {'revision': REVISION}, old_row, 'c' * 64)) if automatic else
+                        {'name': 'example', 'version': '0.1.0', 'source_tag': 'v1.0.0', 'revision': REVISION,
+                         'asset': 'example-0.1.0.crate', 'sha256': old_row['sha256']})
+
+            def command(argv, **_):
+                if argv[0] == 'cargo':
+                    target = Path(argv[argv.index('--target-dir') + 1]) / 'package'
+                    target.mkdir(parents=True)
+                    (target / old_row['asset']).write_bytes(new_data)
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as temporary, \
+                 patch.dict(os.environ, {'ATRINIK_RELEASE_BRANCH': 'main'}, clear=True), \
+                 patch.object(P, 'versions', return_value={'example': '0.1.0'}), \
+                 patch.object(P, 'known', return_value={('example', '0.1.0'): previous}), \
+                 patch.object(P, 'git', side_effect=lambda *args: REVISION if args[0] == 'rev-parse' else ''), \
+                 patch.object(P.subprocess, 'run', side_effect=command), \
+                 patch.object(R, 'api', return_value={'tag_name': 'v1.0.0'}), \
+                 patch.object(R, 'asset_bytes', return_value=old_data) as original, \
+                 patch.object(R, 'registry_state') as registry:
+                output = Path(temporary)
+                if error:
+                    with self.assertRaisesRegex(ValueError, error):
+                        P.prepare(CONFIG, 'v1.0.1', output, archives=output)
+                else:
+                    manifest = P.prepare(CONFIG, 'v1.0.1', output, archives=output)
+                    # The original archive stays the published bytes; nothing is re-attached.
+                    self.assertEqual(manifest['crates'], [])
+                    self.assertFalse((output / old_row['asset']).exists())
+                original.assert_called_once()
+                registry.assert_not_called()
+
     def test_version_gate_covers_policy_path_toolchain_and_cargo_config(self):
         for change in ('path', 'toolchain', 'rust-toolchain.toml', '.cargo/config.toml'):
             config = copy.deepcopy(CONFIG)
@@ -566,44 +620,96 @@ class BoundaryTests(unittest.TestCase):
                 with patch.object(P, 'versions', return_value={'example': '0.1.1'}):
                     P.check_version(config, REVISION)
 
-    def check_lockfile_change(self, current, version='0.1.0'):
+    def check_lockfile_change(self, version='0.1.0', sources=None, manifest=''):
         def git(*args):
             if args[0] == 'diff': return 'Cargo.lock'
             if args[0] == 'cat-file': return ''
             if args[1].endswith(':policy/crate-release.json'): return json.dumps(CONFIG)
             if args[1] == REVISION + ':Cargo.toml': return '[workspace.package]\nversion="0.1.0"\n'
-            if args[1] == REVISION + ':Cargo.lock': return lockfile().strip()
             return '[package]\nversion="0.1.0"\n'
         with tempfile.TemporaryDirectory() as temporary, patch.object(P, 'ROOT', Path(temporary)), \
              patch.object(P, 'git', side_effect=git), patch.object(P.subprocess, 'run') as command, \
              patch.object(P, 'versions', return_value={'example': version}):
-            (Path(temporary) / 'Cargo.lock').write_text(current)
+            crate = Path(temporary) / 'crates/example'
+            (crate / 'src').mkdir(parents=True)
+            (crate / 'Cargo.toml').write_text('[package]\nname = "example"\nversion.workspace = true\n' + manifest)
+            for name in ('src/lib.rs', *(sources or ())):
+                (crate / name).parent.mkdir(parents=True, exist_ok=True)
+                (crate / name).write_text('')
             command.return_value.returncode = 0
-            P.check_version(CONFIG, REVISION)
+            return P.check_version(CONFIG, REVISION)
 
-    def test_version_gate_ignores_lockfile_changes_outside_published_crate_graph(self):
-        # Mirrors a dev-only sha2 update in an unpublished workspace member.
-        self.check_lockfile_change(lockfile(sha2=('0.11.1',)))
-        self.check_lockfile_change(lockfile())
+    def test_version_gate_ignores_library_lockfile_changes(self):
+        # A library's embedded Cargo.lock is not release content, wherever the
+        # lockfile change lands in its dependency graph.
+        self.assertEqual(self.check_lockfile_change(), [])
 
-    def test_version_gate_counts_lockfile_changes_inside_published_crate_graph(self):
-        for case, current in (
-                ('transitive dependency', lockfile(bytes_version='1.12.2')),
-                ('new dependency edge', lockfile(example_dependencies=('prost', 'sha2'))),
-                ('lockfile format', lockfile(version=5)),
-                ('top-level metadata', lockfile(metadata='\n[metadata]\nnote = "preserved"\n'))):
+    def test_version_gate_counts_lockfile_changes_for_binary_crates(self):
+        for case, sources, manifest in (('bin table', (), '[[bin]]\nname = "tool"\npath = "src/tool.rs"\n'),
+                                        ('main source', ('src/main.rs',), ''),
+                                        ('bin directory', ('src/bin/tool.rs',), '')):
             with self.subTest(case=case):
                 with self.assertRaisesRegex(ValueError, 'without reviewed version bump'):
-                    self.check_lockfile_change(current)
-                self.check_lockfile_change(current, version='0.1.1')
+                    self.check_lockfile_change(sources=sources, manifest=manifest)
+                self.assertEqual(self.check_lockfile_change('0.1.1', sources, manifest), [])
 
-    def test_version_gate_rejects_unresolvable_lockfile_graph(self):
-        for case, current in (
-                ('ambiguous bare reference', lockfile(sha2=('0.10.9', '0.11.1'), example_dependencies=('prost', 'sha2'))),
-                ('missing package', lockfile(example_dependencies=('prost', 'absent'))),
-                ('missing published crate', lockfile().replace('name = "example"', 'name = "renamed"'))):
-            with self.subTest(case=case), self.assertRaisesRegex(ValueError, 'exactly one'):
-                self.check_lockfile_change(current, version='0.1.1')
+    def test_bump_version_advances_workspace_constraints_and_lock_together(self):
+        manifest = ('[workspace]\nmembers = ["crates/example", "tools/tool"]\n\n[workspace.package]\nversion = "0.1.0"\n\n'
+                    '[workspace.dependencies]\nexample = { path = "crates/example", version = "=0.1.0" }\n'
+                    'serde = { version = "=0.1.0" }\n')
+        lock = ('version = 4\n\n[[package]]\nname = "example"\nversion = "0.1.0"\n\n'
+                '[[package]]\nname = "serde"\nversion = "0.1.0"\nsource = "registry+https://github.com/rust-lang/crates.io-index"\n\n'
+                '[[package]]\nname = "tool"\nversion = "0.0.0"\n')
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / 'crates/example').mkdir(parents=True)
+            (root / 'crates/example/Cargo.toml').write_text('[package]\nname = "example"\nversion.workspace = true\n')
+            (root / 'Cargo.toml').write_text(manifest)
+            (root / 'Cargo.lock').write_text(lock)
+            with patch.object(P, 'check_version', return_value=[]) as check:
+                self.assertIsNone(P.bump_version(CONFIG, REVISION, root=root))
+                check.assert_called_once_with(CONFIG, REVISION, enforce=False)
+            self.assertEqual((root / 'Cargo.toml').read_text(), manifest)
+            with patch.object(P, 'check_version', return_value=['example']):
+                self.assertEqual(P.bump_version(CONFIG, REVISION, root=root), ('0.1.0', '0.1.1'))
+            self.assertEqual((root / 'Cargo.toml').read_text(), manifest.replace(
+                'version = "0.1.0"', 'version = "0.1.1"').replace('path = "crates/example", version = "=0.1.0"',
+                                                                  'path = "crates/example", version = "=0.1.1"'))
+            # Registry packages and other workspace versions stay unchanged.
+            self.assertEqual((root / 'Cargo.lock').read_text(),
+                             lock.replace('name = "example"\nversion = "0.1.0"', 'name = "example"\nversion = "0.1.1"'))
+            # A lockfile without the published crate's workspace entry changes nothing.
+            (root / 'Cargo.lock').write_text((root / 'Cargo.lock').read_text().replace('name = "example"', 'name = "renamed"'))
+            bumped, renamed = (root / 'Cargo.toml').read_text(), (root / 'Cargo.lock').read_text()
+            with patch.object(P, 'check_version', return_value=['example']), \
+                 self.assertRaisesRegex(ValueError, 'Cargo.lock version rewrite'):
+                P.bump_version(CONFIG, REVISION, root=root)
+            self.assertEqual(((root / 'Cargo.toml').read_text(), (root / 'Cargo.lock').read_text()), (bumped, renamed))
+            (root / 'crates/example/Cargo.toml').write_text('[package]\nname = "example"\nversion = "0.1.1"\n')
+            with patch.object(P, 'check_version', return_value=['example']), \
+                 self.assertRaisesRegex(ValueError, 'workspace version inheritance'):
+                P.bump_version(CONFIG, REVISION, root=root)
+
+    def test_publish_together_restores_every_output_when_a_rename_fails(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / 'Cargo.toml').write_text('old manifest')
+            (root / 'Cargo.lock').write_text('old lock')
+            replace, calls = os.replace, []
+
+            def fail_second(source, destination):
+                calls.append(destination)
+                if len(calls) == 2:
+                    raise OSError('injected rename failure')
+                replace(source, destination)
+
+            with patch.object(P.os, 'replace', side_effect=fail_second), self.assertRaises(OSError):
+                P.publish_together({root / 'Cargo.toml': b'new manifest', root / 'Cargo.lock': b'new lock'})
+            self.assertEqual((root / 'Cargo.toml').read_text(), 'old manifest')
+            self.assertEqual((root / 'Cargo.lock').read_text(), 'old lock')
+            self.assertEqual(sorted(path.name for path in root.iterdir()), ['Cargo.lock', 'Cargo.toml'])
+            P.publish_together({root / 'Cargo.toml': b'new manifest', root / 'Cargo.lock': b'new lock'})
+            self.assertEqual((root / 'Cargo.lock').read_text(), 'new lock')
 
     def test_actions_source_ref_cannot_be_overridden_and_read_token_not_in_build(self):
         with patch.dict(os.environ, {'GITHUB_ACTIONS': 'true', 'GITHUB_REF': 'refs/heads/1.0.x',
