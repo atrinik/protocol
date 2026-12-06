@@ -5,10 +5,12 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import tomllib
 import unittest
 
 
@@ -25,7 +27,6 @@ class CrateReleasePolicyTests(unittest.TestCase):
             "AGENTS.md",
             "Cargo.toml",
             "crates/atrinik-protocol/Cargo.toml",
-            "policy/rust-crate-candidate.json",
             "README.md",
             "policy/rust-crate-publishing.json",
             "policy/rust-crate-release.json",
@@ -70,21 +71,18 @@ class CrateReleasePolicyTests(unittest.TestCase):
                 path.write_text(original.replace('publish = ["crates-io"]', setting))
                 self.assert_rejected("manifest must restrict publish to crates-io")
 
-    def test_rejects_candidate_publication(self) -> None:
-        path = self.root / "policy/rust-crate-candidate.json"
-        candidate = json.loads(path.read_text())
-        candidate["publication"] = "enabled"
-        path.write_text(json.dumps(candidate))
-        self.assert_rejected("candidate policy changed")
-
-    def test_rejects_missing_candidate(self) -> None:
-        (self.root / "policy/rust-crate-candidate.json").unlink()
-        self.assert_rejected("requires explicit candidate policy")
-
     def test_rejects_reusing_published_version(self) -> None:
         path = self.root / "Cargo.toml"
-        path.write_text(path.read_text().replace('version = "0.2.2"', 'version = "0.1.0"'))
-        self.assert_rejected("cannot be relabeled")
+        original = path.read_text()
+        current = f'version = "{tomllib.loads(original)["workspace"]["package"]["version"]}"'
+        published = json.loads((self.root / "policy/rust-crate-release.json").read_text())["version"]
+        self.assertEqual(original.count(current), 1)
+        for version in (published, "0.0.1"):
+            with self.subTest(version=version):
+                path.write_text(original.replace(current, f'version = "{version}"'))
+                self.assert_rejected("crate version must advance the immutable published version")
+        path.write_text(original.replace(current, 'version = "1.0"'))
+        self.assert_rejected("crate version must be MAJOR.MINOR.PATCH")
 
     def test_rejects_policy_drift(self) -> None:
         path = self.root / "policy" / "rust-crate-publishing.json"
@@ -111,7 +109,6 @@ class CrateReleasePolicyTests(unittest.TestCase):
             ("needs: automatic-verify", "needs: []"),
             ("persist-credentials: false", "persist-credentials: true"),
             ("ref: ${{ github.sha }}", "ref: main"),
-            ("3268eb413133e2960fa4ae0e963ca76380c54cd9", "v1"),
             ("contents: read", "contents: write"),
             ("id: upload", "id: other-upload"),
             ("!cancelled() && (steps.upload.outcome == 'success' || steps.upload.outcome == 'failure')", "success()"),
@@ -122,6 +119,149 @@ class CrateReleasePolicyTests(unittest.TestCase):
                 self.assertIn(old, original)
                 path.write_text(original.replace(old, new))
                 self.assert_rejected("reviewed publication workflow changed")
+
+    def pinned_actions(self, name: str) -> list[re.Match[str]]:
+        text = (self.root / ".github/workflows" / name).read_text(encoding="utf-8")
+        pins = list(re.finditer(r"uses: ([^@\s]+)@([0-9a-f]{40}) # (v[0-9.]+)\n", text))
+        self.assertTrue(pins)
+        return pins
+
+    def test_action_commit_bumps_keep_the_reviewed_pins(self) -> None:
+        # Dependabot rewrites only the commit and its version comment.
+        for name in ("release.yml", "publish-crate.yml"):
+            path = self.root / ".github/workflows" / name
+            original = path.read_text(encoding="utf-8")
+            pins = self.pinned_actions(name)
+            for pin in pins:
+                with self.subTest(workflow=name, action=pin[1]):
+                    path.write_text(original.replace(pin[0], f"uses: {pin[1]}@{'f' * 40} # v99.1.0\n"),
+                                    encoding="utf-8")
+                    result = self.run_check()
+                    self.assertEqual(result.returncode, 0, result.stderr)
+            changed = original
+            for pin in pins:
+                changed = changed.replace(pin[0], f"uses: {pin[1]}@{'e' * 40} # v100\n")
+            path.write_text(changed, encoding="utf-8")
+            result = self.run_check()
+            self.assertEqual(result.returncode, 0, result.stderr)
+            path.write_text(original, encoding="utf-8")
+
+    def test_rejects_action_refs_that_are_not_full_commit_pins(self) -> None:
+        for name in ("release.yml", "publish-crate.yml"):
+            path = self.root / ".github/workflows" / name
+            original = path.read_text(encoding="utf-8")
+            pin = self.pinned_actions(name)[0]
+            sha = pin[2]
+            for case, changed in (
+                ("tag", original.replace(pin[0], f"uses: {pin[1]}@v1\n", 1)),
+                ("branch", original.replace(pin[0], f"uses: {pin[1]}@main\n", 1)),
+                ("short commit", original.replace(pin[0], f"uses: {pin[1]}@{sha[:12]} # {pin[3]}\n", 1)),
+                ("uppercase commit", original.replace(sha, sha.upper(), 1)),
+                ("unexpected comment", original.replace(pin[0], f"uses: {pin[1]}@{sha} # {pin[3]} reviewed\n", 1)),
+                ("quoted key", original.replace(pin[0], f'"uses": {pin[1]}@v1\n', 1)),
+                ("flow mapping", original.replace("    steps:\n", f"    steps:\n      - {{uses: {pin[1]}@v1}}\n", 1)),
+                ("local action", original.replace(pin[0], "uses: ./.github/actions/local\n", 1)),
+                ("docker action", original.replace(pin[0], "uses: docker://alpine:3\n", 1)),
+            ):
+                with self.subTest(workflow=name, case=case):
+                    self.assertNotEqual(changed, original)
+                    path.write_text(changed, encoding="utf-8")
+                    self.assert_rejected(f"{name} must pin each action to a full commit SHA")
+            path.write_text(original, encoding="utf-8")
+
+    def test_rejects_unreviewed_action_repositories(self) -> None:
+        for name, other in (("release.yml", "rust-lang/crates-io-auth-action"),
+                            ("publish-crate.yml", "actions/setup-node")):
+            path = self.root / ".github/workflows" / name
+            original = path.read_text(encoding="utf-8")
+            pin = self.pinned_actions(name)[-1]
+            for case, changed in (
+                ("renamed owner", original.replace(pin[0], f"uses: fork/{pin[1].split('/')[1]}@{pin[2]} # {pin[3]}\n", 1)),
+                ("action subpath", original.replace(pin[0], f"uses: {pin[1]}/nested@{pin[2]} # {pin[3]}\n", 1)),
+                ("action from the other release workflow",
+                 original.replace(pin[0], f"uses: {other}@{pin[2]} # {pin[3]}\n", 1)),
+                ("new pinned step", original.replace(pin[0], pin[0] + f"      - uses: actions/cache@{pin[2]} # v5.0.0\n", 1)),
+            ):
+                with self.subTest(workflow=name, case=case):
+                    self.assertNotEqual(changed, original)
+                    path.write_text(changed, encoding="utf-8")
+                    self.assert_rejected(f"unreviewed action in {name}")
+            path.write_text(original, encoding="utf-8")
+
+    def test_changes_beside_action_commits_still_need_a_reviewed_pin(self) -> None:
+        for name, expected, cases in (
+            ("publish-crate.yml", "reviewed publication workflow changed", (
+                ("permission", "      checks: read\n      attestations: read\n      id-token: write\n",
+                 "      checks: write\n      attestations: read\n      id-token: write\n"),
+                ("run line", "python3 tools/crate_release.py upload", "python3 tools/crate_release.py upload --force"),
+                ("step option", "      - id: auth\n", "      - id: auth\n        continue-on-error: true\n"),
+            )),
+            ("release.yml", "disabled registry capability in release.yml: id-token: write", (
+                ("permission", "      attestations: write\n", "      attestations: write\n      packages: write\n"),
+                ("run line", "        run: tools/validate.sh\n", "        run: tools/validate.sh || true\n"),
+                ("action input", "          node-version: 24.18.1\n", "          node-version: 24.18.2\n"),
+            )),
+        ):
+            path = self.root / ".github/workflows" / name
+            original = path.read_text(encoding="utf-8")
+            pin = self.pinned_actions(name)[0]
+            cases += (("allowlisted action in a new step", pin[0], pin[0] + "      - " + pin[0]),)
+            for case, old, new in cases:
+                with self.subTest(workflow=name, case=case):
+                    self.assertIn(old, original)
+                    path.write_text(original.replace(old, new, 1), encoding="utf-8")
+                    self.assert_rejected(expected)
+            path.write_text(original, encoding="utf-8")
+
+    def test_rearranged_pins_and_line_endings_change_the_digest(self) -> None:
+        release = (self.root / ".github/workflows/release.yml").read_text(encoding="utf-8")
+        publish = (self.root / ".github/workflows/publish-crate.yml").read_text(encoding="utf-8")
+        node, go = (re.search(r"      - uses: actions/setup-%s@[^\n]*\n        with:\n          [^\n]*\n" % name, release)[0]
+                    for name in ("node", "go"))
+        node_sha, go_sha = (re.search(r"actions/setup-%s@([0-9a-f]{40})" % name, release)[1] for name in ("node", "go"))
+        attest_checkout = "          ref: ${{ needs.package.outputs.revision }}\n          persist-credentials: false\n"
+        # The release job's setup-node step, moved into the attest job.
+        node_moved = (release[:release.rindex(node)] + release[release.rindex(node) + len(node):]).replace(
+            attest_checkout, attest_checkout + node, 1)
+        checkout_sha, auth_sha = (re.search(r"%s@([0-9a-f]{40})" % name, publish)[1]
+                                  for name in ("actions/checkout", "rust-lang/crates-io-auth-action"))
+        auth = re.search(r"      - id: auth\n        uses: [^\n]*\n", publish)[0]
+        verify = "      - run: >-\n          python3 tools/crate_release.py verify"
+        publish_job = publish.index("  automatic-publish:\n")
+        for name, expected, cases in (
+            ("release.yml", "disabled registry capability in release.yml: id-token: write", (
+                ("action identities swapped", release.replace(f"setup-node@{node_sha}", "\0").replace(
+                    f"setup-go@{go_sha}", f"setup-node@{go_sha}").replace("\0", f"setup-go@{node_sha}"), False),
+                ("pin steps reordered", release.replace(node + go, go + node, 1), True),
+                ("pin step moved to another job", node_moved, True),
+                ("carriage return on a non-uses line", release.replace("permissions:\n", "permissions:\r\n", 1), True),
+            )),
+            ("publish-crate.yml", "reviewed publication workflow changed", (
+                ("action identities swapped", publish.replace(f"actions/checkout@{checkout_sha}", "\0", 1).replace(
+                    f"rust-lang/crates-io-auth-action@{auth_sha}", f"actions/checkout@{auth_sha}").replace(
+                        "\0", f"rust-lang/crates-io-auth-action@{checkout_sha}"), False),
+                ("pin step moved before verification", publish[:publish_job] + publish[publish_job:].replace(auth, "", 1).replace(
+                    verify, auth + verify, 1), True),
+                ("pin step moved to another job", publish[:publish_job].replace(verify, auth + verify, 1)
+                 + publish[publish_job:].replace(auth, "", 1), True),
+                ("carriage return on a non-uses line", publish.replace("permissions:\n", "permissions:\r\n", 1), True),
+            )),
+        ):
+            path = self.root / ".github/workflows" / name
+            original = path.read_text(encoding="utf-8")
+            for case, changed, rearranged in cases:
+                with self.subTest(workflow=name, case=case):
+                    self.assertNotEqual(changed, original)
+                    if rearranged:
+                        # Same lines, only moved or re-terminated: no content was edited.
+                        self.assertEqual(sorted(changed.replace("\r", "").split("\n")), sorted(original.split("\n")))
+                    path.write_bytes(changed.encode("utf-8"))
+                    self.assert_rejected(expected)
+            # CRLF throughout leaves no `uses:` line in the exact pin form.
+            path.write_bytes(original.replace("\n", "\r\n").encode("utf-8"))
+            with self.subTest(workflow=name, case="CRLF file"):
+                self.assert_rejected(f"{name} must pin each action to a full commit SHA")
+            path.write_text(original, encoding="utf-8")
 
     def test_rejects_any_unreviewed_workflow(self) -> None:
         path = self.root / ".github" / "workflows" / "other.yml"
