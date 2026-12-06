@@ -16,7 +16,8 @@
   historical lineage. Keep the existing 0.1.0 and 0.2.0 pins unchanged. `Cargo.toml`
   alone carries the source crate version; when `crate_prepare.py check-version`
   requires a bump, apply `crate_prepare.py bump-version` in the same reviewed change.
-  A library's embedded `Cargo.lock` is not release content. Release workflow pins
+  A library's embedded `Cargo.lock` is not release content; a crate with a binary or
+  example target keeps it. Release workflow pins
   ignore only allowlisted action commit updates; any other edit to `release.yml`
   or `publish-crate.yml` updates its expected digest in the same reviewed change.
   Generated release manifests record actual revisions/digests, never predicted pins.

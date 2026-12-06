@@ -170,7 +170,9 @@ class ArchiveTests(unittest.TestCase):
     def test_owned_content_keeps_a_binary_crate_lockfile(self):
         for case, extra in (('bin table', {'Cargo.toml': files()['Cargo.toml'] + b'[[bin]]\nname="tool"\npath="src/tool.rs"\n'}),
                             ('main source', {'src/main.rs': b'fn main() {}\n'}),
-                            ('bin directory', {'src/bin/tool.rs': b'fn main() {}\n'})):
+                            ('bin directory', {'src/bin/tool.rs': b'fn main() {}\n'}),
+                            ('example table', {'Cargo.toml': files()['Cargo.toml'] + b'[[example]]\nname="demo"\npath="examples/demo.rs"\n'}),
+                            ('example source', {'examples/demo.rs': b'fn main() {}\n'})):
             with self.subTest(case=case):
                 value = dict(files(), **extra); original = R.owned_content_digest(value)
                 value['.cargo_vcs_info.json'] = b'different revision'
@@ -647,7 +649,9 @@ class BoundaryTests(unittest.TestCase):
     def test_version_gate_counts_lockfile_changes_for_binary_crates(self):
         for case, sources, manifest in (('bin table', (), '[[bin]]\nname = "tool"\npath = "src/tool.rs"\n'),
                                         ('main source', ('src/main.rs',), ''),
-                                        ('bin directory', ('src/bin/tool.rs',), '')):
+                                        ('bin directory', ('src/bin/tool.rs',), ''),
+                                        ('example table', (), '[[example]]\nname = "demo"\npath = "examples/demo.rs"\n'),
+                                        ('example directory', ('examples/demo.rs',), '')):
             with self.subTest(case=case):
                 with self.assertRaisesRegex(ValueError, 'without reviewed version bump'):
                     self.check_lockfile_change(sources=sources, manifest=manifest)

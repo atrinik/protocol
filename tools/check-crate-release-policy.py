@@ -102,7 +102,10 @@ def pinned_workflow_digest(path: Path) -> str:
     Only a `uses:` line that is exactly an allowlisted action at a 40-hex commit
     is normalized, keeping its indentation and action identity. Every other byte
     (permissions, steps, env, run scripts, comments) stays in the hash, so any
-    change other than an action commit bump still needs a reviewed re-pin.
+    change other than an action commit bump still needs a reviewed re-pin. This is
+    a line-text rule, not a YAML parser: a `uses` key spelling USES_KEY does not
+    recognise (an escaped quoted key, an explicit `? uses` key) is not normalized,
+    so it stays in the hash as written.
     """
     # Decode without newline translation so the hash covers the exact bytes.
     lines = path.read_bytes().decode("utf-8").split("\n")

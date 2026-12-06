@@ -213,6 +213,56 @@ class CrateReleasePolicyTests(unittest.TestCase):
                     self.assert_rejected(expected)
             path.write_text(original, encoding="utf-8")
 
+    def test_rearranged_pins_and_line_endings_change_the_digest(self) -> None:
+        release = (self.root / ".github/workflows/release.yml").read_text(encoding="utf-8")
+        publish = (self.root / ".github/workflows/publish-crate.yml").read_text(encoding="utf-8")
+        node, go = (re.search(r"      - uses: actions/setup-%s@[^\n]*\n        with:\n          [^\n]*\n" % name, release)[0]
+                    for name in ("node", "go"))
+        node_sha, go_sha = (re.search(r"actions/setup-%s@([0-9a-f]{40})" % name, release)[1] for name in ("node", "go"))
+        attest_checkout = "          ref: ${{ needs.package.outputs.revision }}\n          persist-credentials: false\n"
+        # The release job's setup-node step, moved into the attest job.
+        node_moved = (release[:release.rindex(node)] + release[release.rindex(node) + len(node):]).replace(
+            attest_checkout, attest_checkout + node, 1)
+        checkout_sha, auth_sha = (re.search(r"%s@([0-9a-f]{40})" % name, publish)[1]
+                                  for name in ("actions/checkout", "rust-lang/crates-io-auth-action"))
+        auth = re.search(r"      - id: auth\n        uses: [^\n]*\n", publish)[0]
+        verify = "      - run: >-\n          python3 tools/crate_release.py verify"
+        publish_job = publish.index("  automatic-publish:\n")
+        for name, expected, cases in (
+            ("release.yml", "disabled registry capability in release.yml: id-token: write", (
+                ("action identities swapped", release.replace(f"setup-node@{node_sha}", "\0").replace(
+                    f"setup-go@{go_sha}", f"setup-node@{go_sha}").replace("\0", f"setup-go@{node_sha}"), False),
+                ("pin steps reordered", release.replace(node + go, go + node, 1), True),
+                ("pin step moved to another job", node_moved, True),
+                ("carriage return on a non-uses line", release.replace("permissions:\n", "permissions:\r\n", 1), True),
+            )),
+            ("publish-crate.yml", "reviewed publication workflow changed", (
+                ("action identities swapped", publish.replace(f"actions/checkout@{checkout_sha}", "\0", 1).replace(
+                    f"rust-lang/crates-io-auth-action@{auth_sha}", f"actions/checkout@{auth_sha}").replace(
+                        "\0", f"rust-lang/crates-io-auth-action@{checkout_sha}"), False),
+                ("pin step moved before verification", publish[:publish_job] + publish[publish_job:].replace(auth, "", 1).replace(
+                    verify, auth + verify, 1), True),
+                ("pin step moved to another job", publish[:publish_job].replace(verify, auth + verify, 1)
+                 + publish[publish_job:].replace(auth, "", 1), True),
+                ("carriage return on a non-uses line", publish.replace("permissions:\n", "permissions:\r\n", 1), True),
+            )),
+        ):
+            path = self.root / ".github/workflows" / name
+            original = path.read_text(encoding="utf-8")
+            for case, changed, rearranged in cases:
+                with self.subTest(workflow=name, case=case):
+                    self.assertNotEqual(changed, original)
+                    if rearranged:
+                        # Same lines, only moved or re-terminated: no content was edited.
+                        self.assertEqual(sorted(changed.replace("\r", "").split("\n")), sorted(original.split("\n")))
+                    path.write_bytes(changed.encode("utf-8"))
+                    self.assert_rejected(expected)
+            # CRLF throughout leaves no `uses:` line in the exact pin form.
+            path.write_bytes(original.replace("\n", "\r\n").encode("utf-8"))
+            with self.subTest(workflow=name, case="CRLF file"):
+                self.assert_rejected(f"{name} must pin each action to a full commit SHA")
+            path.write_text(original, encoding="utf-8")
+
     def test_rejects_any_unreviewed_workflow(self) -> None:
         path = self.root / ".github" / "workflows" / "other.yml"
         path.write_text("name: Other\n", encoding="utf-8")

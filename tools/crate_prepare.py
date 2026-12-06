@@ -113,6 +113,8 @@ def binary_crate(path, root):
     directory = root / path
     manifest = tomllib.loads((directory / 'Cargo.toml').read_text())
     sources = [file.relative_to(directory).as_posix() for file in (directory / 'src').rglob('*')]
+    if (directory / 'examples').exists():
+        sources.append('examples/')
     return R.binary_target(manifest, sources)
 
 

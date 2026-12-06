@@ -268,8 +268,10 @@ path or toolchain changes. A library's embedded `Cargo.lock` is not release
 content, so a lockfile-only change, such as most Cargo Dependabot updates, needs
 no bump. The published archive then keeps its original `Cargo.lock`; library
 consumers resolve their own graph, and dependency, licence and source checks
-still run on the repository lockfile. A crate with a binary target keeps
-`Cargo.lock` as content, in `check-version` and in preparation. When a bump is
+still run on the repository lockfile. A crate with a binary or example target
+(`[[bin]]` or `[[example]]`, `src/main.rs`, `src/bin/` or `examples/`) keeps
+`Cargo.lock` as content, in `check-version` and in preparation, because
+`cargo install --locked` reads the packaged lockfile. When a bump is
 required, one command applies it:
 
 ```sh
@@ -281,12 +283,18 @@ workspace entries in `Cargo.lock`, prints the old and new versions, and changes
 nothing when no bump is required. Commit its result in the same reviewed change.
 
 `tools/check-crate-release-policy.py` pins `release.yml` and `publish-crate.yml`
-by a SHA-256 taken after it replaces each `uses: OWNER/REPO@COMMIT` line's 40-hex
-commit and `# vX.Y.Z` comment with a placeholder. Every `uses:` in these files
-must be a full commit pin of an action the file already uses: tags, branches,
-other reference forms and new actions fail. An action commit update as Dependabot
-writes it keeps the pin. Any other edit (permissions, steps, environment, run
-scripts or action identity) updates the expected digest in the same reviewed
+by a SHA-256 taken after it replaces the 40-hex commit and `# vX.Y.Z` comment of
+each `uses: OWNER/REPO@COMMIT` line with a placeholder. Each line it recognises
+as a `uses` key (plain, quoted, spaced or in a flow mapping) must be a full
+commit pin of an action the file already uses: tags, branches, other reference
+forms and new actions fail. This is a line-text rule, not a YAML parser. Any
+other line, including a `uses` key spelling it does not recognise (such as an
+escaped quoted key or an explicit `? uses` key), is not normalized and stays in
+the pinned digest as written. An action commit update as Dependabot writes it
+keeps the pin. Any other edit (permissions, steps, environment, run scripts,
+action identity or key spelling) changes the digest: `publish-crate.yml` then
+fails the check, and while `release.yml` keeps `id-token: write` so does
+`release.yml`. Such an edit updates the expected digest in the same reviewed
 change, and changes under `.github/` still need code-owner review.
 
 The dry-run manifest is preparation evidence only. Live publication requires a

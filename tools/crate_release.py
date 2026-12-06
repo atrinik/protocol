@@ -407,8 +407,9 @@ def content_digest(files):
 
 
 def binary_target(manifest, paths):
-    """Fail closed: a [[bin]] table, src/main.rs or anything under src/bin/ counts."""
-    return 'bin' in manifest or any(path == 'src/main.rs' or path.startswith('src/bin/') for path in paths)
+    """Fail closed: [[bin]] or [[example]] tables, src/main.rs, src/bin/ or examples/ count."""
+    return ('bin' in manifest or 'example' in manifest
+            or any(path == 'src/main.rs' or path.startswith(('src/bin/', 'examples/')) for path in paths))
 
 
 def owned_content_digest(files):
@@ -416,8 +417,8 @@ def owned_content_digest(files):
 
     Cargo ignores a dependency's embedded Cargo.lock, so a lockfile-only change to a
     library needs no new version and the original archive stays the published bytes.
-    `cargo install --locked` uses a binary's lockfile, so a crate with a binary
-    target keeps Cargo.lock as content.
+    `cargo install --locked` (also with --example) uses the packaged lockfile, so a
+    crate with a binary or example target keeps Cargo.lock as content.
     """
     excluded = {'.cargo_vcs_info.json'}
     if not binary_target(tomllib.loads(files['Cargo.toml'].decode()), files):
