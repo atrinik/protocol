@@ -401,8 +401,30 @@ def archive(data, name, version):
 
 
 def content_digest(files):
+    """Exact archive content for manifest integrity; ignores only VCS metadata."""
     return digest(canonical([[name, len(data), digest(data)] for name, data in sorted(files.items())
                              if name != '.cargo_vcs_info.json']))
+
+
+def binary_target(manifest, paths):
+    """Fail closed: [[bin]] or [[example]] tables, src/main.rs, src/bin/ or examples/ count."""
+    return ('bin' in manifest or 'example' in manifest
+            or any(path == 'src/main.rs' or path.startswith(('src/bin/', 'examples/')) for path in paths))
+
+
+def owned_content_digest(files):
+    """Content a published coordinate must keep: content_digest without a library's Cargo.lock.
+
+    Cargo ignores a dependency's embedded Cargo.lock, so a lockfile-only change to a
+    library needs no new version and the original archive stays the published bytes.
+    `cargo install --locked` (also with --example) uses the packaged lockfile, so a
+    crate with a binary or example target keeps Cargo.lock as content.
+    """
+    excluded = {'.cargo_vcs_info.json'}
+    if not binary_target(tomllib.loads(files['Cargo.toml'].decode()), files):
+        excluded.add('Cargo.lock')
+    return digest(canonical([[name, len(data), digest(data)] for name, data in sorted(files.items())
+                             if name not in excluded]))
 
 
 def string(value, nullable=False):

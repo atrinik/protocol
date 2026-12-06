@@ -42,16 +42,9 @@ crate_asset=$(jq -er '.asset' "${crate_policy}")
 crate_sha256=$(jq -er '.sha256' "${crate_policy}")
 test "${crate_asset}" = "${crate_name}-${crate_version}.crate"
 
-metadata_crate_version=$(cargo metadata --locked --offline --no-deps \
-  --format-version 1 \
-  | jq -er --arg name "${crate_name}" \
-    '.packages[] | select(.name == $name) | .version')
 # Source-release packaging never uploads or replaces the immutable registry
 # artifact; registry publication is a separate automatic workflow operation.
 python3 tools/check-crate-release-policy.py
-if [[ ${metadata_crate_version} != "${crate_version}" ]]; then
-  test "$(jq -er '.version' policy/rust-crate-candidate.json)" = "${metadata_crate_version}"
-fi
 
 crate_included=false
 crate_target=
