@@ -37,8 +37,10 @@ cmp LICENSE crates/atrinik-protocol/LICENSE
 tools/check-dependencies.sh
 tools/test-check-dependencies.sh
 python3 tools/check-crate-release-policy.py
-# Protocol validation runs the upstream action tag check as its own step, which
-# fails closed. Locally it needs the network, so it is skipped when offline.
+# The upstream action tag check needs the network. In GitHub Actions, Protocol
+# validation runs it as its own fail-closed step on every PR and main push, so
+# this script (also run by release.yml's package job) leaves it to that step.
+# Locally it runs here and skips its lookups when GitHub cannot be reached.
 if [[ ${GITHUB_ACTIONS:-} != true ]]; then
   python3 tools/check-action-tag-pins.py --allow-offline
 fi

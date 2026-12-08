@@ -306,9 +306,14 @@ exist only in a fork of an action repository under the upstream name, so
 `https://github.com/OWNER/REPO` without inherited Git configuration and requires
 `refs/tags/vX.Y.Z`, peeled when annotated, to be exactly the pinned commit. A
 commit that is not that tag, a tag that exists only in a fork and an unreachable
-upstream all fail. `Protocol validation` runs it as its own step; local
-`tools/validate.sh` runs it with `--allow-offline`, which still enforces the
-comment rule but skips the lookups when GitHub cannot be reached.
+upstream all fail. `Protocol validation` runs it as its own step on every pull
+request and main push, and the required check carries that result to merge;
+`tools/validate.sh` leaves it to that step under GitHub Actions, including in
+`release.yml`. Locally `tools/validate.sh` runs it with `--allow-offline`, which
+still enforces the comment rule but skips the remaining lookups when git cannot
+get an answer from GitHub (a DNS, connection, TLS or HTTP error, or a timeout).
+The check relies on its scripts under `tools/` as much as on the workflows, and
+the `/.github/` code-owner rule does not cover `tools/`.
 
 The dry-run manifest is preparation evidence only. Live publication requires a
 clean reviewed revision, complete immutable source release and configured identity.

@@ -12,7 +12,8 @@ when annotated) to exactly COMMIT. A floating major or minor tag such as `v8`
 moves with each upstream release, so the comment must be a full `vX.Y.Z`.
 
 It needs the network. Protocol validation in CI runs it as is and fails closed;
-`--allow-offline` (local tools/validate.sh) skips it when GitHub is unreachable.
+`--allow-offline` (local tools/validate.sh) skips the remaining lookups when git
+cannot get an answer from GitHub (DNS, connection, TLS or HTTP error, timeout).
 The comment rules are checked first and fail even then.
 """
 
@@ -71,12 +72,15 @@ def workflow_pins(path: Path) -> tuple[list[tuple[int, re.Match[str]]], list[str
     return pins, problems
 
 
-def git_environment() -> dict[str, str]:
+def git_environment(workdir: str) -> dict[str, str]:
     # Ask the public upstream URL exactly as written: no repository, global or
     # system configuration (insteadOf rewrites, credential helpers, the checkout
-    # token) and no prompt for a repository that does not exist.
+    # token) and no prompt for a repository that does not exist. The ceiling
+    # stops git from finding a repository that encloses the temporary directory,
+    # and the C locale keeps the "unable to access" message untranslated.
     environment = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
-    environment.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull, GIT_TERMINAL_PROMPT="0")
+    environment.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull, GIT_TERMINAL_PROMPT="0",
+                       GIT_CEILING_DIRECTORIES=os.path.dirname(workdir), LC_ALL="C", LANGUAGE="")
     return environment
 
 
@@ -87,7 +91,7 @@ def resolve_tag(repository: str, tag: str, workdir: str) -> str | None:
     try:
         result = subprocess.run(
             ["git", "ls-remote", url, ref, ref + "^{}"],
-            cwd=workdir, env=git_environment(), capture_output=True, text=True,
+            cwd=workdir, env=git_environment(workdir), capture_output=True, text=True,
             timeout=GIT_TIMEOUT_SECONDS, check=False,
         )
     except subprocess.TimeoutExpired as error:

@@ -112,8 +112,31 @@ class ActionTagPinTests(unittest.TestCase):
             self.assertEqual(call["argv"], ["ls-remote", call["argv"][1], tag, tag + "^{}"])
             self.assertRegex(tag, r"^refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$")
             self.assertEqual(call["env"], {"GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull,
-                                           "GIT_TERMINAL_PROMPT": "0"})
+                                           "GIT_TERMINAL_PROMPT": "0",
+                                           "GIT_CEILING_DIRECTORIES": str(Path(call["cwd"]).parent)})
             self.assertFalse(Path(call["cwd"]).resolve().is_relative_to(self.root.resolve()))
+
+    def test_an_enclosing_repository_cannot_redirect_the_lookup(self) -> None:
+        # Real git, run where the temporary directory lies inside a repository
+        # whose configuration rewrites GitHub to a local repository tagging a
+        # fork commit. The lookup must still go to GitHub, which the proxy makes
+        # unreachable, so the test needs no network.
+        enclosing = Path(self.temporary.name) / "enclosing"
+        fork = Path(self.temporary.name) / "fork"
+        for command in (
+            ["git", "init", "--quiet", str(enclosing)],
+            ["git", "init", "--quiet", "--bare", str(fork / "actions" / "checkout")],
+            ["git", "-C", str(enclosing), "config", f"url.{fork}/.insteadOf", "https://github.com/"],
+        ):
+            subprocess.run(command, check=True, capture_output=True, env=dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull))
+        (enclosing / "tmp").mkdir()
+        environment = dict(os.environ, TMPDIR=str(enclosing / "tmp"), https_proxy="http://127.0.0.1:9",
+                           HTTPS_PROXY="http://127.0.0.1:9", no_proxy="", NO_PROXY="")
+        result = subprocess.run([sys.executable, "tools/check-action-tag-pins.py"], cwd=self.root,
+                                env=environment, check=False, capture_output=True, text=True)
+        self.assert_rejected(result, "cannot verify actions/checkout")
+        self.assertIn("https://github.com/actions/checkout", result.stderr)
+        self.assertNotIn(str(fork), result.stderr)
 
     def test_rejects_a_commit_that_is_not_the_tag(self) -> None:
         commit, tag = self.checkout()
@@ -195,12 +218,20 @@ class ActionTagPinTests(unittest.TestCase):
         self.assertIn("https://github.com/actions/checkout", [call["argv"][1] for call in self.calls()])
 
     def test_unreachable_github_fails_closed_unless_offline_is_allowed(self) -> None:
-        self.remotes = {url: "unreachable" for url in self.remotes}
+        upstream = dict(self.remotes)
+        self.remotes = {url: "unreachable" for url in upstream}
         self.assert_rejected(self.run_check(), "cannot verify actions/checkout")
         result = self.run_check("--allow-offline")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("skipped the upstream action tag check, GitHub is unreachable", result.stderr)
         self.assertEqual(len(self.calls()), 1)
+        # Losing the network part way through skips the rest the same way.
+        self.remotes = dict(upstream, **{"https://github.com/actions/upload-artifact": "unreachable"})
+        self.assert_rejected(self.run_check(), "cannot verify actions/upload-artifact")
+        result = self.run_check("--allow-offline")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("GitHub is unreachable", result.stderr)
+        self.assertGreater(len(self.calls()), 1)
 
     def test_other_git_failures_fail_even_when_offline_is_allowed(self) -> None:
         del self.remotes["https://github.com/actions/checkout"]
