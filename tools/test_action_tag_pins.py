@@ -22,7 +22,8 @@ import json, os, sys
 state = json.load(open(os.environ["FAKE_GIT_STATE"]))
 with open(state["log"], "a") as log:
     log.write(json.dumps({{"argv": sys.argv[1:], "cwd": os.getcwd(),
-                          "env": {{k: v for k, v in os.environ.items() if k.startswith("GIT_")}}}}) + "\\n")
+                          "env": {{k: v for k, v in os.environ.items()
+                                  if k.startswith("GIT_") or k in ("LC_ALL", "LANGUAGE")}}}}) + "\\n")
 if sys.argv[1:2] != ["ls-remote"] or len(sys.argv) < 4:
     sys.exit("fake git: unexpected arguments")
 url, patterns = sys.argv[2], sys.argv[3:]
@@ -111,16 +112,19 @@ class ActionTagPinTests(unittest.TestCase):
             tag = call["argv"][2]
             self.assertEqual(call["argv"], ["ls-remote", call["argv"][1], tag, tag + "^{}"])
             self.assertRegex(tag, r"^refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$")
+            git_dir = Path(call["env"].pop("GIT_DIR"))
             self.assertEqual(call["env"], {"GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull,
-                                           "GIT_TERMINAL_PROMPT": "0",
-                                           "GIT_CEILING_DIRECTORIES": str(Path(call["cwd"]).parent)})
+                                           "GIT_TERMINAL_PROMPT": "0", "LC_ALL": "C", "LANGUAGE": ""})
+            # A GIT_DIR that does not exist, beside no repository: discovery is off.
+            self.assertEqual(git_dir.parent.resolve(), Path(call["cwd"]).resolve())
+            self.assertFalse(git_dir.exists())
             self.assertFalse(Path(call["cwd"]).resolve().is_relative_to(self.root.resolve()))
 
     def test_an_enclosing_repository_cannot_redirect_the_lookup(self) -> None:
         # Real git, run where the temporary directory lies inside a repository
-        # whose configuration rewrites GitHub to a local repository tagging a
-        # fork commit. The lookup must still go to GitHub, which the proxy makes
-        # unreachable, so the test needs no network.
+        # whose configuration rewrites GitHub to a local repository. The lookup
+        # must still go to GitHub, which the proxy makes unreachable, so the
+        # test needs no network.
         enclosing = Path(self.temporary.name) / "enclosing"
         fork = Path(self.temporary.name) / "fork"
         for command in (
@@ -128,7 +132,11 @@ class ActionTagPinTests(unittest.TestCase):
             ["git", "init", "--quiet", "--bare", str(fork / "actions" / "checkout")],
             ["git", "-C", str(enclosing), "config", f"url.{fork}/.insteadOf", "https://github.com/"],
         ):
-            subprocess.run(command, check=True, capture_output=True, env=dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull))
+            # Never inherit GIT_DIR and the like (set under git hooks or rebase -x),
+            # which would point these commands at the developer's own repository.
+            setup = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+            subprocess.run(command, check=True, capture_output=True,
+                           env=dict(setup, GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull))
         (enclosing / "tmp").mkdir()
         environment = dict(os.environ, TMPDIR=str(enclosing / "tmp"), https_proxy="http://127.0.0.1:9",
                            HTTPS_PROXY="http://127.0.0.1:9", no_proxy="", NO_PROXY="")
@@ -225,13 +233,17 @@ class ActionTagPinTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("skipped the upstream action tag check, GitHub is unreachable", result.stderr)
         self.assertEqual(len(self.calls()), 1)
-        # Losing the network part way through skips the rest the same way.
-        self.remotes = dict(upstream, **{"https://github.com/actions/upload-artifact": "unreachable"})
+        # Losing the network part way through skips the remaining lookups.
+        lost = "https://github.com/actions/upload-artifact"
+        self.remotes = dict(upstream, **{lost: "unreachable"})
         self.assert_rejected(self.run_check(), "cannot verify actions/upload-artifact")
+        self.assertNotEqual([call["argv"][1] for call in self.calls()][-1], lost)
         result = self.run_check("--allow-offline")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("GitHub is unreachable", result.stderr)
-        self.assertGreater(len(self.calls()), 1)
+        looked_up = [call["argv"][1] for call in self.calls()]
+        self.assertGreater(len(looked_up), 1)
+        self.assertEqual(looked_up[-1], lost)
 
     def test_other_git_failures_fail_even_when_offline_is_allowed(self) -> None:
         del self.remotes["https://github.com/actions/checkout"]

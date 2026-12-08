@@ -75,12 +75,13 @@ def workflow_pins(path: Path) -> tuple[list[tuple[int, re.Match[str]]], list[str
 def git_environment(workdir: str) -> dict[str, str]:
     # Ask the public upstream URL exactly as written: no repository, global or
     # system configuration (insteadOf rewrites, credential helpers, the checkout
-    # token) and no prompt for a repository that does not exist. The ceiling
-    # stops git from finding a repository that encloses the temporary directory,
-    # and the C locale keeps the "unable to access" message untranslated.
+    # token) and no prompt for a repository that does not exist. An explicit
+    # GIT_DIR that does not exist turns off repository discovery, so no
+    # repository enclosing the working directory applies its configuration, and
+    # the C locale keeps the "unable to access" message untranslated.
     environment = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
     environment.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull, GIT_TERMINAL_PROMPT="0",
-                       GIT_CEILING_DIRECTORIES=os.path.dirname(workdir), LC_ALL="C", LANGUAGE="")
+                       GIT_DIR=os.path.join(workdir, "no-repository"), LC_ALL="C", LANGUAGE="")
     return environment
 
 
