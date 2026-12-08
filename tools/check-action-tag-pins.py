@@ -75,13 +75,15 @@ def workflow_pins(path: Path) -> tuple[list[tuple[int, re.Match[str]]], list[str
 def git_environment(workdir: str) -> dict[str, str]:
     # Ask the public upstream URL exactly as written: no repository, global or
     # system configuration (insteadOf rewrites, credential helpers, the checkout
-    # token) and no prompt for a repository that does not exist. An explicit
-    # GIT_DIR that does not exist turns off repository discovery, so no
-    # repository enclosing the working directory applies its configuration, and
-    # the C locale keeps the "unable to access" message untranslated.
-    environment = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+    # token) and no prompt for a repository that does not exist: an empty
+    # GIT_ASKPASS also stops git from falling back to a desktop's SSH_ASKPASS.
+    # An explicit GIT_DIR that does not exist turns off repository discovery, so
+    # no repository enclosing the working directory applies its configuration,
+    # and the C locale keeps the "unable to access" message untranslated.
+    environment = {key: value for key, value in os.environ.items()
+                   if not key.startswith("GIT_") and key != "SSH_ASKPASS"}
     environment.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull, GIT_TERMINAL_PROMPT="0",
-                       GIT_DIR=os.path.join(workdir, "no-repository"), LC_ALL="C", LANGUAGE="")
+                       GIT_ASKPASS="", GIT_DIR=os.path.join(workdir, "no-repository"), LC_ALL="C", LANGUAGE="")
     return environment
 
 

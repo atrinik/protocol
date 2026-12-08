@@ -22,8 +22,9 @@ import json, os, sys
 state = json.load(open(os.environ["FAKE_GIT_STATE"]))
 with open(state["log"], "a") as log:
     log.write(json.dumps({{"argv": sys.argv[1:], "cwd": os.getcwd(),
+                          "git_dir_exists": os.path.exists(os.environ.get("GIT_DIR", "")),
                           "env": {{k: v for k, v in os.environ.items()
-                                  if k.startswith("GIT_") or k in ("LC_ALL", "LANGUAGE")}}}}) + "\\n")
+                                  if k.startswith("GIT_") or k in ("LC_ALL", "LANGUAGE", "SSH_ASKPASS")}}}}) + "\\n")
 if sys.argv[1:2] != ["ls-remote"] or len(sys.argv) < 4:
     sys.exit("fake git: unexpected arguments")
 url, patterns = sys.argv[2], sys.argv[3:]
@@ -87,7 +88,7 @@ class ActionTagPinTests(unittest.TestCase):
         self.log.write_text("", encoding="utf-8")
         environment = dict(os.environ, PATH=self.path, FAKE_GIT_STATE=str(self.state),
                            GIT_CONFIG_PARAMETERS="'url.https://example.invalid/.insteadof=https://github.com/'",
-                           GIT_DIR=str(self.root / ".git"))
+                           GIT_DIR=str(self.root / ".git"), GIT_ASKPASS="/bin/false", SSH_ASKPASS="/bin/false")
         return subprocess.run(
             [sys.executable, "tools/check-action-tag-pins.py", *arguments],
             cwd=self.root, env=environment, check=False, capture_output=True, text=True,
@@ -114,10 +115,11 @@ class ActionTagPinTests(unittest.TestCase):
             self.assertRegex(tag, r"^refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$")
             git_dir = Path(call["env"].pop("GIT_DIR"))
             self.assertEqual(call["env"], {"GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull,
-                                           "GIT_TERMINAL_PROMPT": "0", "LC_ALL": "C", "LANGUAGE": ""})
+                                           "GIT_TERMINAL_PROMPT": "0", "GIT_ASKPASS": "",
+                                           "LC_ALL": "C", "LANGUAGE": ""})
             # A GIT_DIR that does not exist, beside no repository: discovery is off.
             self.assertEqual(git_dir.parent.resolve(), Path(call["cwd"]).resolve())
-            self.assertFalse(git_dir.exists())
+            self.assertFalse(call["git_dir_exists"])
             self.assertFalse(Path(call["cwd"]).resolve().is_relative_to(self.root.resolve()))
 
     def test_an_enclosing_repository_cannot_redirect_the_lookup(self) -> None:
