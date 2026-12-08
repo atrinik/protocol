@@ -37,7 +37,12 @@ cmp LICENSE crates/atrinik-protocol/LICENSE
 tools/check-dependencies.sh
 tools/test-check-dependencies.sh
 python3 tools/check-crate-release-policy.py
-python3 -m unittest tools/test_crate_release_policy.py tools/test_access_route_schema.py tools/test_crate_archive.py tools/test_crate_release.py tools/test_rendezvous_admission.py
+# Protocol validation runs the upstream action tag check as its own step, which
+# fails closed. Locally it needs the network, so it is skipped when offline.
+if [[ ${GITHUB_ACTIONS:-} != true ]]; then
+  python3 tools/check-action-tag-pins.py --allow-offline
+fi
+python3 -m unittest tools/test_crate_release_policy.py tools/test_action_tag_pins.py tools/test_access_route_schema.py tools/test_crate_archive.py tools/test_crate_release.py tools/test_rendezvous_admission.py
 jq empty \
   fixtures/access-tokens-v1.json \
   fixtures/rendezvous-admission-v1.json \
