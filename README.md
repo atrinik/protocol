@@ -297,6 +297,24 @@ fails the check, and while `release.yml` keeps `id-token: write` so does
 `release.yml`. Such an edit updates the expected digest in the same reviewed
 change, and changes under `.github/` still need code-owner review.
 
+The digest leaves each action commit free, and GitHub also resolves commits that
+exist only in a fork of an action repository under the upstream name, so
+`tools/check-action-tag-pins.py` ties each pin to its upstream release. Every
+`uses:` line in `release.yml` and `publish-crate.yml` must end in a full
+`# vX.Y.Z` tag comment, as Dependabot writes it; a missing comment or a floating
+`v8` or `v8.1` tag fails. The check runs `git ls-remote` on
+`https://github.com/OWNER/REPO` without inherited Git configuration and requires
+`refs/tags/vX.Y.Z`, peeled when annotated, to be exactly the pinned commit. A
+commit that is not that tag, a tag that exists only in a fork and an unreachable
+upstream all fail. `Protocol validation` runs it as its own step on every pull
+request and main push, and the required check carries that result to merge;
+`tools/validate.sh` leaves it to that step under GitHub Actions, including in
+`release.yml`. Locally `tools/validate.sh` runs it with `--allow-offline`, which
+still enforces the comment rule but skips the remaining lookups when git cannot
+get an answer from GitHub (a DNS, connection, TLS or HTTP error, or a timeout).
+The check relies on its scripts under `tools/` as much as on the workflows, and
+the `/.github/` code-owner rule does not cover `tools/`.
+
 The dry-run manifest is preparation evidence only. Live publication requires a
 clean reviewed revision, complete immutable source release and configured identity.
 New crate names in other families need a one-time first publication before crates.io

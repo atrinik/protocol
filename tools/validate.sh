@@ -37,7 +37,14 @@ cmp LICENSE crates/atrinik-protocol/LICENSE
 tools/check-dependencies.sh
 tools/test-check-dependencies.sh
 python3 tools/check-crate-release-policy.py
-python3 -m unittest tools/test_crate_release_policy.py tools/test_access_route_schema.py tools/test_crate_archive.py tools/test_crate_release.py tools/test_rendezvous_admission.py
+# The upstream action tag check needs the network. In GitHub Actions, Protocol
+# validation runs it as its own fail-closed step on every PR and main push, so
+# this script (also run by release.yml's package job) leaves it to that step.
+# Locally it runs here and skips its lookups when GitHub cannot be reached.
+if [[ ${GITHUB_ACTIONS:-} != true ]]; then
+  python3 tools/check-action-tag-pins.py --allow-offline
+fi
+python3 -m unittest tools/test_crate_release_policy.py tools/test_action_tag_pins.py tools/test_access_route_schema.py tools/test_crate_archive.py tools/test_crate_release.py tools/test_rendezvous_admission.py
 jq empty \
   fixtures/access-tokens-v1.json \
   fixtures/rendezvous-admission-v1.json \

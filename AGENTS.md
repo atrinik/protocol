@@ -20,6 +20,10 @@
   example target keeps it. Release workflow pins
   ignore only allowlisted action commit updates; any other edit to `release.yml`
   or `publish-crate.yml` updates its expected digest in the same reviewed change.
+  Each of their action pins carries a full `# vX.Y.Z` comment, and
+  `tools/check-action-tag-pins.py` (a network step in `Protocol validation`,
+  skipped offline by local `tools/validate.sh`) requires that upstream tag to
+  resolve to the pinned commit; never pin a fork-only commit or a floating tag.
   Generated release manifests record actual revisions/digests, never predicted pins.
 - GP1 is not the numeric C/Python registry in `atrinik/classic/protocol`. Do
   not add classic IDs, MAP2/ADS compatibility, C/Python bindings, or a dual
