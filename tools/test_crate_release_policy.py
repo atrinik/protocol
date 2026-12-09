@@ -199,7 +199,7 @@ class CrateReleasePolicyTests(unittest.TestCase):
             ("release.yml", "disabled registry capability in release.yml: id-token: write", (
                 ("permission", "      attestations: write\n", "      attestations: write\n      packages: write\n"),
                 ("run line", "        run: tools/validate.sh\n", "        run: tools/validate.sh || true\n"),
-                ("action input", "          node-version: 26.14.0\n", "          node-version: 26.14.1\n"),
+                ("action input", "          node-version: 26.15.0\n", "          node-version: 26.15.1\n"),
             )),
         ):
             path = self.root / ".github/workflows" / name
