@@ -20,7 +20,7 @@ SOURCE_WORKFLOW = WORKFLOWS / "release.yml"
 PACKAGE_SCRIPT = ROOT / "tools" / "package-release.sh"
 # SHA-256 of each release workflow after pinned_workflow_digest() replaces every
 # pinned action commit (and its version comment) with PINNED_ACTION_PLACEHOLDER.
-EXPECTED_SOURCE_WORKFLOW_SHA256 = "e0548cac9cf54c1c7958f362834bf1453b43b9a493a4b177ef0ea6c09c78d60d"
+EXPECTED_SOURCE_WORKFLOW_SHA256 = "ba6b2ac24cd6e3877c8d3697a42a4fd99e14ad6ae3dac90605721feb00c2d269"
 EXPECTED_PUBLICATION_WORKFLOW_SHA256 = "fd40b1068088817bffc9588dde93c103fd7c0691387d7dd3c93d9968ef77489e"
 # The only actions each release workflow may use, always as a full commit pin.
 PINNED_ACTIONS = {
