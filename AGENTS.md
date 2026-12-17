@@ -162,10 +162,10 @@
   `Protocol validation` owns format/lint, correct-baseline breaking checks,
   deterministic generation/drift, descriptors, Go/Rust builds/tests,
   cross-language fixtures, fuzz smoke, docs, and dependency/license review.
-- Validate every affected producer/consumer independently in its own
-  repository (the `atrinik/atrinik` workspace wrapper is retired); do not route
-  GP1 through classic protocol code. Commits/PR titles use Conventional Commits and semantic-release owns
-  publication.
+- Validate every affected producer/consumer independently in its own repository
+  (the `atrinik/atrinik` workspace wrapper is retired); do not route GP1 through
+  classic protocol code. Commits/PR titles use Conventional Commits and
+  semantic-release owns publication.
 - `Dependency review` provides nonblocking advisory feedback on eligible ordinary
   PR runs where this workflow exists on the relevant revision, with no target-branch
   filter, across runtime, development, and unknown scopes at every severity.
