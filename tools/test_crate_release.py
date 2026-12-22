@@ -17,6 +17,7 @@ from concurrent.futures import ThreadPoolExecutor
 from types import SimpleNamespace
 import unittest
 from unittest.mock import MagicMock, patch
+from urllib.parse import parse_qs, urlparse
 
 from tools import crate_release as R
 from tools import crate_prepare as P
@@ -385,6 +386,39 @@ class AttestationTests(unittest.TestCase):
              patch.object(R.subprocess, 'run', side_effect=[SimpleNamespace(returncode=0, stdout=b'gh version 2.102.0'),
                                                          SimpleNamespace(returncode=1)]), self.assertRaises(ValueError):
             R.verified_attestation(CONFIG, b'forged-manifest', REVISION)
+
+
+class CatalogTests(unittest.TestCase):
+    def catalog(self, count):
+        """Serve `count` releases through get(), each as large as a real one."""
+        # Drafts are skipped, so the inventory needs no manifest downloads.
+        releases = [{'id': n, 'draft': True, 'prerelease': False, 'assets': [], 'body': 'x' * 64 * 1024}
+                    for n in range(count)]
+        served = []
+        def get(url, absent=False, maximum=R.MAX_JSON, token=None):
+            query = parse_qs(urlparse(url).query)
+            size, page = int(query['per_page'][0]), int(query['page'][0])
+            rows = releases[(page - 1) * size:page * size]
+            data = json.dumps(rows).encode()
+            R.require(len(data) <= maximum, 'response bound exceeded')
+            served.extend(row['id'] for row in rows)
+            return data
+        with patch.object(R, 'get', side_effect=get):
+            self.assertEqual(R.catalog(CONFIG), {})
+        return served
+
+    def test_inventory_larger_than_one_response_bound_is_read_completely(self):
+        # 48 releases of this size overflowed MAX_JSON when read as one page.
+        for count in (0, R.RELEASES_PER_PAGE, 48):
+            with self.subTest(count=count):
+                self.assertEqual(self.catalog(count), list(range(count)))
+
+    def test_inventory_beyond_the_page_limit_fails_closed(self):
+        full = [{'draft': True, 'prerelease': False, 'assets': []}] * R.RELEASES_PER_PAGE
+        with patch.object(R, 'api', return_value=full) as api, \
+             self.assertRaisesRegex(ValueError, 'pagination bound'):
+            R.catalog(CONFIG)
+        self.assertEqual(api.call_count, R.MAX_RELEASE_PAGES)
 
 
 class IntentTests(unittest.TestCase):
