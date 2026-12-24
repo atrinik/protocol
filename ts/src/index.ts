@@ -12,6 +12,7 @@ import { checkCharacters } from './characters.ts';
 import { PlayMessageError, checkNumber, checkRange, checkText } from './check.ts';
 import { checkDied, checkFight, checkFightRequest, checkOwn } from './fight.ts';
 import { checkContents, checkInventory, checkItemDetails, checkItemRequest, checkReading } from './items.ts';
+import { checkJournal, checkLine, checkSpeech, checkTalkRequest, checkTrade } from './talk.ts';
 import { MAXIMUM_LATEST_BYTES, checkArrived, checkCorrections, checkPieces, checkPlace, checkPositions, checkSight, checkSteps, checkUseExit } from './world.ts';
 
 export * from './gen/atrinik/play/v1alpha1/play_pb.ts';
@@ -20,6 +21,17 @@ export { PlayMessageError } from './check.ts';
 export type { PlayMessageProblem } from './check.ts';
 export { MAXIMUM_FIGHTS, MAXIMUM_OWN, MAXIMUM_QUICK_SLOTS, MAXIMUM_SHOT_TICKS } from './fight.ts';
 export { MAXIMUM_FACTS, MAXIMUM_GROUP_WEIGHTS, MAXIMUM_ITEMS, MAXIMUM_ITEM_REQUESTS, MAXIMUM_LONG_TEXT_BYTES } from './items.ts';
+export {
+  MAXIMUM_ANSWERS,
+  MAXIMUM_ANSWER_BYTES,
+  MAXIMUM_COSTS,
+  MAXIMUM_OFFERS,
+  MAXIMUM_PRICES,
+  MAXIMUM_QUESTS,
+  MAXIMUM_SPEECH_BYTES,
+  MAXIMUM_SPEECH_PARTS,
+  MAXIMUM_TYPED_BYTES,
+} from './talk.ts';
 export {
   HEALTH_STEP_PERCENT,
   MAXIMUM_BODY_RADIUS,
@@ -161,7 +173,8 @@ function checkClient(complete: ClientMessage): void {
       return checkNumber('request', message.value.request);
     default:
       checkItemRequest(complete);
-      return checkFightRequest(complete);
+      checkFightRequest(complete);
+      return checkTalkRequest(complete);
   }
 }
 
@@ -217,6 +230,14 @@ function checkServer({ message }: ServerMessage): void {
       return checkFight(message.value);
     case 'died':
       return checkDied(message.value);
+    case 'speech':
+      return checkSpeech(message.value);
+    case 'line':
+      return checkLine(message.value);
+    case 'journal':
+      return checkJournal(message.value);
+    case 'trade':
+      return checkTrade(message.value);
   }
 }
 
