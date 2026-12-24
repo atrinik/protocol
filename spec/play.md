@@ -59,8 +59,9 @@ and trade follow.
 - With `FEATURE_WORLD`, the server sends `Arrived` soon after each `LoggedIn`, and only
   after it `Place`, `Pieces`, `Sight` and `Positions`. Without the feature neither side
   sends any of the messages about the world.
-- With `FEATURE_CHARACTERS`, `Characters` can come after `LoggedIn` instead, and `Arrived` then
-  waits for `Enter`. [Characters](#characters) says more.
+- With `FEATURE_CHARACTERS`, `Arrived` comes after `LoggedIn` only if the player comes back into the
+  world. Otherwise `Characters` comes instead, and `Arrived` answers `Enter`.
+  [Characters](#characters) says more.
 - An `Alive` with a number that was not asked for is ignored.
 - After `Goodbye` neither side sends anything, and the server closes the connection.
 
@@ -199,8 +200,9 @@ from the beginning only after a connection has lasted a minute. Without a token,
 `Register` makes an account and logs in to it, so its answers are those of `Login`. It needs an
 invite code, which the player has from whoever runs the server.
 
-- **The code comes first.** `REASON_WRONG_INVITE` does not say whether the code is unknown, too old or
-  used up, and comes before the server looks at anything else. So only somebody with a valid code
+- **The order.** The server checks the limit first, then the code, and only then whether it can save, the
+  name and the password. `REASON_WRONG_INVITE` does not say whether the code is unknown, too old or used
+  up. So only somebody with a valid code
   can find out by `REASON_NAME_TAKEN` which login names exist. Only a new account uses the code up.
 - **Limits.** The server counts every `Register` like a failed login, also one that succeeds, and
   answers `REASON_TOO_MANY_ATTEMPTS` when there are too many.
@@ -234,7 +236,8 @@ the request that it answers, or is 0.
 - `number` names a character or a look on this connection. It stays the same in every list, and says
   nothing about other accounts.
 - `in_world` says that the character is still in the world, for example after a login from elsewhere.
-  Whoever enters with it goes on where it stands.
+  Whoever enters with it goes on where it stands. If nobody does, it leaves by the same rule as after a
+  break: `resume_seconds` after the player last had it. Later breaks do not make this longer.
 - `race` and `gender` say what a look is, `image` and `animation` how it is drawn.
 
 **Names.** A character's name is not the login name. Everyone who sees the player sees it, in
@@ -244,7 +247,7 @@ lists examples under `character_names`. The server can refuse more names, and
 `REASON_NAME_NOT_ALLOWED` does not say why.
 
 `REASON_NAME_TAKEN` says that a character has the name, in whatever case. This is the one answer that
-tells of something the player cannot see, so the server allows only a few of them in a minute, and then
+tells of something the player cannot see, so the server allows at most five of them in a minute, and then
 answers `REASON_TOO_MANY_ATTEMPTS`.
 
 **A character without a name** has an empty one, for example because it is older than this
@@ -255,22 +258,26 @@ has a name, `NameCharacter` is refused with reason 0.
 
 - **`Enter`** leads into the world. The answer is `Arrived`, with a higher `arrival` than any before on
   this connection.
-- **`Leave`** leads back to the list. The answer is `Characters`.
+- **`Leave`** leads back to the list. The answer is `Characters`. The server never moves a player from the
+  world to the list in any other way.
 - **Waiting.** A character that was attacked a moment ago cannot leave at once. The server then
   sends `Leaving` with the time, once. Until the time is over the character is in the world and can be
   hit, and the player can play on. This also happens at `Enter`, if another character of the account is
-  still in the world and has to leave first. The browser counts the seconds itself, but only
-  `Characters` or `Arrived` says that the waiting is over.
+  still in the world and has to leave first. The browser counts the seconds itself, but the waiting
+  ends only with an answer: `Refused` with the number, `Characters` with the number for `Leave`, or `Arrived` for
+  `Enter`. Other messages of these kinds do not end it: during a waiting `Leave`, `Arrived` says that the player got to
+  another plane, and during a waiting `Enter`, `Characters` with 0 says that the list has changed.
 - **`Stay`** ends the waiting. The server refuses the request that waited with `REASON_STAYED`, and the
   player stays where they are: in the world, or at the list. If nothing waits under this number, the
   server ignores `Stay`, because the answer may have been on its way.
-- **A break in the connection** ends the waiting too. The character stays in the world, as after
-  every break.
+- **A break in the connection** ends the waiting too. The character stays in the world for as long as
+  it would have without the request.
 
 ### Requests
 
 `MakeCharacter`, `NameCharacter`, `Enter` and `Leave` have a number, `request`. The browser counts them from 1
-on each connection. The answer, `Leaving` and `Refused` name it. Requests of later parts work the same.
+on each connection. `Characters`, `Leaving` and `Refused` name it. The server only gives the number back and does
+not compare it with earlier ones. Requests of later parts work the same.
 
 - `Refused` gives a reason and never a text. The page finds the words. Reason 0 stands for everything
   that a correct page does not cause, such as a number that is not in the list.
@@ -279,10 +286,11 @@ on each connection. The answer, `Leaving` and `Refused` name it. Requests of lat
 - `MakeCharacter`, `NameCharacter` and `Enter` are bad messages in the world.
 - **Messages can cross.** What the browser sends for the world until it receives `Characters` can arrive
   when the player is already at the list. So if there was an `Arrived` on this connection, the server ignores such
-  messages at the list: `Steps`, `UseExit`, `Corrections` and `Leave`. Without one they are bad messages.
+  messages at the list: `Steps`, `UseExit` and `Corrections`. Without one they are bad messages. `Leave` cannot
+  cross, so at the list it is always one.
 - After `Characters` the browser sends none of them until the next `Arrived`, and ignores `Positions` that come
-  late. It forgets its unconfirmed steps and never sends them again. The numbers of its steps go on, and so do
-  those of the things in sight.
+  late. It forgets its unconfirmed steps and never sends them again. The numbers of its steps go on, also in
+  `last_step` of the next `Arrived`, and so do those of the things in sight.
 
 ### When the server cannot save
 
@@ -306,7 +314,7 @@ after which one something was so. It only grows during a connection.
 
 ### Arrived
 
-`Arrived` starts a picture of the world: after login, after coming back, and when the
+`Arrived` starts a picture of the world: after login or `Enter`, after coming back, and when the
 player gets to another plane. The browser forgets all pieces listed, tiles, things and
 the place, and the server lists everything again. Pieces that the browser has kept need
 not be fetched again. `arrival` counts these messages on a connection, from 1.

@@ -22,7 +22,7 @@
     {"name": "unknown-field-in-the-message", "from": "client", "result": "read", "hex": "120d0a01611201624a056c61746572", "message": {"login": {"name": "a", "password": "b"}}},
     {"name": "features-one-by-one", "from": "client", "result": "read", "hex": "0a0408010802", "message": {"hello": {"features": [1, 2]}}},
     {"name": "two-kinds-the-last-counts", "from": "client", "result": "read", "hex": "12060a01611201622a020803", "message": {"alive": {"number": 3}}},
-    {"name": "client-kind-from-the-future", "from": "client", "result": "ignored", "hex": "7a056c61746572"},
+    {"name": "client-kind-from-the-future", "from": "client", "result": "ignored", "hex": "a206056c61746572"},
     {"name": "server-kind-from-the-future", "from": "server", "result": "ignored", "hex": "e212030a0178e81201"},
     {"name": "empty", "from": "client", "result": "malformed", "hex": ""},
     {"name": "empty-server", "from": "server", "result": "malformed", "hex": ""},
