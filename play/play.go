@@ -1,0 +1,188 @@
+// Copyright 2026 The Atrinik Project
+// SPDX-License-Identifier: MIT
+
+// Package play reads, checks and writes the messages between a browser and the
+// Atrinik server. spec/play.md describes them. The package knows nothing about
+// connections or about the order in which messages may come.
+package play
+
+import (
+	"errors"
+	"fmt"
+	"slices"
+
+	playv1alpha1 "github.com/atrinik/protocol/gen/go/atrinik/play/v1alpha1"
+	"google.golang.org/protobuf/proto"
+)
+
+const (
+	// MinimumClientMessageBytes is the smallest limit a server may set for
+	// messages from the browser, and the limit until its hello has arrived.
+	MinimumClientMessageBytes = 4 << 10
+	// MaximumServerMessageBytes limits every message from the server.
+	MaximumServerMessageBytes = 64 << 10
+
+	MaximumFeatures      = 64
+	MaximumNameBytes     = 64
+	MaximumPasswordBytes = 256
+	TokenBytes           = 32
+	MaximumSeconds       = 3600
+)
+
+var (
+	// ErrTooLarge means the message has more bytes than allowed.
+	ErrTooLarge = errors.New("play message is too large")
+	// ErrMalformed means the bytes are not a message.
+	ErrMalformed = errors.New("play message is malformed")
+	// ErrInvalid means a value in the message is not allowed.
+	ErrInvalid = errors.New("play message is invalid")
+	// ErrUnknown means a message to be sent has no known member.
+	ErrUnknown = errors.New("play message has no known member")
+)
+
+// DecodeClient reads a message from a browser. A message whose GetMessage is
+// nil is of a kind this version does not know, and must be ignored. Errors
+// never contain anything from the message.
+func DecodeClient(data []byte, limit int) (*playv1alpha1.ClientMessage, error) {
+	message := &playv1alpha1.ClientMessage{}
+	if err := decode(data, limit, message); err != nil {
+		return nil, err
+	}
+	if err := checkClient(message); err != nil {
+		return nil, err
+	}
+	return message, nil
+}
+
+// DecodeServer reads a message from a server, by the same rules.
+func DecodeServer(data []byte) (*playv1alpha1.ServerMessage, error) {
+	message := &playv1alpha1.ServerMessage{}
+	if err := decode(data, MaximumServerMessageBytes, message); err != nil {
+		return nil, err
+	}
+	if err := checkServer(message); err != nil {
+		return nil, err
+	}
+	return message, nil
+}
+
+// EncodeClient checks and writes a message from a browser.
+func EncodeClient(message *playv1alpha1.ClientMessage, limit int) ([]byte, error) {
+	if message.GetMessage() == nil {
+		return nil, ErrUnknown
+	}
+	if err := checkClient(message); err != nil {
+		return nil, err
+	}
+	return encode(message, limit)
+}
+
+// EncodeServer checks and writes a message from a server.
+func EncodeServer(message *playv1alpha1.ServerMessage) ([]byte, error) {
+	if message.GetMessage() == nil {
+		return nil, ErrUnknown
+	}
+	if err := checkServer(message); err != nil {
+		return nil, err
+	}
+	return encode(message, MaximumServerMessageBytes)
+}
+
+// SharedFeatures returns the features in both lists, in the order of ours and
+// each once. Numbers that we do not know, and 0, are left out.
+func SharedFeatures(ours, theirs []playv1alpha1.Feature) []playv1alpha1.Feature {
+	var shared []playv1alpha1.Feature
+	for _, feature := range ours {
+		if feature != 0 && slices.Contains(theirs, feature) && !slices.Contains(shared, feature) {
+			shared = append(shared, feature)
+		}
+	}
+	return shared
+}
+
+// MissingFeatures returns the features in required that are not in theirs.
+func MissingFeatures(required, theirs []playv1alpha1.Feature) []playv1alpha1.Feature {
+	var missing []playv1alpha1.Feature
+	for _, feature := range required {
+		if feature != 0 && !slices.Contains(theirs, feature) && !slices.Contains(missing, feature) {
+			missing = append(missing, feature)
+		}
+	}
+	return missing
+}
+
+func decode(data []byte, limit int, message proto.Message) error {
+	if len(data) > limit {
+		return ErrTooLarge
+	}
+	// The library's error is left out: it can quote the message.
+	if len(data) == 0 || proto.Unmarshal(data, message) != nil {
+		return ErrMalformed
+	}
+	return nil
+}
+
+func encode(message proto.Message, limit int) ([]byte, error) {
+	data, err := proto.MarshalOptions{Deterministic: true}.Marshal(message)
+	if err != nil {
+		return nil, ErrMalformed
+	}
+	if len(data) > limit {
+		return nil, ErrTooLarge
+	}
+	return data, nil
+}
+
+func checkClient(message *playv1alpha1.ClientMessage) error {
+	switch kind := message.GetMessage().(type) {
+	case *playv1alpha1.ClientMessage_Hello:
+		return checkFeatures(kind.Hello.GetFeatures())
+	case *playv1alpha1.ClientMessage_Login:
+		if err := checkRange("name bytes", len(kind.Login.GetName()), 1, MaximumNameBytes); err != nil {
+			return err
+		}
+		return checkRange("password bytes", len(kind.Login.GetPassword()), 1, MaximumPasswordBytes)
+	case *playv1alpha1.ClientMessage_Resume:
+		return checkRange("token bytes", len(kind.Resume.GetToken()), TokenBytes, TokenBytes)
+	}
+	return nil
+}
+
+func checkServer(message *playv1alpha1.ServerMessage) error {
+	switch kind := message.GetMessage().(type) {
+	case *playv1alpha1.ServerMessage_Hello:
+		if err := checkFeatures(kind.Hello.GetFeatures()); err != nil {
+			return err
+		}
+		limits := kind.Hello.GetLimits()
+		if err := checkRange("max_message_bytes", int(limits.GetMaxMessageBytes()),
+			MinimumClientMessageBytes, MaximumServerMessageBytes); err != nil {
+			return err
+		}
+		if err := checkRange("login_seconds", int(limits.GetLoginSeconds()), 1, MaximumSeconds); err != nil {
+			return err
+		}
+		if err := checkRange("silence_seconds", int(limits.GetSilenceSeconds()), 1, MaximumSeconds); err != nil {
+			return err
+		}
+		return checkRange("resume_seconds", int(limits.GetResumeSeconds()), 1, MaximumSeconds)
+	case *playv1alpha1.ServerMessage_LoggedIn:
+		return checkRange("token bytes", len(kind.LoggedIn.GetToken()), TokenBytes, TokenBytes)
+	case *playv1alpha1.ServerMessage_LoginRefused:
+		return checkRange("retry_seconds", int(kind.LoginRefused.GetRetrySeconds()), 0, MaximumSeconds)
+	case *playv1alpha1.ServerMessage_Goodbye:
+		return checkFeatures(kind.Goodbye.GetMissingFeatures())
+	}
+	return nil
+}
+
+func checkFeatures(features []playv1alpha1.Feature) error {
+	return checkRange("features", len(features), 0, MaximumFeatures)
+}
+
+func checkRange(what string, value, minimum, maximum int) error {
+	if value < minimum || value > maximum {
+		return fmt.Errorf("%w: %s must be %d to %d", ErrInvalid, what, minimum, maximum)
+	}
+	return nil
+}

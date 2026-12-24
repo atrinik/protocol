@@ -39,6 +39,13 @@
 - Do not add runtime logic, databases, authored content, UI/rendering details,
   Go-to-Rust FFI, submodules, or general `Any`/`Struct` object graphs.
 
+- The browser play protocol, `atrinik.play.v1alpha1`, is a separate protocol with its own
+  rules in `spec/play.md`; GP1's transport, version and access rules do not apply to it.
+  It is generated for Go and TypeScript (`ts`), never for Rust, so it does not change the
+  published crate. Until it becomes `v1` it may change without a migration, and the
+  breaking baseline does not cover it; `v1` needs a baseline of its own. Change its
+  schema, `spec/play.md`, both implementations and `fixtures/play-v1alpha1.json` together.
+
 ## Schema and transport contracts
 
 - Use versioned bounded-domain packages with a narrow shared vocabulary. Every

@@ -48,12 +48,16 @@ python3 tools/check-crate-release-policy.py
 
 crate_included=false
 crate_target=
-cleanup_crate_target() {
+play_package=
+cleanup_targets() {
+  if [[ -n ${play_package} ]]; then
+    rm -rf -- "${play_package}"
+  fi
   if [[ -n ${crate_target} ]]; then
     rm -rf -- "${crate_target}"
   fi
 }
-trap cleanup_crate_target EXIT
+trap cleanup_targets EXIT
 if [[ ${version#v} == "${crate_repository_release}" ]]; then
   test "$(git rev-parse HEAD)" = "${crate_revision}"
   test "$(git rev-list -n 1 "v${crate_repository_release}")" \
@@ -98,7 +102,20 @@ python3 tools/contract_release_bundle.py "${output}" "${version}"
 rm -rf -- "${output}/metaserver-directory-v1" \
   "${output}/metaserver-directory-v2"
 
+# The TypeScript package for browsers. It goes to the GitHub release only.
+play_package=$(mktemp -d /tmp/atrinik-play-package.XXXXXX)
+npm ci --prefix ts --ignore-scripts --no-audit --no-fund --prefer-offline --loglevel=error
+npm run --prefix ts build -- --outDir "${play_package}/dist"
+cp ts/README.md ts/LICENSE "${play_package}/"
+jq --arg version "${version#v}" \
+  '.version = $version | del(.scripts, .devDependencies)' \
+  ts/package.json >"${play_package}/package.json"
+chmod -R u=rwX,go=rX "${play_package}"
+npm pack "${play_package}" --pack-destination "${output}" --ignore-scripts --loglevel=error
+test -s "${output}/atrinik-play-protocol-${version#v}.tgz"
+
 SYFT_CHECK_FOR_APP_UPDATE=false syft dir:. \
+  --exclude ./ts/node_modules \
   --source-name atrinik-protocol --source-version "${version}" \
   --output "cyclonedx-json=${output}/sbom.cdx.json"
 
