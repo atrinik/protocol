@@ -41,6 +41,7 @@ around the player, and walking. Items, fighting and chat follow.
 | After `AliveCheck` | `Alive` with the same number, at once | nothing |
 | After the first `Arrived` | `Steps` | `Positions` with `self` |
 | After the first `Arrived` | `UseExit` | nothing, or what comes of it |
+| After the first `Arrived` | `Corrections` | nothing |
 
 - The first message must be `ClientHello`. Anything else, unknown kinds included, is a bad
   message. The server also ends a connection that sends nothing: it waits no longer for
@@ -78,6 +79,7 @@ Client and server need not have the same version, and never compare versions.
 | --- | --- |
 | `FEATURE_WORLD` = 1 | The messages under [The world](#the-world) and [Walking](#walking), and pieces of [version 1](https://github.com/seraphinastudios/tilewright-world/blob/main/docs/spec/PIECE.md) |
 | `FEATURE_WALKING` = 2 | Version 1 of the [rule for walking](https://github.com/seraphinastudios/tilewright-world/blob/main/docs/WALKING.md). Without it the browser does not foresee where the player goes, but shows what the server says |
+| `FEATURE_CORRECTIONS` = 3 | The message under [Corrections](#corrections). It needs `FEATURE_WALKING` too |
 
 Every browser and server knows the other messages on this page.
 
@@ -97,6 +99,7 @@ Every browser and server knows the other messages on this page.
 | `Steps`, `Positions` | at most 1100 bytes for the whole message, on a WebSocket too |
 | `Steps.steps` | 1 to 8, and `last` is at least their number |
 | `Step.x`, `Step.y` | -127 to 127 |
+| All numbers in `Corrections` together | 1 to 1200, one for each tick of a minute |
 | `Arrived.plane` | 1 to 128 bytes of UTF-8 |
 | `Arrived.chunk_tiles` | 1 to 255 |
 | Every `arrival`, `own_id`, and every number of a thing | not 0 |
@@ -314,6 +317,32 @@ stair or portal on the tile that it names. The server waits up to a second until
 the body is on that tile, because the steps there may still be on their way. Only the newest
 `UseExit` waits, one with another `arrival` than the last is ignored, and none survives an `Arrived` or a use. So a second press cannot take the
 player back. If there is no exit, or the player may not use it, nothing happens and nothing is said.
+
+### Corrections
+
+With `FEATURE_CORRECTIONS`, the browser counts how often the server has the player elsewhere than
+foreseen, so that whoever runs the server learns whether walking feels right.
+
+- **What is compared:** the position in a `self` that the browser uses, and the position that the
+  browser had foreseen after the same step, `last_step`. This is before it applies the waiting
+  steps again. What it foresees then replaces what it had foreseen before, so one correction
+  counts once, however many steps are waiting.
+- **What counts:** every difference, by its distance in `x` and `y` together. Usually there is none,
+  to the last bit.
+- **What does not count:** a position for which the browser had foreseen nothing, for example because
+  pieces were missing; one on another level; and the first `self` that it uses after an `Arrived`, or
+  after a `Sight` that moved `own_id` by surprise. That is to a place where the browser neither last
+  had the player confirmed nor had foreseen the player after a waiting step: an exit or a push. A
+  correction at the same moment is left out with it. After a break in the connection the `Sight`
+  names a place that the browser knows, so what follows does count.
+- **When:** each minute after the first `Arrived` the browser sends what it has counted since the last
+  report, and starts again from 0. If that is nothing, it sends nothing. At 1200 it stops counting
+  until the next report. A new connection starts from 0.
+- **Too soon:** the server counts a report only if 30 seconds have passed since the first `Arrived` and
+  since the last report that it counted. It ignores any other; that is not a bad message. Before
+  the first `Arrived`, or without the feature, a report is a bad message.
+- **It decides nothing.** A changed client can send any numbers. The message does not say where or why,
+  and the server keeps only totals of all players.
 
 ## Signs of life
 

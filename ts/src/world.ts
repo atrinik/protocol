@@ -3,12 +3,14 @@
 
 // Checks the messages about the world.
 import { PlayMessageError, checkRange, checkText } from './check.ts';
-import type { Arrived, Moved, Pieces, Place, Position, Positions, Self, Sight, Steps, UseExit } from './gen/atrinik/play/v1alpha1/play_pb.ts';
+import type { Arrived, Corrections, Moved, Pieces, Place, Position, Positions, Self, Sight, Steps, UseExit } from './gen/atrinik/play/v1alpha1/play_pb.ts';
 
 /** Limits Steps and Positions, which have to fit into a datagram. */
 export const MAXIMUM_LATEST_BYTES = 1100;
 export const MAXIMUM_STEPS = 8;
 export const MAXIMUM_DIRECTION = 127;
+/** One for each tick of a minute. */
+export const MAXIMUM_CORRECTIONS = 1200;
 export const MAXIMUM_CHUNKS = 1024;
 export const MAXIMUM_CHUNK_PIECES = 32;
 export const PIECE_NAME_BYTES = 16;
@@ -39,6 +41,10 @@ export function checkUseExit({ arrival, x, y }: UseExit): void {
   checkNumber('arrival', arrival);
   checkTile('exit x', x);
   checkTile('exit y', y);
+}
+
+export function checkCorrections({ tiny, small, large, huge }: Corrections): void {
+  checkRange('corrections', tiny + small + large + huge, 1, MAXIMUM_CORRECTIONS);
 }
 
 export function checkArrived({ arrival, plane, chunkTiles, ownId, self, walking }: Arrived): void {

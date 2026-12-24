@@ -43,6 +43,14 @@ func checkUseExit(use *playv1alpha1.UseExit) error {
 	)
 }
 
+func checkCorrections(corrections *playv1alpha1.Corrections) error {
+	total := uint64(0) // Four large numbers must not start again from 0.
+	for _, count := range []uint32{corrections.GetTiny(), corrections.GetSmall(), corrections.GetLarge(), corrections.GetHuge()} {
+		total += uint64(count)
+	}
+	return checkRange("corrections", int(min(total, MaximumCorrections+1)), 1, MaximumCorrections)
+}
+
 func checkArrived(arrived *playv1alpha1.Arrived) error {
 	walking := arrived.GetWalking()
 	return first(
