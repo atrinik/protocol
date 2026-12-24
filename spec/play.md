@@ -329,12 +329,17 @@ foreseen, so that whoever runs the server learns whether walking feels right.
   counts once, however many steps are waiting.
 - **What counts:** every difference, by its distance in `x` and `y` together. Usually there is none,
   to the last bit.
-- **What does not count:** a position for which the browser had foreseen nothing, for example because
-  pieces were missing; one on another level; and the first `self` that it uses after an `Arrived`, or
-  after a `Sight` that moved `own_id` by surprise. That is to a place where the browser neither last
-  had the player confirmed nor had foreseen the player after a waiting step: an exit or a push. A
-  correction at the same moment is left out with it. After a break in the connection the `Sight`
-  names a place that the browser knows, so what follows does count.
+- **What does not count:**
+  - A `self` that confirms no new step with a direction: since the `self` used before it, that of
+    `Arrived` included, `last_step` has not grown, or only by steps with 0, 0. Without such a step
+    only a push or an exit moves the player.
+  - A position for which the browser had foreseen nothing, for example because pieces were missing.
+  - A position on another level.
+  - The first `self` used after an `Arrived`, or after a `Sight` that moved `own_id` by surprise: to a
+    place where the browser neither last had the player confirmed nor had foreseen the player after a
+    waiting step. That was an exit or a push. A correction at the same moment is left out with it.
+    After a break in the connection the `Sight` names a place that the browser knows, so what follows
+    does count.
 - **When:** each minute after the first `Arrived` the browser sends what it has counted since the last
   report, and starts again from 0. If that is nothing, it sends nothing. At 1200 it stops counting
   until the next report. A new connection starts from 0.
