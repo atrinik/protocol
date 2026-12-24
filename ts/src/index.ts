@@ -8,8 +8,29 @@ import { create, fromBinary, toBinary } from '@bufbuild/protobuf';
 import type { DescMessage, MessageInitShape, MessageShape } from '@bufbuild/protobuf';
 import { ClientMessageSchema, ServerMessageSchema } from './gen/atrinik/play/v1alpha1/play_pb.ts';
 import type { ClientMessage, Feature, ServerMessage } from './gen/atrinik/play/v1alpha1/play_pb.ts';
+import { PlayMessageError, checkRange, utf8Length } from './check.ts';
+import { MAXIMUM_LATEST_BYTES, checkArrived, checkPieces, checkPlace, checkPositions, checkSight, checkSteps } from './world.ts';
 
 export * from './gen/atrinik/play/v1alpha1/play_pb.ts';
+export { PlayMessageError } from './check.ts';
+export type { PlayMessageProblem } from './check.ts';
+export {
+  MAXIMUM_BODY_RADIUS,
+  MAXIMUM_CHUNKS,
+  MAXIMUM_CHUNK_PIECES,
+  MAXIMUM_DIRECTION,
+  MAXIMUM_GONE,
+  MAXIMUM_LATEST_BYTES,
+  MAXIMUM_SPEED,
+  MAXIMUM_STEPS,
+  MAXIMUM_TEXT_BYTES,
+  MAXIMUM_THINGS,
+  MAXIMUM_TILE,
+  MAXIMUM_TILES,
+  MINIMUM_BODY_RADIUS,
+  PIECE_NAME_BYTES,
+  UNITS_PER_TILE,
+} from './world.ts';
 
 /** The smallest limit a server may set for messages from the browser, and the limit until its hello has arrived. */
 export const MINIMUM_CLIENT_MESSAGE_BYTES = 4 << 10;
@@ -22,30 +43,12 @@ export const TOKEN_BYTES = 32;
 export const MAXIMUM_SECONDS = 3600;
 
 /**
- * - `too-large`: more bytes than allowed
- * - `malformed`: the bytes are not a message
- * - `invalid`: a value in the message is not allowed
- * - `unknown`: a message to be sent has no known member
- */
-export type PlayMessageProblem = 'too-large' | 'malformed' | 'invalid' | 'unknown';
-
-/** Never contains anything from the message. */
-export class PlayMessageError extends Error {
-  readonly problem: PlayMessageProblem;
-
-  constructor(problem: PlayMessageProblem, detail = '') {
-    super(`play message is ${problem}${detail && `: ${detail}`}`);
-    this.name = 'PlayMessageError';
-    this.problem = problem;
-  }
-}
-
-/**
  * Reads a message from a server. If `message.case` is undefined, the message is
  * of a kind this version does not know, and must be ignored.
  */
 export function decodeServer(data: Uint8Array): ServerMessage {
   const message = decode(ServerMessageSchema, data, MAXIMUM_SERVER_MESSAGE_BYTES);
+  checkLatest(data, isLatestFromServer(message));
   checkServer(message);
   return message;
 }
@@ -53,6 +56,7 @@ export function decodeServer(data: Uint8Array): ServerMessage {
 /** Reads a message from a browser, by the same rules. */
 export function decodeClient(data: Uint8Array, limit = MINIMUM_CLIENT_MESSAGE_BYTES): ClientMessage {
   const message = decode(ClientMessageSchema, data, limit);
+  checkLatest(data, isLatestFromClient(message));
   checkClient(message);
   return message;
 }
@@ -70,7 +74,7 @@ export function encodeClient(
     const { name, password } = complete.message.value;
     if (!name.isWellFormed() || !password.isWellFormed()) throw new PlayMessageError('malformed');
   }
-  return encode(ClientMessageSchema, complete, limit);
+  return encode(ClientMessageSchema, complete, isLatestFromClient(complete) ? Math.min(limit, MAXIMUM_LATEST_BYTES) : limit);
 }
 
 /** Checks and writes a message from a server. */
@@ -78,7 +82,21 @@ export function encodeServer(message: MessageInitShape<typeof ServerMessageSchem
   const complete = create(ServerMessageSchema, message);
   if (complete.message.case === undefined) throw new PlayMessageError('unknown');
   checkServer(complete);
-  return encode(ServerMessageSchema, complete, MAXIMUM_SERVER_MESSAGE_BYTES);
+  return encode(ServerMessageSchema, complete, isLatestFromServer(complete) ? MAXIMUM_LATEST_BYTES : MAXIMUM_SERVER_MESSAGE_BYTES);
+}
+
+/** Whether a newer message of the same kind replaces this one, so that it may be lost or overtaken. */
+export function isLatestFromClient({ message }: ClientMessage): boolean {
+  return message.case === 'steps';
+}
+
+/** The same for a message from the server. */
+export function isLatestFromServer({ message }: ServerMessage): boolean {
+  return message.case === 'positions';
+}
+
+function checkLatest(data: Uint8Array, latest: boolean): void {
+  if (latest && data.length > MAXIMUM_LATEST_BYTES) throw new PlayMessageError('too-large');
 }
 
 function decode<Desc extends DescMessage>(schema: Desc, data: Uint8Array, limit: number): MessageShape<Desc> {
@@ -112,6 +130,8 @@ function checkClient({ message }: ClientMessage): void {
       return checkRange('password bytes', utf8Length(message.value.password), 1, MAXIMUM_PASSWORD_BYTES);
     case 'resume':
       return checkRange('token bytes', message.value.token.length, TOKEN_BYTES, TOKEN_BYTES);
+    case 'steps':
+      return checkSteps(message.value);
   }
 }
 
@@ -131,19 +151,19 @@ function checkServer({ message }: ServerMessage): void {
       return checkRange('retry_seconds', message.value.retrySeconds, 0, MAXIMUM_SECONDS);
     case 'goodbye':
       return checkFeatures(message.value.missingFeatures);
+    case 'arrived':
+      return checkArrived(message.value);
+    case 'place':
+      return checkPlace(message.value);
+    case 'pieces':
+      return checkPieces(message.value);
+    case 'sight':
+      return checkSight(message.value);
+    case 'positions':
+      return checkPositions(message.value);
   }
 }
 
 function checkFeatures(features: readonly Feature[] | readonly number[]): void {
   checkRange('features', features.length, 0, MAXIMUM_FEATURES);
-}
-
-function checkRange(what: string, value: number, minimum: number, maximum: number): void {
-  if (value < minimum || value > maximum) {
-    throw new PlayMessageError('invalid', `${what} must be ${minimum} to ${maximum}`);
-  }
-}
-
-function utf8Length(text: string): number {
-  return new TextEncoder().encode(text).length;
 }

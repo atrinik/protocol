@@ -27,6 +27,25 @@ const (
 	MaximumPasswordBytes = 256
 	TokenBytes           = 32
 	MaximumSeconds       = 3600
+
+	// MaximumLatestBytes limits Steps and Positions, which have to fit into a
+	// datagram.
+	MaximumLatestBytes = 1100
+
+	MaximumSteps       = 8
+	MaximumDirection   = 127
+	MaximumChunks      = 1024
+	MaximumChunkPieces = 32
+	PieceNameBytes     = 16
+	// MaximumThings limits each list of things in one message.
+	MaximumThings    = 256
+	MaximumGone      = 1024
+	MaximumTiles     = 1024
+	MaximumTextBytes = 128
+	// UnitsPerTile is the length of a tile in a position.
+	UnitsPerTile = 1024
+	// MaximumTile is the last tile of a plane that a position can reach.
+	MaximumTile = 1<<31/UnitsPerTile - 1
 )
 
 var (
@@ -48,6 +67,9 @@ func DecodeClient(data []byte, limit int) (*playv1alpha1.ClientMessage, error) {
 	if err := decode(data, limit, message); err != nil {
 		return nil, err
 	}
+	if err := checkLatest(data, IsLatestFromClient(message)); err != nil {
+		return nil, err
+	}
 	if err := checkClient(message); err != nil {
 		return nil, err
 	}
@@ -58,6 +80,9 @@ func DecodeClient(data []byte, limit int) (*playv1alpha1.ClientMessage, error) {
 func DecodeServer(data []byte) (*playv1alpha1.ServerMessage, error) {
 	message := &playv1alpha1.ServerMessage{}
 	if err := decode(data, MaximumServerMessageBytes, message); err != nil {
+		return nil, err
+	}
+	if err := checkLatest(data, IsLatestFromServer(message)); err != nil {
 		return nil, err
 	}
 	if err := checkServer(message); err != nil {
@@ -74,6 +99,9 @@ func EncodeClient(message *playv1alpha1.ClientMessage, limit int) ([]byte, error
 	if err := checkClient(message); err != nil {
 		return nil, err
 	}
+	if IsLatestFromClient(message) {
+		limit = min(limit, MaximumLatestBytes)
+	}
 	return encode(message, limit)
 }
 
@@ -85,7 +113,20 @@ func EncodeServer(message *playv1alpha1.ServerMessage) ([]byte, error) {
 	if err := checkServer(message); err != nil {
 		return nil, err
 	}
-	return encode(message, MaximumServerMessageBytes)
+	limit := MaximumServerMessageBytes
+	if IsLatestFromServer(message) {
+		limit = MaximumLatestBytes
+	}
+	return encode(message, limit)
+}
+
+// IsLatestFromClient says whether a newer message of the same kind replaces
+// this one, so that it may be lost or overtaken.
+func IsLatestFromClient(message *playv1alpha1.ClientMessage) bool { return message.GetSteps() != nil }
+
+// IsLatestFromServer says the same of a message from the server.
+func IsLatestFromServer(message *playv1alpha1.ServerMessage) bool {
+	return message.GetPositions() != nil
 }
 
 // SharedFeatures returns the features in both lists, in the order of ours and
@@ -133,6 +174,13 @@ func encode(message proto.Message, limit int) ([]byte, error) {
 	return data, nil
 }
 
+func checkLatest(data []byte, latest bool) error {
+	if latest && len(data) > MaximumLatestBytes {
+		return ErrTooLarge
+	}
+	return nil
+}
+
 func checkClient(message *playv1alpha1.ClientMessage) error {
 	switch kind := message.GetMessage().(type) {
 	case *playv1alpha1.ClientMessage_Hello:
@@ -144,6 +192,8 @@ func checkClient(message *playv1alpha1.ClientMessage) error {
 		return checkRange("password bytes", len(kind.Login.GetPassword()), 1, MaximumPasswordBytes)
 	case *playv1alpha1.ClientMessage_Resume:
 		return checkRange("token bytes", len(kind.Resume.GetToken()), TokenBytes, TokenBytes)
+	case *playv1alpha1.ClientMessage_Steps:
+		return checkSteps(kind.Steps)
 	}
 	return nil
 }
@@ -172,6 +222,16 @@ func checkServer(message *playv1alpha1.ServerMessage) error {
 		return checkRange("retry_seconds", int(kind.LoginRefused.GetRetrySeconds()), 0, MaximumSeconds)
 	case *playv1alpha1.ServerMessage_Goodbye:
 		return checkFeatures(kind.Goodbye.GetMissingFeatures())
+	case *playv1alpha1.ServerMessage_Arrived:
+		return checkArrived(kind.Arrived)
+	case *playv1alpha1.ServerMessage_Place:
+		return first(checkText("name", kind.Place.GetName()), checkText("music", kind.Place.GetMusic()))
+	case *playv1alpha1.ServerMessage_Pieces:
+		return checkPieces(kind.Pieces)
+	case *playv1alpha1.ServerMessage_Sight:
+		return checkSight(kind.Sight)
+	case *playv1alpha1.ServerMessage_Positions:
+		return checkPositions(kind.Positions)
 	}
 	return nil
 }

@@ -13,6 +13,11 @@ option go_package = "github.com/atrinik/protocol/gen/go/atrinik/play/v1alpha1;pl
 // know to understand a message gets a number here. A number is never reused.
 enum Feature {
   FEATURE_UNSPECIFIED = 0;
+  // The messages about the world, and pieces of version 1.
+  FEATURE_WORLD = 1;
+  // The rule for walking, version 1. A browser without it does not foresee
+  // where the player goes.
+  FEATURE_WALKING = 2;
 }
 
 // Everything a browser sends. A message without a known member is ignored.
@@ -23,6 +28,8 @@ message ClientMessage {
     Resume resume = 3;
     TokenReceived token_received = 4;
     Alive alive = 5;
+    Steps steps = 6;
+    UseExit use_exit = 7;
   }
 }
 
@@ -34,6 +41,11 @@ message ServerMessage {
     LoginRefused login_refused = 3;
     AliveCheck alive_check = 4;
     Goodbye goodbye = 5;
+    Arrived arrived = 6;
+    Place place = 7;
+    Pieces pieces = 8;
+    Sight sight = 9;
+    Positions positions = 10;
   }
 }
 
@@ -127,4 +139,171 @@ message Goodbye {
     REASON_BAD_MESSAGE = 6;
     REASON_TOO_MANY_MESSAGES = 7;
   }
+}
+
+// Where something is, on the plane of the last Arrived.
+message Position {
+  sint32 level = 1;
+  // In units of 1/1024 tile. Tile 10 holds 10240 up to 11263.
+  sint32 x = 2;
+  sint32 y = 3;
+  // How high above the ground of its tile, in the world's height units.
+  sint32 above_ground = 4;
+}
+
+// The player is on this plane now. Whatever the browser knew of pieces, tiles
+// and things no longer counts.
+message Arrived {
+  uint32 tick = 1;
+  // Counts the Arrived messages of a connection from 1.
+  uint32 arrival = 2;
+  string plane = 3;
+  // How many tiles a chunk is long and wide.
+  uint32 chunk_tiles = 4;
+  // The number of the player's own character among the things.
+  uint32 own_id = 5;
+  Self self = 6;
+  Walking walking = 7;
+}
+
+// Where the server has the player.
+message Self {
+  // The last step it has used, or 0.
+  uint32 last_step = 1;
+  Position position = 2;
+}
+
+// What the rule for walking needs besides the ground.
+message Walking {
+  // The body of the player, in tiles.
+  double radius = 1;
+  // Tiles in one step.
+  double speed = 2;
+  // How much higher the next ground may be, in the world's height units.
+  uint32 max_climb = 3;
+  // How large a round thing is, in units of 1/1024 tile.
+  uint32 thing_radius = 4;
+}
+
+// The name of the place where the player is, and its music.
+message Place {
+  string name = 1;
+  string music = 2;
+}
+
+// Which pieces of the world the browser may fetch and show.
+message Pieces {
+  repeated Chunk chunks = 1;
+}
+
+// All pieces of one chunk. This replaces what was listed for it before.
+message Chunk {
+  sint32 level = 1;
+  // The chunk's place, counted in chunks.
+  sint32 x = 2;
+  sint32 y = 3;
+  // The first 16 bytes of the SHA-256 of each piece. Where several hold the same
+  // tile, the last one counts. Without a name the chunk is gone.
+  repeated bytes names = 4;
+}
+
+// What has changed in sight.
+message Sight {
+  uint32 tick = 1;
+  // New ones, and known ones that look different now.
+  repeated Thing things = 2;
+  // Known ones that are elsewhere now, above all where someone stopped.
+  repeated Moved moved = 3;
+  // Numbers of things that are not in sight any more.
+  repeated uint32 gone = 4;
+  repeated Tile tiles = 5;
+}
+
+// Something that is not in the pieces, because it moves or changes.
+message Thing {
+  // Given out for this player alone, and never again.
+  uint32 id = 1;
+  Kind kind = 2;
+  Position position = 3;
+  // 256 to a full turn: 0 is north, 64 east.
+  uint32 facing = 4;
+  // The names of its picture or of its animation in the art.
+  string image = 5;
+  string animation = 6;
+  // What to write above it.
+  string name = 7;
+  Body body = 8;
+  bool stops_sight = 9;
+
+  enum Kind {
+    // Anything else.
+    KIND_UNSPECIFIED = 0;
+    KIND_PLAYER = 1;
+    KIND_CREATURE = 2;
+  }
+
+  // How much of its tile it blocks. The numbers are those of the pieces.
+  enum Body {
+    // Nothing.
+    BODY_UNSPECIFIED = 0;
+    BODY_SQUARE = 1;
+    BODY_ROUND = 2;
+  }
+}
+
+message Moved {
+  uint32 id = 1;
+  Position position = 2;
+  uint32 facing = 3;
+}
+
+// How a tile differs from its piece. This replaces what was said before.
+message Tile {
+  sint32 level = 1;
+  // In whole tiles.
+  sint32 x = 2;
+  sint32 y = 3;
+  Door door = 4;
+  // This player cannot pass, not even by touching the door.
+  bool blocked = 5;
+  // The picture of the door as it is now, if it is not the one in the piece.
+  string image = 6;
+
+  enum Door {
+    // Nothing is said about a door.
+    DOOR_UNSPECIFIED = 0;
+    // It opens when the player touches it, unless the tile is blocked.
+    DOOR_CLOSED = 1;
+    DOOR_OPEN = 2;
+  }
+}
+
+// Where the player and others are after a tick. A newer one replaces it.
+message Positions {
+  uint32 tick = 1;
+  // That of the Arrived this belongs to.
+  uint32 arrival = 2;
+  Self self = 3;
+  repeated Moved moved = 4;
+}
+
+// Where the player walks, one step for each tick.
+message Steps {
+  // The number of the last step here. The others have the numbers before it.
+  uint32 last = 1;
+  // From the oldest to the newest.
+  repeated Step steps = 2;
+}
+
+// A direction, from -127 to 127 each way. Its length does not count, and 0, 0
+// stands still.
+message Step {
+  sint32 x = 1;
+  sint32 y = 2;
+}
+
+// Uses the stair or portal under the middle of the body.
+message UseExit {
+  // The server does it after this step.
+  uint32 after_step = 1;
 }

@@ -33,15 +33,24 @@ type Feature int32
 
 const (
 	Feature_FEATURE_UNSPECIFIED Feature = 0
+	// The messages about the world, and pieces of version 1.
+	Feature_FEATURE_WORLD Feature = 1
+	// The rule for walking, version 1. A browser without it does not foresee
+	// where the player goes.
+	Feature_FEATURE_WALKING Feature = 2
 )
 
 // Enum value maps for Feature.
 var (
 	Feature_name = map[int32]string{
 		0: "FEATURE_UNSPECIFIED",
+		1: "FEATURE_WORLD",
+		2: "FEATURE_WALKING",
 	}
 	Feature_value = map[string]int32{
 		"FEATURE_UNSPECIFIED": 0,
+		"FEATURE_WORLD":       1,
+		"FEATURE_WALKING":     2,
 	}
 )
 
@@ -194,6 +203,158 @@ func (Goodbye_Reason) EnumDescriptor() ([]byte, []int) {
 	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{12, 0}
 }
 
+type Thing_Kind int32
+
+const (
+	// Anything else.
+	Thing_KIND_UNSPECIFIED Thing_Kind = 0
+	Thing_KIND_PLAYER      Thing_Kind = 1
+	Thing_KIND_CREATURE    Thing_Kind = 2
+)
+
+// Enum value maps for Thing_Kind.
+var (
+	Thing_Kind_name = map[int32]string{
+		0: "KIND_UNSPECIFIED",
+		1: "KIND_PLAYER",
+		2: "KIND_CREATURE",
+	}
+	Thing_Kind_value = map[string]int32{
+		"KIND_UNSPECIFIED": 0,
+		"KIND_PLAYER":      1,
+		"KIND_CREATURE":    2,
+	}
+)
+
+func (x Thing_Kind) Enum() *Thing_Kind {
+	p := new(Thing_Kind)
+	*p = x
+	return p
+}
+
+func (x Thing_Kind) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (Thing_Kind) Descriptor() protoreflect.EnumDescriptor {
+	return file_atrinik_play_v1alpha1_play_proto_enumTypes[3].Descriptor()
+}
+
+func (Thing_Kind) Type() protoreflect.EnumType {
+	return &file_atrinik_play_v1alpha1_play_proto_enumTypes[3]
+}
+
+func (x Thing_Kind) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use Thing_Kind.Descriptor instead.
+func (Thing_Kind) EnumDescriptor() ([]byte, []int) {
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{21, 0}
+}
+
+// How much of its tile it blocks. The numbers are those of the pieces.
+type Thing_Body int32
+
+const (
+	// Nothing.
+	Thing_BODY_UNSPECIFIED Thing_Body = 0
+	Thing_BODY_SQUARE      Thing_Body = 1
+	Thing_BODY_ROUND       Thing_Body = 2
+)
+
+// Enum value maps for Thing_Body.
+var (
+	Thing_Body_name = map[int32]string{
+		0: "BODY_UNSPECIFIED",
+		1: "BODY_SQUARE",
+		2: "BODY_ROUND",
+	}
+	Thing_Body_value = map[string]int32{
+		"BODY_UNSPECIFIED": 0,
+		"BODY_SQUARE":      1,
+		"BODY_ROUND":       2,
+	}
+)
+
+func (x Thing_Body) Enum() *Thing_Body {
+	p := new(Thing_Body)
+	*p = x
+	return p
+}
+
+func (x Thing_Body) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (Thing_Body) Descriptor() protoreflect.EnumDescriptor {
+	return file_atrinik_play_v1alpha1_play_proto_enumTypes[4].Descriptor()
+}
+
+func (Thing_Body) Type() protoreflect.EnumType {
+	return &file_atrinik_play_v1alpha1_play_proto_enumTypes[4]
+}
+
+func (x Thing_Body) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use Thing_Body.Descriptor instead.
+func (Thing_Body) EnumDescriptor() ([]byte, []int) {
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{21, 1}
+}
+
+type Tile_Door int32
+
+const (
+	// Nothing is said about a door.
+	Tile_DOOR_UNSPECIFIED Tile_Door = 0
+	// It opens when the player touches it, unless the tile is blocked.
+	Tile_DOOR_CLOSED Tile_Door = 1
+	Tile_DOOR_OPEN   Tile_Door = 2
+)
+
+// Enum value maps for Tile_Door.
+var (
+	Tile_Door_name = map[int32]string{
+		0: "DOOR_UNSPECIFIED",
+		1: "DOOR_CLOSED",
+		2: "DOOR_OPEN",
+	}
+	Tile_Door_value = map[string]int32{
+		"DOOR_UNSPECIFIED": 0,
+		"DOOR_CLOSED":      1,
+		"DOOR_OPEN":        2,
+	}
+)
+
+func (x Tile_Door) Enum() *Tile_Door {
+	p := new(Tile_Door)
+	*p = x
+	return p
+}
+
+func (x Tile_Door) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (Tile_Door) Descriptor() protoreflect.EnumDescriptor {
+	return file_atrinik_play_v1alpha1_play_proto_enumTypes[5].Descriptor()
+}
+
+func (Tile_Door) Type() protoreflect.EnumType {
+	return &file_atrinik_play_v1alpha1_play_proto_enumTypes[5]
+}
+
+func (x Tile_Door) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use Tile_Door.Descriptor instead.
+func (Tile_Door) EnumDescriptor() ([]byte, []int) {
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{23, 0}
+}
+
 // Everything a browser sends. A message without a known member is ignored.
 type ClientMessage struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -204,6 +365,8 @@ type ClientMessage struct {
 	//	*ClientMessage_Resume
 	//	*ClientMessage_TokenReceived
 	//	*ClientMessage_Alive
+	//	*ClientMessage_Steps
+	//	*ClientMessage_UseExit
 	Message       isClientMessage_Message `protobuf_oneof:"message"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -291,6 +454,24 @@ func (x *ClientMessage) GetAlive() *Alive {
 	return nil
 }
 
+func (x *ClientMessage) GetSteps() *Steps {
+	if x != nil {
+		if x, ok := x.Message.(*ClientMessage_Steps); ok {
+			return x.Steps
+		}
+	}
+	return nil
+}
+
+func (x *ClientMessage) GetUseExit() *UseExit {
+	if x != nil {
+		if x, ok := x.Message.(*ClientMessage_UseExit); ok {
+			return x.UseExit
+		}
+	}
+	return nil
+}
+
 type isClientMessage_Message interface {
 	isClientMessage_Message()
 }
@@ -315,6 +496,14 @@ type ClientMessage_Alive struct {
 	Alive *Alive `protobuf:"bytes,5,opt,name=alive,proto3,oneof"`
 }
 
+type ClientMessage_Steps struct {
+	Steps *Steps `protobuf:"bytes,6,opt,name=steps,proto3,oneof"`
+}
+
+type ClientMessage_UseExit struct {
+	UseExit *UseExit `protobuf:"bytes,7,opt,name=use_exit,json=useExit,proto3,oneof"`
+}
+
 func (*ClientMessage_Hello) isClientMessage_Message() {}
 
 func (*ClientMessage_Login) isClientMessage_Message() {}
@@ -324,6 +513,10 @@ func (*ClientMessage_Resume) isClientMessage_Message() {}
 func (*ClientMessage_TokenReceived) isClientMessage_Message() {}
 
 func (*ClientMessage_Alive) isClientMessage_Message() {}
+
+func (*ClientMessage_Steps) isClientMessage_Message() {}
+
+func (*ClientMessage_UseExit) isClientMessage_Message() {}
 
 // Everything a server sends. A message without a known member is ignored.
 type ServerMessage struct {
@@ -335,6 +528,11 @@ type ServerMessage struct {
 	//	*ServerMessage_LoginRefused
 	//	*ServerMessage_AliveCheck
 	//	*ServerMessage_Goodbye
+	//	*ServerMessage_Arrived
+	//	*ServerMessage_Place
+	//	*ServerMessage_Pieces
+	//	*ServerMessage_Sight
+	//	*ServerMessage_Positions
 	Message       isServerMessage_Message `protobuf_oneof:"message"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -422,6 +620,51 @@ func (x *ServerMessage) GetGoodbye() *Goodbye {
 	return nil
 }
 
+func (x *ServerMessage) GetArrived() *Arrived {
+	if x != nil {
+		if x, ok := x.Message.(*ServerMessage_Arrived); ok {
+			return x.Arrived
+		}
+	}
+	return nil
+}
+
+func (x *ServerMessage) GetPlace() *Place {
+	if x != nil {
+		if x, ok := x.Message.(*ServerMessage_Place); ok {
+			return x.Place
+		}
+	}
+	return nil
+}
+
+func (x *ServerMessage) GetPieces() *Pieces {
+	if x != nil {
+		if x, ok := x.Message.(*ServerMessage_Pieces); ok {
+			return x.Pieces
+		}
+	}
+	return nil
+}
+
+func (x *ServerMessage) GetSight() *Sight {
+	if x != nil {
+		if x, ok := x.Message.(*ServerMessage_Sight); ok {
+			return x.Sight
+		}
+	}
+	return nil
+}
+
+func (x *ServerMessage) GetPositions() *Positions {
+	if x != nil {
+		if x, ok := x.Message.(*ServerMessage_Positions); ok {
+			return x.Positions
+		}
+	}
+	return nil
+}
+
 type isServerMessage_Message interface {
 	isServerMessage_Message()
 }
@@ -446,6 +689,26 @@ type ServerMessage_Goodbye struct {
 	Goodbye *Goodbye `protobuf:"bytes,5,opt,name=goodbye,proto3,oneof"`
 }
 
+type ServerMessage_Arrived struct {
+	Arrived *Arrived `protobuf:"bytes,6,opt,name=arrived,proto3,oneof"`
+}
+
+type ServerMessage_Place struct {
+	Place *Place `protobuf:"bytes,7,opt,name=place,proto3,oneof"`
+}
+
+type ServerMessage_Pieces struct {
+	Pieces *Pieces `protobuf:"bytes,8,opt,name=pieces,proto3,oneof"`
+}
+
+type ServerMessage_Sight struct {
+	Sight *Sight `protobuf:"bytes,9,opt,name=sight,proto3,oneof"`
+}
+
+type ServerMessage_Positions struct {
+	Positions *Positions `protobuf:"bytes,10,opt,name=positions,proto3,oneof"`
+}
+
 func (*ServerMessage_Hello) isServerMessage_Message() {}
 
 func (*ServerMessage_LoggedIn) isServerMessage_Message() {}
@@ -455,6 +718,16 @@ func (*ServerMessage_LoginRefused) isServerMessage_Message() {}
 func (*ServerMessage_AliveCheck) isServerMessage_Message() {}
 
 func (*ServerMessage_Goodbye) isServerMessage_Message() {}
+
+func (*ServerMessage_Arrived) isServerMessage_Message() {}
+
+func (*ServerMessage_Place) isServerMessage_Message() {}
+
+func (*ServerMessage_Pieces) isServerMessage_Message() {}
+
+func (*ServerMessage_Sight) isServerMessage_Message() {}
+
+func (*ServerMessage_Positions) isServerMessage_Message() {}
 
 // The first message on a connection.
 type ClientHello struct {
@@ -1007,25 +1280,1064 @@ func (x *Goodbye) GetMissingFeatures() []Feature {
 	return nil
 }
 
+// Where something is, on the plane of the last Arrived.
+type Position struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Level int32                  `protobuf:"zigzag32,1,opt,name=level,proto3" json:"level,omitempty"`
+	// In units of 1/1024 tile. Tile 10 holds 10240 up to 11263.
+	X int32 `protobuf:"zigzag32,2,opt,name=x,proto3" json:"x,omitempty"`
+	Y int32 `protobuf:"zigzag32,3,opt,name=y,proto3" json:"y,omitempty"`
+	// How high above the ground of its tile, in the world's height units.
+	AboveGround   int32 `protobuf:"zigzag32,4,opt,name=above_ground,json=aboveGround,proto3" json:"above_ground,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Position) Reset() {
+	*x = Position{}
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Position) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Position) ProtoMessage() {}
+
+func (x *Position) ProtoReflect() protoreflect.Message {
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Position.ProtoReflect.Descriptor instead.
+func (*Position) Descriptor() ([]byte, []int) {
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *Position) GetLevel() int32 {
+	if x != nil {
+		return x.Level
+	}
+	return 0
+}
+
+func (x *Position) GetX() int32 {
+	if x != nil {
+		return x.X
+	}
+	return 0
+}
+
+func (x *Position) GetY() int32 {
+	if x != nil {
+		return x.Y
+	}
+	return 0
+}
+
+func (x *Position) GetAboveGround() int32 {
+	if x != nil {
+		return x.AboveGround
+	}
+	return 0
+}
+
+// The player is on this plane now. Whatever the browser knew of pieces, tiles
+// and things no longer counts.
+type Arrived struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Tick  uint32                 `protobuf:"varint,1,opt,name=tick,proto3" json:"tick,omitempty"`
+	// Counts the Arrived messages of a connection from 1.
+	Arrival uint32 `protobuf:"varint,2,opt,name=arrival,proto3" json:"arrival,omitempty"`
+	Plane   string `protobuf:"bytes,3,opt,name=plane,proto3" json:"plane,omitempty"`
+	// How many tiles a chunk is long and wide.
+	ChunkTiles uint32 `protobuf:"varint,4,opt,name=chunk_tiles,json=chunkTiles,proto3" json:"chunk_tiles,omitempty"`
+	// The number of the player's own character among the things.
+	OwnId         uint32   `protobuf:"varint,5,opt,name=own_id,json=ownId,proto3" json:"own_id,omitempty"`
+	Self          *Self    `protobuf:"bytes,6,opt,name=self,proto3" json:"self,omitempty"`
+	Walking       *Walking `protobuf:"bytes,7,opt,name=walking,proto3" json:"walking,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Arrived) Reset() {
+	*x = Arrived{}
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Arrived) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Arrived) ProtoMessage() {}
+
+func (x *Arrived) ProtoReflect() protoreflect.Message {
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Arrived.ProtoReflect.Descriptor instead.
+func (*Arrived) Descriptor() ([]byte, []int) {
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *Arrived) GetTick() uint32 {
+	if x != nil {
+		return x.Tick
+	}
+	return 0
+}
+
+func (x *Arrived) GetArrival() uint32 {
+	if x != nil {
+		return x.Arrival
+	}
+	return 0
+}
+
+func (x *Arrived) GetPlane() string {
+	if x != nil {
+		return x.Plane
+	}
+	return ""
+}
+
+func (x *Arrived) GetChunkTiles() uint32 {
+	if x != nil {
+		return x.ChunkTiles
+	}
+	return 0
+}
+
+func (x *Arrived) GetOwnId() uint32 {
+	if x != nil {
+		return x.OwnId
+	}
+	return 0
+}
+
+func (x *Arrived) GetSelf() *Self {
+	if x != nil {
+		return x.Self
+	}
+	return nil
+}
+
+func (x *Arrived) GetWalking() *Walking {
+	if x != nil {
+		return x.Walking
+	}
+	return nil
+}
+
+// Where the server has the player.
+type Self struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The last step it has used, or 0.
+	LastStep      uint32    `protobuf:"varint,1,opt,name=last_step,json=lastStep,proto3" json:"last_step,omitempty"`
+	Position      *Position `protobuf:"bytes,2,opt,name=position,proto3" json:"position,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Self) Reset() {
+	*x = Self{}
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Self) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Self) ProtoMessage() {}
+
+func (x *Self) ProtoReflect() protoreflect.Message {
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Self.ProtoReflect.Descriptor instead.
+func (*Self) Descriptor() ([]byte, []int) {
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *Self) GetLastStep() uint32 {
+	if x != nil {
+		return x.LastStep
+	}
+	return 0
+}
+
+func (x *Self) GetPosition() *Position {
+	if x != nil {
+		return x.Position
+	}
+	return nil
+}
+
+// What the rule for walking needs besides the ground.
+type Walking struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The body of the player, in tiles.
+	Radius float64 `protobuf:"fixed64,1,opt,name=radius,proto3" json:"radius,omitempty"`
+	// Tiles in one step.
+	Speed float64 `protobuf:"fixed64,2,opt,name=speed,proto3" json:"speed,omitempty"`
+	// How much higher the next ground may be, in the world's height units.
+	MaxClimb uint32 `protobuf:"varint,3,opt,name=max_climb,json=maxClimb,proto3" json:"max_climb,omitempty"`
+	// How large a round thing is, in units of 1/1024 tile.
+	ThingRadius   uint32 `protobuf:"varint,4,opt,name=thing_radius,json=thingRadius,proto3" json:"thing_radius,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Walking) Reset() {
+	*x = Walking{}
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Walking) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Walking) ProtoMessage() {}
+
+func (x *Walking) ProtoReflect() protoreflect.Message {
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Walking.ProtoReflect.Descriptor instead.
+func (*Walking) Descriptor() ([]byte, []int) {
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *Walking) GetRadius() float64 {
+	if x != nil {
+		return x.Radius
+	}
+	return 0
+}
+
+func (x *Walking) GetSpeed() float64 {
+	if x != nil {
+		return x.Speed
+	}
+	return 0
+}
+
+func (x *Walking) GetMaxClimb() uint32 {
+	if x != nil {
+		return x.MaxClimb
+	}
+	return 0
+}
+
+func (x *Walking) GetThingRadius() uint32 {
+	if x != nil {
+		return x.ThingRadius
+	}
+	return 0
+}
+
+// The name of the place where the player is, and its music.
+type Place struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Music         string                 `protobuf:"bytes,2,opt,name=music,proto3" json:"music,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Place) Reset() {
+	*x = Place{}
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Place) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Place) ProtoMessage() {}
+
+func (x *Place) ProtoReflect() protoreflect.Message {
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Place.ProtoReflect.Descriptor instead.
+func (*Place) Descriptor() ([]byte, []int) {
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *Place) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *Place) GetMusic() string {
+	if x != nil {
+		return x.Music
+	}
+	return ""
+}
+
+// Which pieces of the world the browser may fetch and show.
+type Pieces struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Chunks        []*Chunk               `protobuf:"bytes,1,rep,name=chunks,proto3" json:"chunks,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Pieces) Reset() {
+	*x = Pieces{}
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Pieces) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Pieces) ProtoMessage() {}
+
+func (x *Pieces) ProtoReflect() protoreflect.Message {
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Pieces.ProtoReflect.Descriptor instead.
+func (*Pieces) Descriptor() ([]byte, []int) {
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *Pieces) GetChunks() []*Chunk {
+	if x != nil {
+		return x.Chunks
+	}
+	return nil
+}
+
+// All pieces of one chunk. This replaces what was listed for it before.
+type Chunk struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Level int32                  `protobuf:"zigzag32,1,opt,name=level,proto3" json:"level,omitempty"`
+	// The chunk's place, counted in chunks.
+	X int32 `protobuf:"zigzag32,2,opt,name=x,proto3" json:"x,omitempty"`
+	Y int32 `protobuf:"zigzag32,3,opt,name=y,proto3" json:"y,omitempty"`
+	// The first 16 bytes of the SHA-256 of each piece. Where several hold the same
+	// tile, the last one counts. Without a name the chunk is gone.
+	Names         [][]byte `protobuf:"bytes,4,rep,name=names,proto3" json:"names,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Chunk) Reset() {
+	*x = Chunk{}
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Chunk) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Chunk) ProtoMessage() {}
+
+func (x *Chunk) ProtoReflect() protoreflect.Message {
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Chunk.ProtoReflect.Descriptor instead.
+func (*Chunk) Descriptor() ([]byte, []int) {
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *Chunk) GetLevel() int32 {
+	if x != nil {
+		return x.Level
+	}
+	return 0
+}
+
+func (x *Chunk) GetX() int32 {
+	if x != nil {
+		return x.X
+	}
+	return 0
+}
+
+func (x *Chunk) GetY() int32 {
+	if x != nil {
+		return x.Y
+	}
+	return 0
+}
+
+func (x *Chunk) GetNames() [][]byte {
+	if x != nil {
+		return x.Names
+	}
+	return nil
+}
+
+// What has changed in sight.
+type Sight struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Tick  uint32                 `protobuf:"varint,1,opt,name=tick,proto3" json:"tick,omitempty"`
+	// New ones, and known ones that look different now.
+	Things []*Thing `protobuf:"bytes,2,rep,name=things,proto3" json:"things,omitempty"`
+	// Known ones that are elsewhere now, above all where someone stopped.
+	Moved []*Moved `protobuf:"bytes,3,rep,name=moved,proto3" json:"moved,omitempty"`
+	// Numbers of things that are not in sight any more.
+	Gone          []uint32 `protobuf:"varint,4,rep,packed,name=gone,proto3" json:"gone,omitempty"`
+	Tiles         []*Tile  `protobuf:"bytes,5,rep,name=tiles,proto3" json:"tiles,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Sight) Reset() {
+	*x = Sight{}
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Sight) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Sight) ProtoMessage() {}
+
+func (x *Sight) ProtoReflect() protoreflect.Message {
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Sight.ProtoReflect.Descriptor instead.
+func (*Sight) Descriptor() ([]byte, []int) {
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *Sight) GetTick() uint32 {
+	if x != nil {
+		return x.Tick
+	}
+	return 0
+}
+
+func (x *Sight) GetThings() []*Thing {
+	if x != nil {
+		return x.Things
+	}
+	return nil
+}
+
+func (x *Sight) GetMoved() []*Moved {
+	if x != nil {
+		return x.Moved
+	}
+	return nil
+}
+
+func (x *Sight) GetGone() []uint32 {
+	if x != nil {
+		return x.Gone
+	}
+	return nil
+}
+
+func (x *Sight) GetTiles() []*Tile {
+	if x != nil {
+		return x.Tiles
+	}
+	return nil
+}
+
+// Something that is not in the pieces, because it moves or changes.
+type Thing struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Given out for this player alone, and never again.
+	Id       uint32     `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	Kind     Thing_Kind `protobuf:"varint,2,opt,name=kind,proto3,enum=atrinik.play.v1alpha1.Thing_Kind" json:"kind,omitempty"`
+	Position *Position  `protobuf:"bytes,3,opt,name=position,proto3" json:"position,omitempty"`
+	// 256 to a full turn: 0 is north, 64 east.
+	Facing uint32 `protobuf:"varint,4,opt,name=facing,proto3" json:"facing,omitempty"`
+	// The names of its picture or of its animation in the art.
+	Image     string `protobuf:"bytes,5,opt,name=image,proto3" json:"image,omitempty"`
+	Animation string `protobuf:"bytes,6,opt,name=animation,proto3" json:"animation,omitempty"`
+	// What to write above it.
+	Name          string     `protobuf:"bytes,7,opt,name=name,proto3" json:"name,omitempty"`
+	Body          Thing_Body `protobuf:"varint,8,opt,name=body,proto3,enum=atrinik.play.v1alpha1.Thing_Body" json:"body,omitempty"`
+	StopsSight    bool       `protobuf:"varint,9,opt,name=stops_sight,json=stopsSight,proto3" json:"stops_sight,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Thing) Reset() {
+	*x = Thing{}
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Thing) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Thing) ProtoMessage() {}
+
+func (x *Thing) ProtoReflect() protoreflect.Message {
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Thing.ProtoReflect.Descriptor instead.
+func (*Thing) Descriptor() ([]byte, []int) {
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *Thing) GetId() uint32 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *Thing) GetKind() Thing_Kind {
+	if x != nil {
+		return x.Kind
+	}
+	return Thing_KIND_UNSPECIFIED
+}
+
+func (x *Thing) GetPosition() *Position {
+	if x != nil {
+		return x.Position
+	}
+	return nil
+}
+
+func (x *Thing) GetFacing() uint32 {
+	if x != nil {
+		return x.Facing
+	}
+	return 0
+}
+
+func (x *Thing) GetImage() string {
+	if x != nil {
+		return x.Image
+	}
+	return ""
+}
+
+func (x *Thing) GetAnimation() string {
+	if x != nil {
+		return x.Animation
+	}
+	return ""
+}
+
+func (x *Thing) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *Thing) GetBody() Thing_Body {
+	if x != nil {
+		return x.Body
+	}
+	return Thing_BODY_UNSPECIFIED
+}
+
+func (x *Thing) GetStopsSight() bool {
+	if x != nil {
+		return x.StopsSight
+	}
+	return false
+}
+
+type Moved struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            uint32                 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	Position      *Position              `protobuf:"bytes,2,opt,name=position,proto3" json:"position,omitempty"`
+	Facing        uint32                 `protobuf:"varint,3,opt,name=facing,proto3" json:"facing,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Moved) Reset() {
+	*x = Moved{}
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Moved) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Moved) ProtoMessage() {}
+
+func (x *Moved) ProtoReflect() protoreflect.Message {
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Moved.ProtoReflect.Descriptor instead.
+func (*Moved) Descriptor() ([]byte, []int) {
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{22}
+}
+
+func (x *Moved) GetId() uint32 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *Moved) GetPosition() *Position {
+	if x != nil {
+		return x.Position
+	}
+	return nil
+}
+
+func (x *Moved) GetFacing() uint32 {
+	if x != nil {
+		return x.Facing
+	}
+	return 0
+}
+
+// How a tile differs from its piece. This replaces what was said before.
+type Tile struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Level int32                  `protobuf:"zigzag32,1,opt,name=level,proto3" json:"level,omitempty"`
+	// In whole tiles.
+	X    int32     `protobuf:"zigzag32,2,opt,name=x,proto3" json:"x,omitempty"`
+	Y    int32     `protobuf:"zigzag32,3,opt,name=y,proto3" json:"y,omitempty"`
+	Door Tile_Door `protobuf:"varint,4,opt,name=door,proto3,enum=atrinik.play.v1alpha1.Tile_Door" json:"door,omitempty"`
+	// This player cannot pass, not even by touching the door.
+	Blocked bool `protobuf:"varint,5,opt,name=blocked,proto3" json:"blocked,omitempty"`
+	// The picture of the door as it is now, if it is not the one in the piece.
+	Image         string `protobuf:"bytes,6,opt,name=image,proto3" json:"image,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Tile) Reset() {
+	*x = Tile{}
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Tile) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Tile) ProtoMessage() {}
+
+func (x *Tile) ProtoReflect() protoreflect.Message {
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Tile.ProtoReflect.Descriptor instead.
+func (*Tile) Descriptor() ([]byte, []int) {
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *Tile) GetLevel() int32 {
+	if x != nil {
+		return x.Level
+	}
+	return 0
+}
+
+func (x *Tile) GetX() int32 {
+	if x != nil {
+		return x.X
+	}
+	return 0
+}
+
+func (x *Tile) GetY() int32 {
+	if x != nil {
+		return x.Y
+	}
+	return 0
+}
+
+func (x *Tile) GetDoor() Tile_Door {
+	if x != nil {
+		return x.Door
+	}
+	return Tile_DOOR_UNSPECIFIED
+}
+
+func (x *Tile) GetBlocked() bool {
+	if x != nil {
+		return x.Blocked
+	}
+	return false
+}
+
+func (x *Tile) GetImage() string {
+	if x != nil {
+		return x.Image
+	}
+	return ""
+}
+
+// Where the player and others are after a tick. A newer one replaces it.
+type Positions struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Tick  uint32                 `protobuf:"varint,1,opt,name=tick,proto3" json:"tick,omitempty"`
+	// That of the Arrived this belongs to.
+	Arrival       uint32   `protobuf:"varint,2,opt,name=arrival,proto3" json:"arrival,omitempty"`
+	Self          *Self    `protobuf:"bytes,3,opt,name=self,proto3" json:"self,omitempty"`
+	Moved         []*Moved `protobuf:"bytes,4,rep,name=moved,proto3" json:"moved,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Positions) Reset() {
+	*x = Positions{}
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Positions) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Positions) ProtoMessage() {}
+
+func (x *Positions) ProtoReflect() protoreflect.Message {
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Positions.ProtoReflect.Descriptor instead.
+func (*Positions) Descriptor() ([]byte, []int) {
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{24}
+}
+
+func (x *Positions) GetTick() uint32 {
+	if x != nil {
+		return x.Tick
+	}
+	return 0
+}
+
+func (x *Positions) GetArrival() uint32 {
+	if x != nil {
+		return x.Arrival
+	}
+	return 0
+}
+
+func (x *Positions) GetSelf() *Self {
+	if x != nil {
+		return x.Self
+	}
+	return nil
+}
+
+func (x *Positions) GetMoved() []*Moved {
+	if x != nil {
+		return x.Moved
+	}
+	return nil
+}
+
+// Where the player walks, one step for each tick.
+type Steps struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The number of the last step here. The others have the numbers before it.
+	Last uint32 `protobuf:"varint,1,opt,name=last,proto3" json:"last,omitempty"`
+	// From the oldest to the newest.
+	Steps         []*Step `protobuf:"bytes,2,rep,name=steps,proto3" json:"steps,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Steps) Reset() {
+	*x = Steps{}
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Steps) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Steps) ProtoMessage() {}
+
+func (x *Steps) ProtoReflect() protoreflect.Message {
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Steps.ProtoReflect.Descriptor instead.
+func (*Steps) Descriptor() ([]byte, []int) {
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *Steps) GetLast() uint32 {
+	if x != nil {
+		return x.Last
+	}
+	return 0
+}
+
+func (x *Steps) GetSteps() []*Step {
+	if x != nil {
+		return x.Steps
+	}
+	return nil
+}
+
+// A direction, from -127 to 127 each way. Its length does not count, and 0, 0
+// stands still.
+type Step struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	X             int32                  `protobuf:"zigzag32,1,opt,name=x,proto3" json:"x,omitempty"`
+	Y             int32                  `protobuf:"zigzag32,2,opt,name=y,proto3" json:"y,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Step) Reset() {
+	*x = Step{}
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Step) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Step) ProtoMessage() {}
+
+func (x *Step) ProtoReflect() protoreflect.Message {
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Step.ProtoReflect.Descriptor instead.
+func (*Step) Descriptor() ([]byte, []int) {
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{26}
+}
+
+func (x *Step) GetX() int32 {
+	if x != nil {
+		return x.X
+	}
+	return 0
+}
+
+func (x *Step) GetY() int32 {
+	if x != nil {
+		return x.Y
+	}
+	return 0
+}
+
+// Uses the stair or portal under the middle of the body.
+type UseExit struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The server does it after this step.
+	AfterStep     uint32 `protobuf:"varint,1,opt,name=after_step,json=afterStep,proto3" json:"after_step,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UseExit) Reset() {
+	*x = UseExit{}
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UseExit) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UseExit) ProtoMessage() {}
+
+func (x *UseExit) ProtoReflect() protoreflect.Message {
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UseExit.ProtoReflect.Descriptor instead.
+func (*UseExit) Descriptor() ([]byte, []int) {
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{27}
+}
+
+func (x *UseExit) GetAfterStep() uint32 {
+	if x != nil {
+		return x.AfterStep
+	}
+	return 0
+}
+
 var File_atrinik_play_v1alpha1_play_proto protoreflect.FileDescriptor
 
 const file_atrinik_play_v1alpha1_play_proto_rawDesc = "" +
 	"\n" +
-	" atrinik/play/v1alpha1/play.proto\x12\x15atrinik.play.v1alpha1\"\xca\x02\n" +
+	" atrinik/play/v1alpha1/play.proto\x12\x15atrinik.play.v1alpha1\"\xbd\x03\n" +
 	"\rClientMessage\x12:\n" +
 	"\x05hello\x18\x01 \x01(\v2\".atrinik.play.v1alpha1.ClientHelloH\x00R\x05hello\x124\n" +
 	"\x05login\x18\x02 \x01(\v2\x1c.atrinik.play.v1alpha1.LoginH\x00R\x05login\x127\n" +
 	"\x06resume\x18\x03 \x01(\v2\x1d.atrinik.play.v1alpha1.ResumeH\x00R\x06resume\x12M\n" +
 	"\x0etoken_received\x18\x04 \x01(\v2$.atrinik.play.v1alpha1.TokenReceivedH\x00R\rtokenReceived\x124\n" +
-	"\x05alive\x18\x05 \x01(\v2\x1c.atrinik.play.v1alpha1.AliveH\x00R\x05aliveB\t\n" +
-	"\amessage\"\xe4\x02\n" +
+	"\x05alive\x18\x05 \x01(\v2\x1c.atrinik.play.v1alpha1.AliveH\x00R\x05alive\x124\n" +
+	"\x05steps\x18\x06 \x01(\v2\x1c.atrinik.play.v1alpha1.StepsH\x00R\x05steps\x12;\n" +
+	"\buse_exit\x18\a \x01(\v2\x1e.atrinik.play.v1alpha1.UseExitH\x00R\auseExitB\t\n" +
+	"\amessage\"\x87\x05\n" +
 	"\rServerMessage\x12:\n" +
 	"\x05hello\x18\x01 \x01(\v2\".atrinik.play.v1alpha1.ServerHelloH\x00R\x05hello\x12>\n" +
 	"\tlogged_in\x18\x02 \x01(\v2\x1f.atrinik.play.v1alpha1.LoggedInH\x00R\bloggedIn\x12J\n" +
 	"\rlogin_refused\x18\x03 \x01(\v2#.atrinik.play.v1alpha1.LoginRefusedH\x00R\floginRefused\x12D\n" +
 	"\valive_check\x18\x04 \x01(\v2!.atrinik.play.v1alpha1.AliveCheckH\x00R\n" +
 	"aliveCheck\x12:\n" +
-	"\agoodbye\x18\x05 \x01(\v2\x1e.atrinik.play.v1alpha1.GoodbyeH\x00R\agoodbyeB\t\n" +
+	"\agoodbye\x18\x05 \x01(\v2\x1e.atrinik.play.v1alpha1.GoodbyeH\x00R\agoodbye\x12:\n" +
+	"\aarrived\x18\x06 \x01(\v2\x1e.atrinik.play.v1alpha1.ArrivedH\x00R\aarrived\x124\n" +
+	"\x05place\x18\a \x01(\v2\x1c.atrinik.play.v1alpha1.PlaceH\x00R\x05place\x127\n" +
+	"\x06pieces\x18\b \x01(\v2\x1d.atrinik.play.v1alpha1.PiecesH\x00R\x06pieces\x124\n" +
+	"\x05sight\x18\t \x01(\v2\x1c.atrinik.play.v1alpha1.SightH\x00R\x05sight\x12@\n" +
+	"\tpositions\x18\n" +
+	" \x01(\v2 .atrinik.play.v1alpha1.PositionsH\x00R\tpositionsB\t\n" +
 	"\amessage\"I\n" +
 	"\vClientHello\x12:\n" +
 	"\bfeatures\x18\x01 \x03(\x0e2\x1e.atrinik.play.v1alpha1.FeatureR\bfeatures\"\x80\x01\n" +
@@ -1069,9 +2381,98 @@ const file_atrinik_play_v1alpha1_play_proto_rawDesc = "" +
 	"\x12REASON_SERVER_FULL\x10\x04\x12\x18\n" +
 	"\x14REASON_LOGIN_TIMEOUT\x10\x05\x12\x16\n" +
 	"\x12REASON_BAD_MESSAGE\x10\x06\x12\x1c\n" +
-	"\x18REASON_TOO_MANY_MESSAGES\x10\a*\"\n" +
+	"\x18REASON_TOO_MANY_MESSAGES\x10\a\"_\n" +
+	"\bPosition\x12\x14\n" +
+	"\x05level\x18\x01 \x01(\x11R\x05level\x12\f\n" +
+	"\x01x\x18\x02 \x01(\x11R\x01x\x12\f\n" +
+	"\x01y\x18\x03 \x01(\x11R\x01y\x12!\n" +
+	"\fabove_ground\x18\x04 \x01(\x11R\vaboveGround\"\xf0\x01\n" +
+	"\aArrived\x12\x12\n" +
+	"\x04tick\x18\x01 \x01(\rR\x04tick\x12\x18\n" +
+	"\aarrival\x18\x02 \x01(\rR\aarrival\x12\x14\n" +
+	"\x05plane\x18\x03 \x01(\tR\x05plane\x12\x1f\n" +
+	"\vchunk_tiles\x18\x04 \x01(\rR\n" +
+	"chunkTiles\x12\x15\n" +
+	"\x06own_id\x18\x05 \x01(\rR\x05ownId\x12/\n" +
+	"\x04self\x18\x06 \x01(\v2\x1b.atrinik.play.v1alpha1.SelfR\x04self\x128\n" +
+	"\awalking\x18\a \x01(\v2\x1e.atrinik.play.v1alpha1.WalkingR\awalking\"`\n" +
+	"\x04Self\x12\x1b\n" +
+	"\tlast_step\x18\x01 \x01(\rR\blastStep\x12;\n" +
+	"\bposition\x18\x02 \x01(\v2\x1f.atrinik.play.v1alpha1.PositionR\bposition\"w\n" +
+	"\aWalking\x12\x16\n" +
+	"\x06radius\x18\x01 \x01(\x01R\x06radius\x12\x14\n" +
+	"\x05speed\x18\x02 \x01(\x01R\x05speed\x12\x1b\n" +
+	"\tmax_climb\x18\x03 \x01(\rR\bmaxClimb\x12!\n" +
+	"\fthing_radius\x18\x04 \x01(\rR\vthingRadius\"1\n" +
+	"\x05Place\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
+	"\x05music\x18\x02 \x01(\tR\x05music\">\n" +
+	"\x06Pieces\x124\n" +
+	"\x06chunks\x18\x01 \x03(\v2\x1c.atrinik.play.v1alpha1.ChunkR\x06chunks\"O\n" +
+	"\x05Chunk\x12\x14\n" +
+	"\x05level\x18\x01 \x01(\x11R\x05level\x12\f\n" +
+	"\x01x\x18\x02 \x01(\x11R\x01x\x12\f\n" +
+	"\x01y\x18\x03 \x01(\x11R\x01y\x12\x14\n" +
+	"\x05names\x18\x04 \x03(\fR\x05names\"\xcc\x01\n" +
+	"\x05Sight\x12\x12\n" +
+	"\x04tick\x18\x01 \x01(\rR\x04tick\x124\n" +
+	"\x06things\x18\x02 \x03(\v2\x1c.atrinik.play.v1alpha1.ThingR\x06things\x122\n" +
+	"\x05moved\x18\x03 \x03(\v2\x1c.atrinik.play.v1alpha1.MovedR\x05moved\x12\x12\n" +
+	"\x04gone\x18\x04 \x03(\rR\x04gone\x121\n" +
+	"\x05tiles\x18\x05 \x03(\v2\x1b.atrinik.play.v1alpha1.TileR\x05tiles\"\xc4\x03\n" +
+	"\x05Thing\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\rR\x02id\x125\n" +
+	"\x04kind\x18\x02 \x01(\x0e2!.atrinik.play.v1alpha1.Thing.KindR\x04kind\x12;\n" +
+	"\bposition\x18\x03 \x01(\v2\x1f.atrinik.play.v1alpha1.PositionR\bposition\x12\x16\n" +
+	"\x06facing\x18\x04 \x01(\rR\x06facing\x12\x14\n" +
+	"\x05image\x18\x05 \x01(\tR\x05image\x12\x1c\n" +
+	"\tanimation\x18\x06 \x01(\tR\tanimation\x12\x12\n" +
+	"\x04name\x18\a \x01(\tR\x04name\x125\n" +
+	"\x04body\x18\b \x01(\x0e2!.atrinik.play.v1alpha1.Thing.BodyR\x04body\x12\x1f\n" +
+	"\vstops_sight\x18\t \x01(\bR\n" +
+	"stopsSight\"@\n" +
+	"\x04Kind\x12\x14\n" +
+	"\x10KIND_UNSPECIFIED\x10\x00\x12\x0f\n" +
+	"\vKIND_PLAYER\x10\x01\x12\x11\n" +
+	"\rKIND_CREATURE\x10\x02\"=\n" +
+	"\x04Body\x12\x14\n" +
+	"\x10BODY_UNSPECIFIED\x10\x00\x12\x0f\n" +
+	"\vBODY_SQUARE\x10\x01\x12\x0e\n" +
+	"\n" +
+	"BODY_ROUND\x10\x02\"l\n" +
+	"\x05Moved\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\rR\x02id\x12;\n" +
+	"\bposition\x18\x02 \x01(\v2\x1f.atrinik.play.v1alpha1.PositionR\bposition\x12\x16\n" +
+	"\x06facing\x18\x03 \x01(\rR\x06facing\"\xdc\x01\n" +
+	"\x04Tile\x12\x14\n" +
+	"\x05level\x18\x01 \x01(\x11R\x05level\x12\f\n" +
+	"\x01x\x18\x02 \x01(\x11R\x01x\x12\f\n" +
+	"\x01y\x18\x03 \x01(\x11R\x01y\x124\n" +
+	"\x04door\x18\x04 \x01(\x0e2 .atrinik.play.v1alpha1.Tile.DoorR\x04door\x12\x18\n" +
+	"\ablocked\x18\x05 \x01(\bR\ablocked\x12\x14\n" +
+	"\x05image\x18\x06 \x01(\tR\x05image\"<\n" +
+	"\x04Door\x12\x14\n" +
+	"\x10DOOR_UNSPECIFIED\x10\x00\x12\x0f\n" +
+	"\vDOOR_CLOSED\x10\x01\x12\r\n" +
+	"\tDOOR_OPEN\x10\x02\"\x9e\x01\n" +
+	"\tPositions\x12\x12\n" +
+	"\x04tick\x18\x01 \x01(\rR\x04tick\x12\x18\n" +
+	"\aarrival\x18\x02 \x01(\rR\aarrival\x12/\n" +
+	"\x04self\x18\x03 \x01(\v2\x1b.atrinik.play.v1alpha1.SelfR\x04self\x122\n" +
+	"\x05moved\x18\x04 \x03(\v2\x1c.atrinik.play.v1alpha1.MovedR\x05moved\"N\n" +
+	"\x05Steps\x12\x12\n" +
+	"\x04last\x18\x01 \x01(\rR\x04last\x121\n" +
+	"\x05steps\x18\x02 \x03(\v2\x1b.atrinik.play.v1alpha1.StepR\x05steps\"\"\n" +
+	"\x04Step\x12\f\n" +
+	"\x01x\x18\x01 \x01(\x11R\x01x\x12\f\n" +
+	"\x01y\x18\x02 \x01(\x11R\x01y\"(\n" +
+	"\aUseExit\x12\x1d\n" +
+	"\n" +
+	"after_step\x18\x01 \x01(\rR\tafterStep*J\n" +
 	"\aFeature\x12\x17\n" +
-	"\x13FEATURE_UNSPECIFIED\x10\x00BGZEgithub.com/atrinik/protocol/gen/go/atrinik/play/v1alpha1;playv1alpha1b\x06proto3"
+	"\x13FEATURE_UNSPECIFIED\x10\x00\x12\x11\n" +
+	"\rFEATURE_WORLD\x10\x01\x12\x13\n" +
+	"\x0fFEATURE_WALKING\x10\x02BGZEgithub.com/atrinik/protocol/gen/go/atrinik/play/v1alpha1;playv1alpha1b\x06proto3"
 
 var (
 	file_atrinik_play_v1alpha1_play_proto_rawDescOnce sync.Once
@@ -1085,48 +2486,88 @@ func file_atrinik_play_v1alpha1_play_proto_rawDescGZIP() []byte {
 	return file_atrinik_play_v1alpha1_play_proto_rawDescData
 }
 
-var file_atrinik_play_v1alpha1_play_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_atrinik_play_v1alpha1_play_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
+var file_atrinik_play_v1alpha1_play_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
+var file_atrinik_play_v1alpha1_play_proto_msgTypes = make([]protoimpl.MessageInfo, 28)
 var file_atrinik_play_v1alpha1_play_proto_goTypes = []any{
 	(Feature)(0),             // 0: atrinik.play.v1alpha1.Feature
 	(LoginRefused_Reason)(0), // 1: atrinik.play.v1alpha1.LoginRefused.Reason
 	(Goodbye_Reason)(0),      // 2: atrinik.play.v1alpha1.Goodbye.Reason
-	(*ClientMessage)(nil),    // 3: atrinik.play.v1alpha1.ClientMessage
-	(*ServerMessage)(nil),    // 4: atrinik.play.v1alpha1.ServerMessage
-	(*ClientHello)(nil),      // 5: atrinik.play.v1alpha1.ClientHello
-	(*ServerHello)(nil),      // 6: atrinik.play.v1alpha1.ServerHello
-	(*Limits)(nil),           // 7: atrinik.play.v1alpha1.Limits
-	(*Login)(nil),            // 8: atrinik.play.v1alpha1.Login
-	(*Resume)(nil),           // 9: atrinik.play.v1alpha1.Resume
-	(*LoggedIn)(nil),         // 10: atrinik.play.v1alpha1.LoggedIn
-	(*TokenReceived)(nil),    // 11: atrinik.play.v1alpha1.TokenReceived
-	(*LoginRefused)(nil),     // 12: atrinik.play.v1alpha1.LoginRefused
-	(*AliveCheck)(nil),       // 13: atrinik.play.v1alpha1.AliveCheck
-	(*Alive)(nil),            // 14: atrinik.play.v1alpha1.Alive
-	(*Goodbye)(nil),          // 15: atrinik.play.v1alpha1.Goodbye
+	(Thing_Kind)(0),          // 3: atrinik.play.v1alpha1.Thing.Kind
+	(Thing_Body)(0),          // 4: atrinik.play.v1alpha1.Thing.Body
+	(Tile_Door)(0),           // 5: atrinik.play.v1alpha1.Tile.Door
+	(*ClientMessage)(nil),    // 6: atrinik.play.v1alpha1.ClientMessage
+	(*ServerMessage)(nil),    // 7: atrinik.play.v1alpha1.ServerMessage
+	(*ClientHello)(nil),      // 8: atrinik.play.v1alpha1.ClientHello
+	(*ServerHello)(nil),      // 9: atrinik.play.v1alpha1.ServerHello
+	(*Limits)(nil),           // 10: atrinik.play.v1alpha1.Limits
+	(*Login)(nil),            // 11: atrinik.play.v1alpha1.Login
+	(*Resume)(nil),           // 12: atrinik.play.v1alpha1.Resume
+	(*LoggedIn)(nil),         // 13: atrinik.play.v1alpha1.LoggedIn
+	(*TokenReceived)(nil),    // 14: atrinik.play.v1alpha1.TokenReceived
+	(*LoginRefused)(nil),     // 15: atrinik.play.v1alpha1.LoginRefused
+	(*AliveCheck)(nil),       // 16: atrinik.play.v1alpha1.AliveCheck
+	(*Alive)(nil),            // 17: atrinik.play.v1alpha1.Alive
+	(*Goodbye)(nil),          // 18: atrinik.play.v1alpha1.Goodbye
+	(*Position)(nil),         // 19: atrinik.play.v1alpha1.Position
+	(*Arrived)(nil),          // 20: atrinik.play.v1alpha1.Arrived
+	(*Self)(nil),             // 21: atrinik.play.v1alpha1.Self
+	(*Walking)(nil),          // 22: atrinik.play.v1alpha1.Walking
+	(*Place)(nil),            // 23: atrinik.play.v1alpha1.Place
+	(*Pieces)(nil),           // 24: atrinik.play.v1alpha1.Pieces
+	(*Chunk)(nil),            // 25: atrinik.play.v1alpha1.Chunk
+	(*Sight)(nil),            // 26: atrinik.play.v1alpha1.Sight
+	(*Thing)(nil),            // 27: atrinik.play.v1alpha1.Thing
+	(*Moved)(nil),            // 28: atrinik.play.v1alpha1.Moved
+	(*Tile)(nil),             // 29: atrinik.play.v1alpha1.Tile
+	(*Positions)(nil),        // 30: atrinik.play.v1alpha1.Positions
+	(*Steps)(nil),            // 31: atrinik.play.v1alpha1.Steps
+	(*Step)(nil),             // 32: atrinik.play.v1alpha1.Step
+	(*UseExit)(nil),          // 33: atrinik.play.v1alpha1.UseExit
 }
 var file_atrinik_play_v1alpha1_play_proto_depIdxs = []int32{
-	5,  // 0: atrinik.play.v1alpha1.ClientMessage.hello:type_name -> atrinik.play.v1alpha1.ClientHello
-	8,  // 1: atrinik.play.v1alpha1.ClientMessage.login:type_name -> atrinik.play.v1alpha1.Login
-	9,  // 2: atrinik.play.v1alpha1.ClientMessage.resume:type_name -> atrinik.play.v1alpha1.Resume
-	11, // 3: atrinik.play.v1alpha1.ClientMessage.token_received:type_name -> atrinik.play.v1alpha1.TokenReceived
-	14, // 4: atrinik.play.v1alpha1.ClientMessage.alive:type_name -> atrinik.play.v1alpha1.Alive
-	6,  // 5: atrinik.play.v1alpha1.ServerMessage.hello:type_name -> atrinik.play.v1alpha1.ServerHello
-	10, // 6: atrinik.play.v1alpha1.ServerMessage.logged_in:type_name -> atrinik.play.v1alpha1.LoggedIn
-	12, // 7: atrinik.play.v1alpha1.ServerMessage.login_refused:type_name -> atrinik.play.v1alpha1.LoginRefused
-	13, // 8: atrinik.play.v1alpha1.ServerMessage.alive_check:type_name -> atrinik.play.v1alpha1.AliveCheck
-	15, // 9: atrinik.play.v1alpha1.ServerMessage.goodbye:type_name -> atrinik.play.v1alpha1.Goodbye
-	0,  // 10: atrinik.play.v1alpha1.ClientHello.features:type_name -> atrinik.play.v1alpha1.Feature
-	0,  // 11: atrinik.play.v1alpha1.ServerHello.features:type_name -> atrinik.play.v1alpha1.Feature
-	7,  // 12: atrinik.play.v1alpha1.ServerHello.limits:type_name -> atrinik.play.v1alpha1.Limits
-	1,  // 13: atrinik.play.v1alpha1.LoginRefused.reason:type_name -> atrinik.play.v1alpha1.LoginRefused.Reason
-	2,  // 14: atrinik.play.v1alpha1.Goodbye.reason:type_name -> atrinik.play.v1alpha1.Goodbye.Reason
-	0,  // 15: atrinik.play.v1alpha1.Goodbye.missing_features:type_name -> atrinik.play.v1alpha1.Feature
-	16, // [16:16] is the sub-list for method output_type
-	16, // [16:16] is the sub-list for method input_type
-	16, // [16:16] is the sub-list for extension type_name
-	16, // [16:16] is the sub-list for extension extendee
-	0,  // [0:16] is the sub-list for field type_name
+	8,  // 0: atrinik.play.v1alpha1.ClientMessage.hello:type_name -> atrinik.play.v1alpha1.ClientHello
+	11, // 1: atrinik.play.v1alpha1.ClientMessage.login:type_name -> atrinik.play.v1alpha1.Login
+	12, // 2: atrinik.play.v1alpha1.ClientMessage.resume:type_name -> atrinik.play.v1alpha1.Resume
+	14, // 3: atrinik.play.v1alpha1.ClientMessage.token_received:type_name -> atrinik.play.v1alpha1.TokenReceived
+	17, // 4: atrinik.play.v1alpha1.ClientMessage.alive:type_name -> atrinik.play.v1alpha1.Alive
+	31, // 5: atrinik.play.v1alpha1.ClientMessage.steps:type_name -> atrinik.play.v1alpha1.Steps
+	33, // 6: atrinik.play.v1alpha1.ClientMessage.use_exit:type_name -> atrinik.play.v1alpha1.UseExit
+	9,  // 7: atrinik.play.v1alpha1.ServerMessage.hello:type_name -> atrinik.play.v1alpha1.ServerHello
+	13, // 8: atrinik.play.v1alpha1.ServerMessage.logged_in:type_name -> atrinik.play.v1alpha1.LoggedIn
+	15, // 9: atrinik.play.v1alpha1.ServerMessage.login_refused:type_name -> atrinik.play.v1alpha1.LoginRefused
+	16, // 10: atrinik.play.v1alpha1.ServerMessage.alive_check:type_name -> atrinik.play.v1alpha1.AliveCheck
+	18, // 11: atrinik.play.v1alpha1.ServerMessage.goodbye:type_name -> atrinik.play.v1alpha1.Goodbye
+	20, // 12: atrinik.play.v1alpha1.ServerMessage.arrived:type_name -> atrinik.play.v1alpha1.Arrived
+	23, // 13: atrinik.play.v1alpha1.ServerMessage.place:type_name -> atrinik.play.v1alpha1.Place
+	24, // 14: atrinik.play.v1alpha1.ServerMessage.pieces:type_name -> atrinik.play.v1alpha1.Pieces
+	26, // 15: atrinik.play.v1alpha1.ServerMessage.sight:type_name -> atrinik.play.v1alpha1.Sight
+	30, // 16: atrinik.play.v1alpha1.ServerMessage.positions:type_name -> atrinik.play.v1alpha1.Positions
+	0,  // 17: atrinik.play.v1alpha1.ClientHello.features:type_name -> atrinik.play.v1alpha1.Feature
+	0,  // 18: atrinik.play.v1alpha1.ServerHello.features:type_name -> atrinik.play.v1alpha1.Feature
+	10, // 19: atrinik.play.v1alpha1.ServerHello.limits:type_name -> atrinik.play.v1alpha1.Limits
+	1,  // 20: atrinik.play.v1alpha1.LoginRefused.reason:type_name -> atrinik.play.v1alpha1.LoginRefused.Reason
+	2,  // 21: atrinik.play.v1alpha1.Goodbye.reason:type_name -> atrinik.play.v1alpha1.Goodbye.Reason
+	0,  // 22: atrinik.play.v1alpha1.Goodbye.missing_features:type_name -> atrinik.play.v1alpha1.Feature
+	21, // 23: atrinik.play.v1alpha1.Arrived.self:type_name -> atrinik.play.v1alpha1.Self
+	22, // 24: atrinik.play.v1alpha1.Arrived.walking:type_name -> atrinik.play.v1alpha1.Walking
+	19, // 25: atrinik.play.v1alpha1.Self.position:type_name -> atrinik.play.v1alpha1.Position
+	25, // 26: atrinik.play.v1alpha1.Pieces.chunks:type_name -> atrinik.play.v1alpha1.Chunk
+	27, // 27: atrinik.play.v1alpha1.Sight.things:type_name -> atrinik.play.v1alpha1.Thing
+	28, // 28: atrinik.play.v1alpha1.Sight.moved:type_name -> atrinik.play.v1alpha1.Moved
+	29, // 29: atrinik.play.v1alpha1.Sight.tiles:type_name -> atrinik.play.v1alpha1.Tile
+	3,  // 30: atrinik.play.v1alpha1.Thing.kind:type_name -> atrinik.play.v1alpha1.Thing.Kind
+	19, // 31: atrinik.play.v1alpha1.Thing.position:type_name -> atrinik.play.v1alpha1.Position
+	4,  // 32: atrinik.play.v1alpha1.Thing.body:type_name -> atrinik.play.v1alpha1.Thing.Body
+	19, // 33: atrinik.play.v1alpha1.Moved.position:type_name -> atrinik.play.v1alpha1.Position
+	5,  // 34: atrinik.play.v1alpha1.Tile.door:type_name -> atrinik.play.v1alpha1.Tile.Door
+	21, // 35: atrinik.play.v1alpha1.Positions.self:type_name -> atrinik.play.v1alpha1.Self
+	28, // 36: atrinik.play.v1alpha1.Positions.moved:type_name -> atrinik.play.v1alpha1.Moved
+	32, // 37: atrinik.play.v1alpha1.Steps.steps:type_name -> atrinik.play.v1alpha1.Step
+	38, // [38:38] is the sub-list for method output_type
+	38, // [38:38] is the sub-list for method input_type
+	38, // [38:38] is the sub-list for extension type_name
+	38, // [38:38] is the sub-list for extension extendee
+	0,  // [0:38] is the sub-list for field type_name
 }
 
 func init() { file_atrinik_play_v1alpha1_play_proto_init() }
@@ -1140,6 +2581,8 @@ func file_atrinik_play_v1alpha1_play_proto_init() {
 		(*ClientMessage_Resume)(nil),
 		(*ClientMessage_TokenReceived)(nil),
 		(*ClientMessage_Alive)(nil),
+		(*ClientMessage_Steps)(nil),
+		(*ClientMessage_UseExit)(nil),
 	}
 	file_atrinik_play_v1alpha1_play_proto_msgTypes[1].OneofWrappers = []any{
 		(*ServerMessage_Hello)(nil),
@@ -1147,14 +2590,19 @@ func file_atrinik_play_v1alpha1_play_proto_init() {
 		(*ServerMessage_LoginRefused)(nil),
 		(*ServerMessage_AliveCheck)(nil),
 		(*ServerMessage_Goodbye)(nil),
+		(*ServerMessage_Arrived)(nil),
+		(*ServerMessage_Place)(nil),
+		(*ServerMessage_Pieces)(nil),
+		(*ServerMessage_Sight)(nil),
+		(*ServerMessage_Positions)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_atrinik_play_v1alpha1_play_proto_rawDesc), len(file_atrinik_play_v1alpha1_play_proto_rawDesc)),
-			NumEnums:      3,
-			NumMessages:   13,
+			NumEnums:      6,
+			NumMessages:   28,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
