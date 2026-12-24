@@ -122,7 +122,8 @@ After which `Goodbye` does a page come back by itself?
 A connection that ends without `Goodbye` has broken, also when the page ended it because it
 heard nothing for `silence_seconds`. The only exception is a bad message from the server, as
 said under [Values](#values). If the page has a token, it comes back: the first time at once, then with growing
-pauses, so that many pages do not storm a server that is starting. Without a token, or when
+pauses, so that many pages do not storm a server that is starting. The pauses start again
+from the beginning only after a connection has lasted a minute. Without a token, or when
 `resume_seconds` have passed since the break, it shows the login.
 
 ## Signs of life

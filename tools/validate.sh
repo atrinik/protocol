@@ -134,6 +134,8 @@ install -d "${play_consumer}/node_modules/@atrinik/play-protocol" \
   "${play_consumer}/node_modules/@bufbuild"
 tar -xzf "${release_output}/atrinik-play-protocol-999.0.0-validation.tgz" \
   --strip-components=1 -C "${play_consumer}/node_modules/@atrinik/play-protocol"
+jq -e '.dependencies | keys == ["@bufbuild/protobuf"]' \
+  "${play_consumer}/node_modules/@atrinik/play-protocol/package.json" >/dev/null
 cp -R ts/node_modules/@bufbuild/protobuf "${play_consumer}/node_modules/@bufbuild/"
 cat >"${play_consumer}/use.js" <<'JAVASCRIPT'
 import { decodeServer, encodeClient } from "@atrinik/play-protocol";

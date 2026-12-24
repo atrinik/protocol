@@ -70,8 +70,13 @@ func pad(data []byte, size int) []byte {
 }
 
 func decode(from string, data []byte) (proto.Message, bool, error) {
+	return decodeUpTo(from, data, play.MinimumClientMessageBytes)
+}
+
+// decodeUpTo reads a message. The limit applies to messages from a client.
+func decodeUpTo(from string, data []byte, limit int) (proto.Message, bool, error) {
 	if from == "client" {
-		message, err := play.DecodeClient(data, play.MinimumClientMessageBytes)
+		message, err := play.DecodeClient(data, limit)
 		return message, message.GetMessage() != nil, err
 	}
 	message, err := play.DecodeServer(data)
@@ -79,8 +84,12 @@ func decode(from string, data []byte) (proto.Message, bool, error) {
 }
 
 func encode(message proto.Message) ([]byte, error) {
+	return encodeUpTo(message, play.MinimumClientMessageBytes)
+}
+
+func encodeUpTo(message proto.Message, limit int) ([]byte, error) {
 	if client, ok := message.(*playv1alpha1.ClientMessage); ok {
-		return play.EncodeClient(client, play.MinimumClientMessageBytes)
+		return play.EncodeClient(client, limit)
 	}
 	return play.EncodeServer(message.(*playv1alpha1.ServerMessage))
 }
@@ -230,20 +239,20 @@ func FuzzDecode(f *testing.F) {
 		if client {
 			from = "client"
 		}
-		// Writing can add a few bytes, as a list of one number gets a length.
-		if len(data) > play.MinimumClientMessageBytes-96 {
+		if len(data) > play.MinimumClientMessageBytes {
 			return
 		}
 		message, known, err := decode(from, data)
 		if err != nil || !known {
 			return
 		}
-		// What was accepted can be written, and reads the same again.
-		written, err := encode(message)
+		// What was accepted can be written, and reads the same again. It can
+		// become longer, so this uses the largest limit.
+		written, err := encodeUpTo(message, play.MaximumServerMessageBytes)
 		if err != nil {
 			t.Fatal(err)
 		}
-		again, _, err := decode(from, written)
+		again, _, err := decodeUpTo(from, written, play.MaximumServerMessageBytes)
 		if err != nil || !proto.Equal(message, again) {
 			t.Fatalf("read %v again as %v (%v)", message, again, err)
 		}
