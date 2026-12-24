@@ -24,13 +24,17 @@ enum Feature {
   FEATURE_CHARACTERS = 4;
   // Items: carried, worn, on the ground, in chests and corpses.
   FEATURE_ITEMS = 5;
+  // Fighting, spells, and the state of the player's own character.
+  FEATURE_FIGHTING = 8;
+  // The speed of the player's character can change. See SpeedChange.
+  FEATURE_SPEED = 9;
 
   // Set aside, so that parts made at the same time do not collide. spec/play.md,
   // section "Numbers set aside", explains these ranges, here and below.
   // Items
   reserved 6 to 7;
   // Fighting and spells
-  reserved 8 to 10;
+  reserved 10;
   // Talking, journal and trade
   reserved 11 to 13;
 }
@@ -64,12 +68,16 @@ message ClientMessage {
     Examine examine = 25;
     Open open = 26;
     Close close = 27;
+    Target target = 32;
+    Shoot shoot = 33;
+    Cast cast = 34;
+    SetQuickSlot set_quick_slot = 35;
   }
 
   // Items
   reserved 28 to 31;
   // Fighting and spells
-  reserved 32 to 47;
+  reserved 36 to 47;
   // Talking, journal and trade
   reserved 48 to 63;
 }
@@ -97,12 +105,16 @@ message ServerMessage {
     Closed closed = 19;
     ItemDetails item_details = 20;
     Reading reading = 21;
+    Own own = 32;
+    Targeted targeted = 33;
+    Fight fight = 34;
+    Died died = 35;
   }
 
   // Items
   reserved 22 to 31;
   // Fighting and spells
-  reserved 32 to 47;
+  reserved 36 to 47;
   // Talking, journal and trade
   reserved 48 to 63;
 }
@@ -363,10 +375,21 @@ message Refused {
     // Nothing can be put in there, or not this.
     REASON_CANNOT_PUT = 34;
 
+    // The last action is not over. Own.ready_tick says when it is.
+    REASON_NOT_READY = 40;
+    REASON_TOO_LITTLE_MANA = 41;
+    // This needs a target, and the player has none.
+    REASON_NO_TARGET = 42;
+    // Nobody may attack this, or the spell is not for it.
+    REASON_WRONG_TARGET = 43;
+    // The character wears nothing to shoot or throw with.
+    REASON_NOTHING_TO_SHOOT = 44;
+    REASON_NO_AMMUNITION = 45;
+
     // Items
     reserved 35 to 39;
     // Fighting and spells
-    reserved 40 to 59;
+    reserved 46 to 59;
     // Talking, journal and trade
     reserved 60 to 79;
   }
@@ -456,11 +479,14 @@ message Sight {
   // Every door in sight, exits that take players along, and other tiles that
   // differ from their piece.
   repeated Tile tiles = 5;
+  // The player's character gets faster or slower. It is here because Positions
+  // says how many Sight messages came before it.
+  SpeedChange speed = 8;
+  // Of things whose health has changed and nothing else about them.
+  repeated Health health = 9;
 
   // Items
   reserved 6 to 7;
-  // Fighting and spells
-  reserved 8 to 9;
   // Talking, journal and trade
   reserved 10 to 11;
 }
@@ -488,9 +514,14 @@ message Thing {
   uint32 count = 11;
   // For an item, how many other stacks lie on the same tile. Open shows them all.
   uint32 others = 12;
+  // Of a creature or player: 5 to 100 in steps of 5, rounded up. 0 if nothing is
+  // said.
+  uint32 health_percent = 13;
+  // Of a creature: how dangerous it is for this player.
+  Danger danger = 14;
+  // This player can attack it.
+  bool can_be_attacked = 15;
 
-  // Fighting and spells
-  reserved 13 to 15;
   // Talking, journal and trade
   reserved 16 to 18;
 
@@ -510,6 +541,17 @@ message Thing {
     reserved 9 to 11;
   }
 
+  // From easy to deadly.
+  enum Danger {
+    DANGER_UNSPECIFIED = 0;
+    DANGER_GREEN = 1;
+    DANGER_BLUE = 2;
+    DANGER_YELLOW = 3;
+    DANGER_ORANGE = 4;
+    DANGER_RED = 5;
+    DANGER_PURPLE = 6;
+  }
+
   // How much of its tile it blocks. The numbers are those of the pieces.
   enum Body {
     // Nothing.
@@ -523,6 +565,20 @@ message Moved {
   uint32 id = 1;
   Position position = 2;
   uint32 facing = 3;
+}
+
+// The new speed of the player's character, in place of Walking.speed.
+message SpeedChange {
+  // Steps before this one still have the speed before.
+  uint32 from_step = 1;
+  // Tiles in one step.
+  double speed = 2;
+}
+
+message Health {
+  uint32 id = 1;
+  // As Thing.health_percent, but never 0.
+  uint32 percent = 2;
 }
 
 // What the piece does not say about a tile. This replaces what was said before.
@@ -899,4 +955,217 @@ message Reading {
   uint32 request = 1;
   string title = 2;
   string text = 3;
+}
+
+// The state of the player's own character, or what has changed about it. Whatever is
+// missing has not changed.
+message Own {
+  // This starts the whole state. Whatever the browser knew no longer counts.
+  bool is_start = 1;
+  Vitals vitals = 2;
+  // The tick from which the character can act again. 0 if that has not changed.
+  uint32 ready_tick = 3;
+  // Of the character as a whole.
+  Progress progress = 4;
+  // New ones, and known ones that are different now. This is so in all lists here.
+  repeated Skill skills = 5;
+  repeated Effect effects = 6;
+  // Numbers of effects that have ended.
+  repeated uint32 effects_gone = 7;
+  repeated Spell spells = 8;
+  // Numbers of spells that the character does not know any more.
+  repeated uint32 spells_gone = 9;
+  // Such as strength and protections. A fact replaces the one with the same name.
+  repeated Fact facts = 10;
+  repeated QuickSlot quick_slots = 11;
+}
+
+// In whole points, rounded up.
+message Vitals {
+  uint32 health = 1;
+  uint32 max_health = 2;
+  uint32 mana = 3;
+  uint32 max_mana = 4;
+}
+
+message Progress {
+  uint32 level = 1;
+  uint64 experience = 2;
+  // The experience with which this level and the next begin. The last level has no
+  // next one, and 0 there.
+  uint64 level_from = 3;
+  uint64 next_level = 4;
+}
+
+message Skill {
+  // Given out for this connection. Effects and spells have counts of their own.
+  uint32 id = 1;
+  string name = 2;
+  string image = 3;
+  Progress progress = 4;
+}
+
+// Something that acts on the character for a time.
+message Effect {
+  uint32 id = 1;
+  Kind kind = 2;
+  string name = 3;
+  string description = 4;
+  string image = 5;
+  // How long it still lasts from now on, or 0 if it does not end by itself.
+  uint32 seconds = 6;
+  bool is_harmful = 7;
+
+  // For words and pictures of the page's own.
+  enum Kind {
+    // Anything else.
+    KIND_UNSPECIFIED = 0;
+    // After a death.
+    KIND_WEAKNESS = 1;
+    KIND_POISON = 2;
+  }
+}
+
+// A spell that the character knows.
+message Spell {
+  uint32 id = 1;
+  string name = 2;
+  string description = 3;
+  string image = 4;
+  uint32 mana = 5;
+  Aim aim = 6;
+  // How far it reaches.
+  uint32 tiles = 7;
+
+  enum Aim {
+    // Nothing to aim at.
+    AIM_UNSPECIFIED = 0;
+    // It flies in a line and hits the first enemy.
+    AIM_LINE = 1;
+    // The caster or a player.
+    AIM_PLAYER = 2;
+  }
+}
+
+// What the player has put into a quick slot. With nothing in it, it is empty.
+message QuickSlot {
+  // 1 to 32.
+  uint32 slot = 1;
+  // Only of an item of which the character has none at the moment.
+  string name = 2;
+  string image = 3;
+  oneof what {
+    // An item that is carried.
+    uint32 item = 4;
+    uint32 spell = 5;
+  }
+}
+
+// Puts something into a quick slot, or empties it.
+message SetQuickSlot {
+  uint32 request = 1;
+  uint32 slot = 2;
+  oneof what {
+    uint32 item = 3;
+    uint32 spell = 4;
+  }
+}
+
+// Picks a target, and says whether to attack it.
+message Target {
+  uint32 request = 1;
+  // Its number among the things, or 0 for none.
+  uint32 thing = 2;
+  // The character strikes by itself, whenever the target is in reach and it can act.
+  bool attack = 3;
+}
+
+// The target that the character has now.
+message Targeted {
+  // Or 0 for none.
+  uint32 thing = 1;
+  bool attacks = 2;
+}
+
+// Shoots or throws once with what is worn at SLOT_RANGED.
+message Shoot {
+  uint32 request = 1;
+  // Where to. Without it, at the target.
+  oneof at {
+    uint32 thing = 2;
+    // Like Thing.facing.
+    uint32 direction = 3;
+  }
+}
+
+// Casts a spell once.
+message Cast {
+  uint32 request = 1;
+  // Its number in Own.spells.
+  uint32 spell = 2;
+  // Where to. Without it, at the target.
+  oneof at {
+    uint32 thing = 3;
+    // Like Thing.facing.
+    uint32 direction = 4;
+  }
+}
+
+// What happened in a tick around the player, to show it. It changes nothing.
+message Fight {
+  uint32 tick = 1;
+  // Only those by or on the player's own character.
+  repeated Hit hits = 2;
+  repeated Act acts = 3;
+  repeated Shot shots = 4;
+}
+
+message Hit {
+  // Numbers of things. by is 0 if it is not in sight, or if nobody did it.
+  uint32 by = 1;
+  uint32 on = 2;
+  Result result = 3;
+  // Whole points of health, rounded.
+  uint32 amount = 4;
+  // The main kind of the damage, such as "poison", from the world.
+  string damage = 5;
+
+  enum Result {
+    // Show nothing.
+    RESULT_UNSPECIFIED = 0;
+    RESULT_HIT = 1;
+    RESULT_MISSED = 2;
+    RESULT_HEALED = 3;
+  }
+}
+
+// Someone in sight has done something. It does not say to whom.
+message Act {
+  uint32 thing = 1;
+  Kind kind = 2;
+  // What to show at it besides, by the name in the art.
+  string animation = 3;
+
+  enum Kind {
+    KIND_UNSPECIFIED = 0;
+    KIND_STRIKE = 1;
+    KIND_SHOOT = 2;
+    KIND_CAST = 3;
+  }
+}
+
+// Something flies past, such as an arrow.
+message Shot {
+  Position from = 1;
+  Position to = 2;
+  // How long it flies.
+  uint32 ticks = 3;
+  string image = 4;
+  string animation = 5;
+}
+
+// The character has died and is about to wake up at its safe place.
+message Died {
+  // The name of who did it, as in sight, or empty.
+  string by = 1;
 }

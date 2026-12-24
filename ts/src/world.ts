@@ -3,6 +3,7 @@
 
 // Checks the messages about the world.
 import { PlayMessageError, checkNumber, checkRange, checkText } from './check.ts';
+import { Thing_Kind } from './gen/atrinik/play/v1alpha1/play_pb.ts';
 import type { Arrived, Corrections, Moved, Pieces, Place, Position, Positions, Self, Sight, Steps, UseExit } from './gen/atrinik/play/v1alpha1/play_pb.ts';
 
 /** Limits Steps and Positions, which have to fit into a datagram. */
@@ -27,6 +28,8 @@ export const MAXIMUM_TILE = 2 ** 31 / UNITS_PER_TILE - 1;
 export const MINIMUM_BODY_RADIUS = 1 / 16;
 export const MAXIMUM_BODY_RADIUS = 0.9;
 export const MAXIMUM_SPEED = 8;
+/** How exactly the health of others is told. */
+export const HEALTH_STEP_PERCENT = 5;
 
 export function checkSteps({ last, steps }: Steps): void {
   checkRange('steps', steps.length, 1, MAXIMUM_STEPS);
@@ -56,8 +59,13 @@ export function checkArrived({ arrival, plane, chunkTiles, ownId, self, walking 
   const { radius, speed, thingRadius } = walking ?? { radius: 0, speed: 0, thingRadius: 0 };
   // Written so that it refuses what is not a number.
   if (!(radius >= MINIMUM_BODY_RADIUS && radius <= MAXIMUM_BODY_RADIUS)) throw invalid('radius is outside its bounds');
-  if (!(speed > 0 && speed <= MAXIMUM_SPEED)) throw invalid('speed is outside its bounds');
+  checkSpeed(speed);
   checkRange('thing_radius', thingRadius, 0, UNITS_PER_TILE / 2);
+}
+
+/** Written so that it refuses what is not a number. */
+function checkSpeed(speed: number): void {
+  if (!(speed > 0 && speed <= MAXIMUM_SPEED)) throw invalid('speed is outside its bounds');
 }
 
 export function checkPlace({ name, music }: Place): void {
@@ -75,18 +83,30 @@ export function checkPieces({ chunks }: Pieces): void {
   }
 }
 
-export function checkSight({ things, moved, gone, tiles }: Sight): void {
+export function checkSight({ things, moved, gone, tiles, speed, health }: Sight): void {
   checkRange('things', things.length, 0, MAXIMUM_THINGS);
   checkRange('gone', gone.length, 0, MAXIMUM_GONE);
   checkRange('tiles', tiles.length, 0, MAXIMUM_TILES);
   checkMoved(moved);
-  for (const { id, position, facing, image, animation, name } of things) {
+  if (speed) {
+    checkNumber('from_step', speed.fromStep);
+    checkSpeed(speed.speed);
+  }
+  checkRange('health', health.length, 0, MAXIMUM_THINGS);
+  for (const { id, percent } of health) {
+    checkNumber('id', id);
+    checkHealth(percent, HEALTH_STEP_PERCENT);
+  }
+  for (const { id, kind, position, facing, image, animation, name, healthPercent, danger } of things) {
     checkNumber('id', id);
     checkPosition(position);
     checkFacing(facing);
     checkText('image', image, 0, MAXIMUM_TEXT_BYTES);
     checkText('animation', animation, 0, MAXIMUM_TEXT_BYTES);
     checkText('name', name, 0, MAXIMUM_TEXT_BYTES);
+    // So a server cannot tell how strong another player is.
+    if (danger !== 0 && kind !== Thing_Kind.CREATURE) throw invalid('only a creature has a danger');
+    checkHealth(healthPercent, 0);
   }
   for (const id of gone) checkNumber('gone', id);
   for (const { x, y, image } of tiles) {
@@ -100,6 +120,11 @@ export function checkPositions({ arrival, self, moved }: Positions): void {
   checkNumber('arrival', arrival);
   checkMoved(moved);
   if (self) checkSelf(self); // Without it, the player has not moved.
+}
+
+function checkHealth(percent: number, minimum: number): void {
+  if (percent % HEALTH_STEP_PERCENT !== 0) throw invalid('health is told too exactly');
+  checkRange('health percent', percent, minimum, 100);
 }
 
 function checkSelf(self: Self | undefined): void {
@@ -117,11 +142,11 @@ function checkMoved(moved: readonly Moved[]): void {
 }
 
 /** Every number in a position is a place. */
-function checkPosition(position: Position | undefined): void {
+export function checkPosition(position: Position | undefined): void {
   if (!position) throw invalid('position is missing');
 }
 
-function checkFacing(facing: number): void {
+export function checkFacing(facing: number): void {
   checkRange('facing', facing, 0, 255);
 }
 

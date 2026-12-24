@@ -10,6 +10,7 @@ import { ClientMessageSchema, ServerMessageSchema } from './gen/atrinik/play/v1a
 import type { ClientMessage, Feature, ServerMessage } from './gen/atrinik/play/v1alpha1/play_pb.ts';
 import { checkCharacters } from './characters.ts';
 import { PlayMessageError, checkNumber, checkRange, checkText } from './check.ts';
+import { checkDied, checkFight, checkFightRequest, checkOwn } from './fight.ts';
 import { checkContents, checkInventory, checkItemDetails, checkItemRequest, checkReading } from './items.ts';
 import { MAXIMUM_LATEST_BYTES, checkArrived, checkCorrections, checkPieces, checkPlace, checkPositions, checkSight, checkSteps, checkUseExit } from './world.ts';
 
@@ -17,8 +18,10 @@ export * from './gen/atrinik/play/v1alpha1/play_pb.ts';
 export { MAXIMUM_CHARACTERS, MAXIMUM_CHARACTER_NAME_BYTES, MAXIMUM_LOOKS, isCharacterName } from './characters.ts';
 export { PlayMessageError } from './check.ts';
 export type { PlayMessageProblem } from './check.ts';
+export { MAXIMUM_FIGHTS, MAXIMUM_OWN, MAXIMUM_QUICK_SLOTS, MAXIMUM_SHOT_TICKS } from './fight.ts';
 export { MAXIMUM_FACTS, MAXIMUM_GROUP_WEIGHTS, MAXIMUM_ITEMS, MAXIMUM_ITEM_REQUESTS, MAXIMUM_LONG_TEXT_BYTES } from './items.ts';
 export {
+  HEALTH_STEP_PERCENT,
   MAXIMUM_BODY_RADIUS,
   MAXIMUM_CHUNKS,
   MAXIMUM_CHUNK_PIECES,
@@ -157,7 +160,8 @@ function checkClient(complete: ClientMessage): void {
     case 'stay':
       return checkNumber('request', message.value.request);
     default:
-      return checkItemRequest(complete);
+      checkItemRequest(complete);
+      return checkFightRequest(complete);
   }
 }
 
@@ -207,6 +211,12 @@ function checkServer({ message }: ServerMessage): void {
       return checkItemDetails(message.value);
     case 'reading':
       return checkReading(message.value);
+    case 'own':
+      return checkOwn(message.value);
+    case 'fight':
+      return checkFight(message.value);
+    case 'died':
+      return checkDied(message.value);
   }
 }
 

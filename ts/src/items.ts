@@ -3,13 +3,13 @@
 
 // Checks the messages about items.
 import { PlayMessageError, checkNumber, checkRange, checkText } from './check.ts';
-import type { ClientMessage, Contents, Inventory, Item, ItemDetails, Reading, UseItem } from './gen/atrinik/play/v1alpha1/play_pb.ts';
+import type { ClientMessage, Contents, Fact, Inventory, Item, ItemDetails, Reading, UseItem } from './gen/atrinik/play/v1alpha1/play_pb.ts';
 import { MAXIMUM_GONE, MAXIMUM_TEXT_BYTES, checkTile } from './world.ts';
 
 /** This and MAXIMUM_GONE limit the lists of one message. An inventory comes in as many messages as it needs. */
 export const MAXIMUM_ITEMS = 256;
 export const MAXIMUM_FACTS = 64;
-/** How many requests about items may wait for an answer. The page counts them, not this package. */
+/** How many requests about items and fighting together may wait for an answer. The page counts them, not this package. */
 export const MAXIMUM_ITEM_REQUESTS = 16;
 /** Leaves room for groups of later versions. */
 export const MAXIMUM_GROUP_WEIGHTS = 32;
@@ -79,6 +79,10 @@ export function checkItemDetails({ request, item, description, facts }: ItemDeta
   checkNumber('request', request);
   checkNumber('item', item);
   checkText('description', description, 0, MAXIMUM_LONG_TEXT_BYTES);
+  checkFacts(facts);
+}
+
+export function checkFacts(facts: readonly Fact[]): void {
   checkRange('facts', facts.length, 0, MAXIMUM_FACTS);
   for (const { name, value } of facts) {
     if (value.case === undefined) throw invalid('a fact has no value');
