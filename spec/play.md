@@ -329,8 +329,9 @@ foreseen, so that whoever runs the server learns whether walking feels right.
   counts once, however many steps are waiting.
 - **What counts:** every difference, by its distance in `x` and `y` together. Usually there is none,
   to the last bit.
-- **What does not count:** a position for which the browser had foreseen nothing, for example because
-  pieces were missing; one on another level; and the first `self` that it uses after an `Arrived`, or
+- **What does not count:** a `self` whose `last_step` is not newer than that of the `self` used before
+  it, because without a new step only a push or an exit can move the player; a position for which the
+  browser had foreseen nothing, for example because pieces were missing; one on another level; and the first `self` that it uses after an `Arrived`, or
   after a `Sight` that moved `own_id` by surprise. That is to a place where the browser neither last
   had the player confirmed nor had foreseen the player after a waiting step: an exit or a push. A
   correction at the same moment is left out with it. After a break in the connection the `Sight`
