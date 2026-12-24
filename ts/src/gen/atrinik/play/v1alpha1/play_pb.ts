@@ -1482,7 +1482,8 @@ export const Refused_Reason = {
   PRICE_CHANGED: 66,
 
   /**
-   * The character in the world does not take this item.
+   * The character in the world does not take this item, or it would bring less
+   * than one coin.
    *
    * @generated from enum value: REASON_NOT_TAKEN = 67;
    */

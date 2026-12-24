@@ -663,7 +663,8 @@ const (
 	Refused_REASON_SOLD_OUT Refused_Reason = 65
 	// The price is not the one that the browser named.
 	Refused_REASON_PRICE_CHANGED Refused_Reason = 66
-	// The character in the world does not take this item.
+	// The character in the world does not take this item, or it would bring less
+	// than one coin.
 	Refused_REASON_NOT_TAKEN Refused_Reason = 67
 	// The player's character already has this, such as a spell.
 	Refused_REASON_ALREADY_KNOWN Refused_Reason = 68
