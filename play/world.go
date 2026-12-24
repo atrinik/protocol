@@ -35,6 +35,14 @@ func checkSteps(steps *playv1alpha1.Steps) error {
 	return nil
 }
 
+func checkUseExit(use *playv1alpha1.UseExit) error {
+	return first(
+		checkNumber("arrival", use.GetArrival()),
+		checkTile("exit x", use.GetX()),
+		checkTile("exit y", use.GetY()),
+	)
+}
+
 func checkArrived(arrived *playv1alpha1.Arrived) error {
 	walking := arrived.GetWalking()
 	return first(

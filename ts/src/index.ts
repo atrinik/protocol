@@ -8,8 +8,8 @@ import { create, fromBinary, toBinary } from '@bufbuild/protobuf';
 import type { DescMessage, MessageInitShape, MessageShape } from '@bufbuild/protobuf';
 import { ClientMessageSchema, ServerMessageSchema } from './gen/atrinik/play/v1alpha1/play_pb.ts';
 import type { ClientMessage, Feature, ServerMessage } from './gen/atrinik/play/v1alpha1/play_pb.ts';
-import { PlayMessageError, checkRange, utf8Length } from './check.ts';
-import { MAXIMUM_LATEST_BYTES, checkArrived, checkPieces, checkPlace, checkPositions, checkSight, checkSteps } from './world.ts';
+import { PlayMessageError, checkRange, checkText } from './check.ts';
+import { MAXIMUM_LATEST_BYTES, checkArrived, checkPieces, checkPlace, checkPositions, checkSight, checkSteps, checkUseExit } from './world.ts';
 
 export * from './gen/atrinik/play/v1alpha1/play_pb.ts';
 export { PlayMessageError } from './check.ts';
@@ -69,11 +69,6 @@ export function encodeClient(
   const complete = create(ClientMessageSchema, message);
   if (complete.message.case === undefined) throw new PlayMessageError('unknown');
   checkClient(complete);
-  if (complete.message.case === 'login') {
-    // Half a surrogate pair would be sent as another character.
-    const { name, password } = complete.message.value;
-    if (!name.isWellFormed() || !password.isWellFormed()) throw new PlayMessageError('malformed');
-  }
   return encode(ClientMessageSchema, complete, isLatestFromClient(complete) ? Math.min(limit, MAXIMUM_LATEST_BYTES) : limit);
 }
 
@@ -126,12 +121,14 @@ function checkClient({ message }: ClientMessage): void {
     case 'hello':
       return checkFeatures(message.value.features);
     case 'login':
-      checkRange('name bytes', utf8Length(message.value.name), 1, MAXIMUM_NAME_BYTES);
-      return checkRange('password bytes', utf8Length(message.value.password), 1, MAXIMUM_PASSWORD_BYTES);
+      checkText('name', message.value.name, 1, MAXIMUM_NAME_BYTES);
+      return checkText('password', message.value.password, 1, MAXIMUM_PASSWORD_BYTES);
     case 'resume':
       return checkRange('token bytes', message.value.token.length, TOKEN_BYTES, TOKEN_BYTES);
     case 'steps':
       return checkSteps(message.value);
+    case 'useExit':
+      return checkUseExit(message.value);
   }
 }
 

@@ -1754,8 +1754,9 @@ type Sight struct {
 	// Known ones that are elsewhere now, above all where someone stopped.
 	Moved []*Moved `protobuf:"bytes,3,rep,name=moved,proto3" json:"moved,omitempty"`
 	// Numbers of things that are not in sight any more.
-	Gone          []uint32 `protobuf:"varint,4,rep,packed,name=gone,proto3" json:"gone,omitempty"`
-	Tiles         []*Tile  `protobuf:"bytes,5,rep,name=tiles,proto3" json:"tiles,omitempty"`
+	Gone []uint32 `protobuf:"varint,4,rep,packed,name=gone,proto3" json:"gone,omitempty"`
+	// Every door in sight, and other tiles that differ from their piece.
+	Tiles         []*Tile `protobuf:"bytes,5,rep,name=tiles,proto3" json:"tiles,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1998,7 +1999,7 @@ func (x *Moved) GetFacing() uint32 {
 	return 0
 }
 
-// How a tile differs from its piece. This replaces what was said before.
+// What the piece does not say about a tile. This replaces what was said before.
 type Tile struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Level int32                  `protobuf:"zigzag32,1,opt,name=level,proto3" json:"level,omitempty"`
@@ -2086,14 +2087,17 @@ func (x *Tile) GetImage() string {
 	return ""
 }
 
-// Where the player and others are after a tick. A newer one replaces it.
+// Where the player and others are after a tick. That of a newer tick replaces it.
 type Positions struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Tick  uint32                 `protobuf:"varint,1,opt,name=tick,proto3" json:"tick,omitempty"`
 	// That of the Arrived this belongs to.
-	Arrival       uint32   `protobuf:"varint,2,opt,name=arrival,proto3" json:"arrival,omitempty"`
-	Self          *Self    `protobuf:"bytes,3,opt,name=self,proto3" json:"self,omitempty"`
-	Moved         []*Moved `protobuf:"bytes,4,rep,name=moved,proto3" json:"moved,omitempty"`
+	Arrival uint32 `protobuf:"varint,2,opt,name=arrival,proto3" json:"arrival,omitempty"`
+	Self    *Self  `protobuf:"bytes,3,opt,name=self,proto3" json:"self,omitempty"`
+	// Never the player's own character.
+	Moved []*Moved `protobuf:"bytes,4,rep,name=moved,proto3" json:"moved,omitempty"`
+	// How many Sight messages the server had sent since Arrived.
+	Sights        uint32 `protobuf:"varint,5,opt,name=sights,proto3" json:"sights,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2154,6 +2158,13 @@ func (x *Positions) GetMoved() []*Moved {
 		return x.Moved
 	}
 	return nil
+}
+
+func (x *Positions) GetSights() uint32 {
+	if x != nil {
+		return x.Sights
+	}
+	return 0
 }
 
 // Where the player walks, one step for each tick.
@@ -2265,11 +2276,15 @@ func (x *Step) GetY() int32 {
 	return 0
 }
 
-// Uses the stair or portal under the middle of the body.
+// Uses the stair or portal on this tile, where the middle of the body is.
 type UseExit struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The server does it after this step.
-	AfterStep     uint32 `protobuf:"varint,1,opt,name=after_step,json=afterStep,proto3" json:"after_step,omitempty"`
+	// That of the last Arrived.
+	Arrival uint32 `protobuf:"varint,1,opt,name=arrival,proto3" json:"arrival,omitempty"`
+	Level   int32  `protobuf:"zigzag32,2,opt,name=level,proto3" json:"level,omitempty"`
+	// In whole tiles.
+	X             int32 `protobuf:"zigzag32,3,opt,name=x,proto3" json:"x,omitempty"`
+	Y             int32 `protobuf:"zigzag32,4,opt,name=y,proto3" json:"y,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2304,9 +2319,30 @@ func (*UseExit) Descriptor() ([]byte, []int) {
 	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{27}
 }
 
-func (x *UseExit) GetAfterStep() uint32 {
+func (x *UseExit) GetArrival() uint32 {
 	if x != nil {
-		return x.AfterStep
+		return x.Arrival
+	}
+	return 0
+}
+
+func (x *UseExit) GetLevel() int32 {
+	if x != nil {
+		return x.Level
+	}
+	return 0
+}
+
+func (x *UseExit) GetX() int32 {
+	if x != nil {
+		return x.X
+	}
+	return 0
+}
+
+func (x *UseExit) GetY() int32 {
+	if x != nil {
+		return x.Y
 	}
 	return 0
 }
@@ -2454,21 +2490,24 @@ const file_atrinik_play_v1alpha1_play_proto_rawDesc = "" +
 	"\x04Door\x12\x14\n" +
 	"\x10DOOR_UNSPECIFIED\x10\x00\x12\x0f\n" +
 	"\vDOOR_CLOSED\x10\x01\x12\r\n" +
-	"\tDOOR_OPEN\x10\x02\"\x9e\x01\n" +
+	"\tDOOR_OPEN\x10\x02\"\xb6\x01\n" +
 	"\tPositions\x12\x12\n" +
 	"\x04tick\x18\x01 \x01(\rR\x04tick\x12\x18\n" +
 	"\aarrival\x18\x02 \x01(\rR\aarrival\x12/\n" +
 	"\x04self\x18\x03 \x01(\v2\x1b.atrinik.play.v1alpha1.SelfR\x04self\x122\n" +
-	"\x05moved\x18\x04 \x03(\v2\x1c.atrinik.play.v1alpha1.MovedR\x05moved\"N\n" +
+	"\x05moved\x18\x04 \x03(\v2\x1c.atrinik.play.v1alpha1.MovedR\x05moved\x12\x16\n" +
+	"\x06sights\x18\x05 \x01(\rR\x06sights\"N\n" +
 	"\x05Steps\x12\x12\n" +
 	"\x04last\x18\x01 \x01(\rR\x04last\x121\n" +
 	"\x05steps\x18\x02 \x03(\v2\x1b.atrinik.play.v1alpha1.StepR\x05steps\"\"\n" +
 	"\x04Step\x12\f\n" +
 	"\x01x\x18\x01 \x01(\x11R\x01x\x12\f\n" +
-	"\x01y\x18\x02 \x01(\x11R\x01y\"(\n" +
-	"\aUseExit\x12\x1d\n" +
-	"\n" +
-	"after_step\x18\x01 \x01(\rR\tafterStep*J\n" +
+	"\x01y\x18\x02 \x01(\x11R\x01y\"U\n" +
+	"\aUseExit\x12\x18\n" +
+	"\aarrival\x18\x01 \x01(\rR\aarrival\x12\x14\n" +
+	"\x05level\x18\x02 \x01(\x11R\x05level\x12\f\n" +
+	"\x01x\x18\x03 \x01(\x11R\x01x\x12\f\n" +
+	"\x01y\x18\x04 \x01(\x11R\x01y*J\n" +
 	"\aFeature\x12\x17\n" +
 	"\x13FEATURE_UNSPECIFIED\x10\x00\x12\x11\n" +
 	"\rFEATURE_WORLD\x10\x01\x12\x13\n" +

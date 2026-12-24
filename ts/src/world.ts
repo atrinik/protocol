@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 
 // Checks the messages about the world.
-import { PlayMessageError, checkRange, utf8Length } from './check.ts';
-import type { Arrived, Moved, Pieces, Place, Position, Positions, Self, Sight, Steps } from './gen/atrinik/play/v1alpha1/play_pb.ts';
+import { PlayMessageError, checkRange, checkText } from './check.ts';
+import type { Arrived, Moved, Pieces, Place, Position, Positions, Self, Sight, Steps, UseExit } from './gen/atrinik/play/v1alpha1/play_pb.ts';
 
 /** Limits Steps and Positions, which have to fit into a datagram. */
 export const MAXIMUM_LATEST_BYTES = 1100;
@@ -35,9 +35,15 @@ export function checkSteps({ last, steps }: Steps): void {
   }
 }
 
+export function checkUseExit({ arrival, x, y }: UseExit): void {
+  checkNumber('arrival', arrival);
+  checkTile('exit x', x);
+  checkTile('exit y', y);
+}
+
 export function checkArrived({ arrival, plane, chunkTiles, ownId, self, walking }: Arrived): void {
   checkNumber('arrival', arrival);
-  checkRange('plane bytes', utf8Length(plane), 1, MAXIMUM_TEXT_BYTES);
+  checkText('plane', plane, 1, MAXIMUM_TEXT_BYTES);
   checkRange('chunk_tiles', chunkTiles, 1, 255);
   checkNumber('own_id', ownId);
   checkSelf(self);
@@ -49,8 +55,8 @@ export function checkArrived({ arrival, plane, chunkTiles, ownId, self, walking 
 }
 
 export function checkPlace({ name, music }: Place): void {
-  checkText('name', name);
-  checkText('music', music);
+  checkText('name', name, 0, MAXIMUM_TEXT_BYTES);
+  checkText('music', music, 0, MAXIMUM_TEXT_BYTES);
 }
 
 export function checkPieces({ chunks }: Pieces): void {
@@ -72,15 +78,15 @@ export function checkSight({ things, moved, gone, tiles }: Sight): void {
     checkNumber('id', id);
     checkPosition(position);
     checkFacing(facing);
-    checkText('image', image);
-    checkText('animation', animation);
-    checkText('name', name);
+    checkText('image', image, 0, MAXIMUM_TEXT_BYTES);
+    checkText('animation', animation, 0, MAXIMUM_TEXT_BYTES);
+    checkText('name', name, 0, MAXIMUM_TEXT_BYTES);
   }
   for (const id of gone) checkNumber('gone', id);
   for (const { x, y, image } of tiles) {
     checkTile('tile x', x);
     checkTile('tile y', y);
-    checkText('image', image);
+    checkText('image', image, 0, MAXIMUM_TEXT_BYTES);
   }
 }
 
@@ -111,10 +117,6 @@ function checkPosition(position: Position | undefined): void {
 
 function checkFacing(facing: number): void {
   checkRange('facing', facing, 0, 255);
-}
-
-function checkText(what: string, text: string): void {
-  checkRange(`${what} bytes`, utf8Length(text), 0, MAXIMUM_TEXT_BYTES);
 }
 
 function checkTile(what: string, tile: number): void {

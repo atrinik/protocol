@@ -216,6 +216,7 @@ message Sight {
   repeated Moved moved = 3;
   // Numbers of things that are not in sight any more.
   repeated uint32 gone = 4;
+  // Every door in sight, and other tiles that differ from their piece.
   repeated Tile tiles = 5;
 }
 
@@ -257,7 +258,7 @@ message Moved {
   uint32 facing = 3;
 }
 
-// How a tile differs from its piece. This replaces what was said before.
+// What the piece does not say about a tile. This replaces what was said before.
 message Tile {
   sint32 level = 1;
   // In whole tiles.
@@ -278,13 +279,16 @@ message Tile {
   }
 }
 
-// Where the player and others are after a tick. A newer one replaces it.
+// Where the player and others are after a tick. That of a newer tick replaces it.
 message Positions {
   uint32 tick = 1;
   // That of the Arrived this belongs to.
   uint32 arrival = 2;
   Self self = 3;
+  // Never the player's own character.
   repeated Moved moved = 4;
+  // How many Sight messages the server had sent since Arrived.
+  uint32 sights = 5;
 }
 
 // Where the player walks, one step for each tick.
@@ -302,8 +306,12 @@ message Step {
   sint32 y = 2;
 }
 
-// Uses the stair or portal under the middle of the body.
+// Uses the stair or portal on this tile, where the middle of the body is.
 message UseExit {
-  // The server does it after this step.
-  uint32 after_step = 1;
+  // That of the last Arrived.
+  uint32 arrival = 1;
+  sint32 level = 2;
+  // In whole tiles.
+  sint32 x = 3;
+  sint32 y = 4;
 }

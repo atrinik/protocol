@@ -27,7 +27,8 @@ around the player, and walking. Items, fighting and chat follow.
   `StreamHeader`, and the sizes below apply.
 - `Steps` and `Positions` are **latest** messages: a newer one replaces an older one,
   so one may be lost or overtaken. On WebTransport each is a datagram, without its
-  length in front. On a slow WebSocket the sender may leave out all but the newest.
+  length in front. On a slow WebSocket the browser may leave out
+  all but the newest `Steps`, and the server all `Positions` but those of the newest tick.
 - All other messages are **ordered**: each arrives once and in the order it was sent.
 
 ## Order
@@ -46,7 +47,8 @@ around the player, and walking. Items, fighting and chat follow.
   `ClientHello` than `login_seconds`.
 - The browser waits for each answer before it sends the next `Login` or `Resume`. After
   `LoginRefused` it may try again on the same connection.
-- A known message at the wrong time is a bad message.
+- A known message at the wrong time is a bad message. When a message was sent counts, not when
+  it arrives: `Positions` can overtake the first `Arrived`, and the browser ignores it then.
 - With `FEATURE_WORLD`, the server sends `Arrived` soon after each `LoggedIn`, and only
   after it `Place`, `Pieces`, `Sight` and `Positions`. Without the feature neither side
   sends any of the messages about the world.
@@ -97,13 +99,13 @@ Every browser and server knows the other messages on this page.
 | `Step.x`, `Step.y` | -127 to 127 |
 | `Arrived.plane` | 1 to 128 bytes of UTF-8 |
 | `Arrived.chunk_tiles` | 1 to 255 |
-| `arrival`, `own_id`, and every number of a thing | not 0 |
+| Every `arrival`, `own_id`, and every number of a thing | not 0 |
 | `Arrived.self`, `Arrived.walking`, and every `position` | must be there |
 | `Walking.radius`, `Walking.speed` | 1/16 to 0.9, and more than 0 to 8 |
 | `Walking.thing_radius` | 0 to 512 |
 | `Pieces.chunks` | 1 to 1024 |
 | `Chunk.names` | at most 32, each exactly 16 bytes |
-| `x` and `y` of a chunk or tile | -2,097,152 to 2,097,151, the tiles that a position can reach |
+| `x` and `y` of a chunk, tile or `UseExit` | -2,097,152 to 2,097,151, the tiles that a position can reach |
 | `Sight.things`, `Sight.moved`, `Positions.moved` | at most 256 each |
 | `Sight.gone`, `Sight.tiles` | at most 1024 each |
 | `facing` | 0 to 255 |
@@ -182,8 +184,11 @@ Another place on the same plane, such as upstairs, is only another position.
 
 ### Pieces
 
-- `Pieces` lists what is new or different, chunk by chunk. For a chunk it replaces all that
-  was listed before. A chunk without names is gone, with its pieces and all that was said
+- The server sends one `Pieces` right after `Arrived`, with every chunk around the player that
+  has pieces. A chunk that it does not mention has none for this player, and the browser need
+  not wait for it.
+- Later ones list what is new or different, chunk by chunk. For a chunk this replaces all
+  that was listed before. A chunk without names is gone, with its pieces and all that was said
   about its tiles.
 - A piece is at `/v1/pieces/<name>`, with the name as 32 lowercase hex digits. The browser
   checks the data against the name.
@@ -201,27 +206,50 @@ fit into one message, the server sends several with the same tick.
   something stops, and whenever something is moved in another way than by walking. It
   need not send each step of the way, because `Positions` does.
 - **`gone`**: not in sight any more. The browser ignores numbers that it does not know.
-- **`tiles`**: what differs from the piece. A `Tile` replaces what was said about the tile
-  before; one with nothing in it is again as in the piece. It stays valid out of sight.
+- **`tiles`**: every door that comes into sight, open or not, and other tiles that differ from
+  their piece. A `Tile` replaces what was said about the tile before; one with nothing in it
+  is again as in the piece. It stays valid out of sight.
 
 A tile's `door` says whether the door is open. A closed door opens by touch, unless
-`blocked` is set. `blocked` without a door stops the player like a wall, but does not
-stop sight. An open door blocks neither the way nor sight, unless `blocked` is set.
+`blocked` is set. `blocked` without a door stops the player, but does not stop sight.
 
 `facing` has 256 steps for a full turn: 0 is north, 64 east, 128 south.
 
 An unknown `kind`, `body` or `door` counts as 0.
 
+### What blocks the way
+
+This belongs to `FEATURE_WALKING`: both sides must give the rule for walking the same.
+
+- The **height** of a tile is that of its ground in the piece.
+- A tile is **solid** if it has no piece or no ground, if anything of the piece on it has a square
+  body, the ground included, if a thing with `BODY_SQUARE` is on it, or if it is `blocked`.
+- It has a **round** thing of `thing_radius` if anything of the piece on it has a round body, or a
+  thing with `BODY_ROUND` is on it. That stands in the middle of the tile, wherever the
+  thing itself is.
+- On a tile with `DOOR_OPEN`, whatever has the tag `door` in the piece counts neither for the way
+  nor for sight. Everything else on the tile still does.
+- A closed door that is not `blocked` is solid for the step that touches it, and open from the
+  next step. The browser opens it by itself at once. When `self` confirms the step that touched
+  it, only what the server has said counts again.
+- A door that the server has said nothing about is solid, and touching it opens nothing.
+
 ### Positions
 
 `Positions` says where things in sight are that moved in this tick, and where the player
 is. What does not fit into one message goes into another one with the same tick. The
+player's own character is only in `self`; the browser turns it the way it walks. The
 browser ignores:
 
 - the whole message, if `arrival` is not that of the last `Arrived`;
 - a position of a thing it does not know;
 - a position older than the newest one it has for that thing. This also applies to positions
   from `Sight`, and to `self`.
+
+`sights` counts the `Sight` messages since `Arrived` that the server sent before this one.
+Those of a tick go before the `Positions` of that tick. If the browser has received fewer,
+it keeps `self` until they have arrived, or until a newer one replaces it. So it always
+knows which doors were open when it compares.
 
 ### What the server must not tell
 
@@ -253,16 +281,19 @@ The protocol cannot check this; tests of the server must.
 4. The browser starts from this position, applies its steps after `last_step`, and compares.
 5. When the player stops, the browser sends steps with 0, 0 until one of them is confirmed.
 
-A position of `own_id` from `Sight` does not say which steps it includes. The browser uses
-it only while no step is waiting for an answer; otherwise the next `self` counts.
+A position of `own_id` from `Sight` does not say which steps it includes. While steps wait
+for an answer, the browser only remembers it: it ignores every `self` of an older tick, as
+said above, but takes the steps that such a one confirms as confirmed. Once no step is waiting,
+it uses the position it remembers, unless a newer `self` came.
 
 Steps that are not confirmed when `Arrived` comes stay valid: those after its `last_step` go
 on from the new position. On a new connection there are none.
 
 **Exits** that work by themselves need no message. `UseExit` uses one that does not: the
-stair or portal on the tile under the middle of the body, after step `after_step` was used
-or left out. If there is none, or the player may not use it, nothing happens and
-nothing is said.
+stair or portal on the tile that it names. The server waits up to a second until the middle of
+the body is on that tile, because the steps there may still be on their way. Only the newest
+`UseExit` waits, and none survives an `Arrived` or a use. So a second press cannot take the
+player back. If there is no exit, or the player may not use it, nothing happens and nothing is said.
 
 ## Signs of life
 
@@ -292,5 +323,6 @@ reverse.
 **Damaged bytes.** Go and TypeScript read every well-formed message alike. If a known
 field has the wrong wire type, or a field reaches past the end of the message around it,
 the TypeScript library is more lenient than Go and may still read it. No correct sender
-writes this, and the server reads with Go. An implementation must not rely on either
+writes this, and the server reads with Go. The same is true of more than 100 unknown groups inside
+each other, which only Go reads. An implementation must not rely on either
 result.

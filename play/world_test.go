@@ -36,26 +36,27 @@ func moved(count int, position *playv1alpha1.Position) []*playv1alpha1.Moved {
 	return slices.Repeat([]*playv1alpha1.Moved{{Id: 1, Position: position}}, count)
 }
 
+// The limits are written out, so that both languages are held to the same ones.
 // The full lists that would make long examples. The others are in the fixture.
 func TestLongLists(t *testing.T) {
 	for name, test := range map[string]struct {
 		make    func(count int) *playv1alpha1.ServerMessage
 		maximum int
 	}{
-		"chunks": {pieces, play.MaximumChunks},
+		"chunks": {pieces, 1024},
 		"things": {func(count int) *playv1alpha1.ServerMessage {
 			thing := &playv1alpha1.Thing{Id: 1, Position: somewhere}
 			return sight(&playv1alpha1.Sight{Things: slices.Repeat([]*playv1alpha1.Thing{thing}, count)})
-		}, play.MaximumThings},
+		}, 256},
 		"moved": {func(count int) *playv1alpha1.ServerMessage {
 			return sight(&playv1alpha1.Sight{Moved: moved(count, somewhere)})
-		}, play.MaximumThings},
+		}, 256},
 		"gone": {func(count int) *playv1alpha1.ServerMessage {
 			return sight(&playv1alpha1.Sight{Gone: slices.Repeat([]uint32{1}, count)})
-		}, play.MaximumGone},
+		}, 1024},
 		"tiles": {func(count int) *playv1alpha1.ServerMessage {
 			return sight(&playv1alpha1.Sight{Tiles: slices.Repeat([]*playv1alpha1.Tile{{X: 1}}, count)})
-		}, play.MaximumTiles},
+		}, 1024},
 	} {
 		t.Run(name, func(t *testing.T) {
 			data, err := play.EncodeServer(test.make(test.maximum))
@@ -93,7 +94,7 @@ func TestLatestMessagesFitIntoADatagram(t *testing.T) {
 	if fits < 40 {
 		t.Errorf("only %d positions fit", fits)
 	}
-	if _, err := play.EncodeServer(positions(play.MaximumThings + 1)); !errors.Is(err, play.ErrInvalid) {
+	if _, err := play.EncodeServer(positions(257)); !errors.Is(err, play.ErrInvalid) {
 		t.Errorf("too many positions: %v", err)
 	}
 	if !play.IsLatestFromServer(positions(1)) || play.IsLatestFromServer(pieces(1)) {

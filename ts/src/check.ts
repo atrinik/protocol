@@ -26,6 +26,9 @@ export function checkRange(what: string, value: number, minimum: number, maximum
   }
 }
 
-export function utf8Length(text: string): number {
-  return new TextEncoder().encode(text).length;
+/** Checks how many bytes of UTF-8 a text has. */
+export function checkText(what: string, text: string, minimum: number, maximum: number): void {
+  // Half a surrogate pair would be sent as another character.
+  if (!text.isWellFormed()) throw new PlayMessageError('malformed');
+  checkRange(`${what} bytes`, new TextEncoder().encode(text).length, minimum, maximum);
 }

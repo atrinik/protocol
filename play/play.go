@@ -194,6 +194,8 @@ func checkClient(message *playv1alpha1.ClientMessage) error {
 		return checkRange("token bytes", len(kind.Resume.GetToken()), TokenBytes, TokenBytes)
 	case *playv1alpha1.ClientMessage_Steps:
 		return checkSteps(kind.Steps)
+	case *playv1alpha1.ClientMessage_UseExit:
+		return checkUseExit(kind.UseExit)
 	}
 	return nil
 }
