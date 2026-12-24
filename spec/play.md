@@ -562,8 +562,8 @@ are not kept for others.
 `Open` shows what is in a chest or corpse, or all items on the tile of a `KIND_ITEM`. The server sends `Contents`, starting with
 `is_start`, and then `Done`. From then on it sends what changes there, also when others take or add something.
 
-- Only one thing is open at a time. `Contents` with `is_start` closes the one before without another message. If the server
-  refuses `Open`, the one before stays open, and until then its changes still come.
+- Only one thing is open at a time. `Contents` with `is_start` closes the one before without another message. Until
+  then the one before stays open and its changes still come, also if the server refuses `Open`.
 - The numbers of the items in it end when it closes. Opened again, they are new.
 - `Closed` says that the server has closed it, for example because the player went away or it is gone. `Contents.thing`
   and `Closed.thing` are the number that `Open` named, also if that thing itself is gone from a tile
@@ -572,7 +572,7 @@ are not kept for others.
   then nothing else closes.
 - `Arrived` closes it too, without a message.
 - `Closed`, `Arrived` and another `is_start` also end a list of `Contents` that has not all come. Nothing more of it
-  comes, and the browser forgets its parts. If this happens to the list for an `Open`, the answer is `REASON_GONE`.
+  comes, and the browser forgets its parts. If this happens to the list for an `Open`, the answer is `REASON_GONE`, and nothing is open then.
 - **What is open is only what the server's messages say, in their order.** The page can hide a window as soon as the
   player closes it, but goes on reading `Contents` until the answer to `Close`. So nothing is mixed up if the same thing is closed and
   opened again at once.
