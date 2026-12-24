@@ -226,7 +226,7 @@ func checkClient(message *playv1alpha1.ClientMessage) error {
 	case *playv1alpha1.ClientMessage_Stay:
 		return checkNumber("request", kind.Stay.GetRequest())
 	}
-	return nil
+	return checkItemRequest(message)
 }
 
 func checkServer(message *playv1alpha1.ServerMessage) error {
@@ -274,6 +274,22 @@ func checkServer(message *playv1alpha1.ServerMessage) error {
 		return first(
 			checkNumber("request", kind.Leaving.GetRequest()),
 			checkRange("seconds", int(kind.Leaving.GetSeconds()), 1, MaximumSeconds),
+		)
+	case *playv1alpha1.ServerMessage_Done:
+		return checkNumber("request", kind.Done.GetRequest())
+	case *playv1alpha1.ServerMessage_Inventory:
+		return checkInventory(kind.Inventory)
+	case *playv1alpha1.ServerMessage_Contents:
+		return first(checkNumber("thing", kind.Contents.GetThing()), checkItems(kind.Contents.GetItems(), kind.Contents.GetGone()))
+	case *playv1alpha1.ServerMessage_Closed:
+		return checkNumber("thing", kind.Closed.GetThing())
+	case *playv1alpha1.ServerMessage_ItemDetails:
+		return checkItemDetails(kind.ItemDetails)
+	case *playv1alpha1.ServerMessage_Reading:
+		return first(
+			checkNumber("request", kind.Reading.GetRequest()),
+			checkText("title", kind.Reading.GetTitle()),
+			checkRange("text bytes", len(kind.Reading.GetText()), 0, MaximumLongTextBytes),
 		)
 	}
 	return nil
