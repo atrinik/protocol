@@ -216,8 +216,9 @@ A tile's `door` says whether the door is open. A closed door opens by touch, unl
 `takes_along` says that an exit on the tile, such as stairs or a portal, takes along whoever
 steps on it. It changes nothing about walking: with it, the browser can find a way that does not
 lead over the tile, unless the player chose that tile. It does not say where the exit leads. A
-tile without it can still have such an exit, because the server does not speak of hidden ones, nor
-of those that the player has not seen yet.
+tile without it can still have such an exit, because the server does not speak of hidden ones, of
+those in walls that let people pass, nor of those that the player has not seen yet. An exit that
+needs `UseExit` never sets it.
 
 `facing` has 256 steps for a full turn: 0 is north, 64 east, 128 south.
 
@@ -308,7 +309,7 @@ it uses the position it remembers, unless a newer `self` came.
 Steps that are not confirmed when `Arrived` comes stay valid: those after its `last_step` go
 on from the new position. On a new connection there are none.
 
-**Exits** that work by themselves need no message. `UseExit` uses one that does not: the
+**Exits** that work by themselves (`takes_along`) need no message. `UseExit` uses one that does not: the
 stair or portal on the tile that it names. The server waits up to a second until the middle of
 the body is on that tile, because the steps there may still be on their way. Only the newest
 `UseExit` waits, one with another `arrival` than the last is ignored, and none survives an `Arrived` or a use. So a second press cannot take the
