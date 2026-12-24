@@ -32,8 +32,10 @@ const (
 	// datagram.
 	MaximumLatestBytes = 1100
 
-	MaximumSteps       = 8
-	MaximumDirection   = 127
+	MaximumSteps     = 8
+	MaximumDirection = 127
+	// MaximumCorrections is one for each tick of a minute.
+	MaximumCorrections = 1200
 	MaximumChunks      = 1024
 	MaximumChunkPieces = 32
 	PieceNameBytes     = 16
@@ -196,6 +198,8 @@ func checkClient(message *playv1alpha1.ClientMessage) error {
 		return checkSteps(kind.Steps)
 	case *playv1alpha1.ClientMessage_UseExit:
 		return checkUseExit(kind.UseExit)
+	case *playv1alpha1.ClientMessage_Corrections:
+		return checkCorrections(kind.Corrections)
 	}
 	return nil
 }

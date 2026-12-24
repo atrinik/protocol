@@ -9,7 +9,7 @@ import type { DescMessage, MessageInitShape, MessageShape } from '@bufbuild/prot
 import { ClientMessageSchema, ServerMessageSchema } from './gen/atrinik/play/v1alpha1/play_pb.ts';
 import type { ClientMessage, Feature, ServerMessage } from './gen/atrinik/play/v1alpha1/play_pb.ts';
 import { PlayMessageError, checkRange, checkText } from './check.ts';
-import { MAXIMUM_LATEST_BYTES, checkArrived, checkPieces, checkPlace, checkPositions, checkSight, checkSteps, checkUseExit } from './world.ts';
+import { MAXIMUM_LATEST_BYTES, checkArrived, checkCorrections, checkPieces, checkPlace, checkPositions, checkSight, checkSteps, checkUseExit } from './world.ts';
 
 export * from './gen/atrinik/play/v1alpha1/play_pb.ts';
 export { PlayMessageError } from './check.ts';
@@ -18,6 +18,7 @@ export {
   MAXIMUM_BODY_RADIUS,
   MAXIMUM_CHUNKS,
   MAXIMUM_CHUNK_PIECES,
+  MAXIMUM_CORRECTIONS,
   MAXIMUM_DIRECTION,
   MAXIMUM_GONE,
   MAXIMUM_LATEST_BYTES,
@@ -129,6 +130,8 @@ function checkClient({ message }: ClientMessage): void {
       return checkSteps(message.value);
     case 'useExit':
       return checkUseExit(message.value);
+    case 'corrections':
+      return checkCorrections(message.value);
   }
 }
 
