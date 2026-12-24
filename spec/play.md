@@ -119,8 +119,9 @@ After which `Goodbye` does a page come back by itself?
 | `REASON_LOGIN_TIMEOUT` | connects when the player logs in |
 | 0 or unknown | does not |
 
-A connection that ends without `Goodbye`, and that the page did not close itself, has
-broken. If the page has a token, it comes back: the first time at once, then with growing
+A connection that ends without `Goodbye` has broken, also when the page ended it because it
+heard nothing for `silence_seconds`. The only exception is a bad message from the server, as
+said under [Values](#values). If the page has a token, it comes back: the first time at once, then with growing
 pauses, so that many pages do not storm a server that is starting. Without a token, or when
 `resume_seconds` have passed since the break, it shows the login.
 

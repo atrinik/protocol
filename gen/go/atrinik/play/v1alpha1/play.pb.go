@@ -560,7 +560,8 @@ type Limits struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The largest message the server accepts, in bytes.
 	MaxMessageBytes uint32 `protobuf:"varint,1,opt,name=max_message_bytes,json=maxMessageBytes,proto3" json:"max_message_bytes,omitempty"`
-	// How long the browser may take to log in, from the server's hello.
+	// How long the browser may take to log in, from the server's hello. The server
+	// waits no longer than this for the browser's hello either.
 	LoginSeconds uint32 `protobuf:"varint,2,opt,name=login_seconds,json=loginSeconds,proto3" json:"login_seconds,omitempty"`
 	// Either side ends the connection if it has heard nothing for this long.
 	SilenceSeconds uint32 `protobuf:"varint,3,opt,name=silence_seconds,json=silenceSeconds,proto3" json:"silence_seconds,omitempty"`

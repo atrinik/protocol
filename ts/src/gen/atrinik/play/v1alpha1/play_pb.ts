@@ -175,7 +175,8 @@ export type Limits = Message<"atrinik.play.v1alpha1.Limits"> & {
   maxMessageBytes: number;
 
   /**
-   * How long the browser may take to log in, from the server's hello.
+   * How long the browser may take to log in, from the server's hello. The server
+   * waits no longer than this for the browser's hello either.
    *
    * @generated from field: uint32 login_seconds = 2;
    */
