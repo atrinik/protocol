@@ -12,8 +12,8 @@ const (
 	// inventory comes in as many messages as it needs.
 	MaximumItems = 256
 	MaximumFacts = 64
-	// MaximumItemRequests is how many requests about items and fighting
-	// together may wait for an answer. The server counts them, not this package.
+	// MaximumItemRequests is how many requests about items, fighting,
+	// talk and trade together may wait for an answer. The server counts them, not this package.
 	MaximumItemRequests = 16
 	// MaximumGroupWeights leaves room for groups of later versions.
 	MaximumGroupWeights = 32

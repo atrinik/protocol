@@ -28,6 +28,10 @@ enum Feature {
   FEATURE_FIGHTING = 8;
   // The speed of the player's character can change. See SpeedChange.
   FEATURE_SPEED = 9;
+  // Talking with characters in the world, and the journal of quests.
+  FEATURE_TALKING = 11;
+  // The window for buying, selling, barter and services.
+  FEATURE_TRADE = 12;
 
   // Set aside, so that parts made at the same time do not collide. spec/play.md,
   // section "Numbers set aside", explains these ranges, here and below.
@@ -36,7 +40,7 @@ enum Feature {
   // Fighting and spells
   reserved 10;
   // Talking, journal and trade
-  reserved 11 to 13;
+  reserved 13;
 }
 
 // Everything a browser sends. A message without a known member is ignored.
@@ -72,6 +76,12 @@ message ClientMessage {
     Shoot shoot = 33;
     Cast cast = 34;
     SetQuickSlot set_quick_slot = 35;
+    Talk talk = 48;
+    Answer answer = 49;
+    EndTalk end_talk = 50;
+    Accept accept = 51;
+    Sell sell = 52;
+    EndTrade end_trade = 53;
   }
 
   // Items
@@ -79,7 +89,7 @@ message ClientMessage {
   // Fighting and spells
   reserved 36 to 47;
   // Talking, journal and trade
-  reserved 48 to 63;
+  reserved 54 to 63;
 }
 
 // Everything a server sends. A message without a known member is ignored.
@@ -109,6 +119,12 @@ message ServerMessage {
     Targeted targeted = 33;
     Fight fight = 34;
     Died died = 35;
+    Speech speech = 48;
+    TalkEnded talk_ended = 49;
+    Line line = 50;
+    Journal journal = 51;
+    Trade trade = 52;
+    TradeEnded trade_ended = 53;
   }
 
   // Items
@@ -116,7 +132,7 @@ message ServerMessage {
   // Fighting and spells
   reserved 36 to 47;
   // Talking, journal and trade
-  reserved 48 to 63;
+  reserved 54 to 63;
 }
 
 // The first message on a connection.
@@ -387,12 +403,31 @@ message Refused {
     REASON_NOTHING_TO_SHOOT = 44;
     REASON_NO_AMMUNITION = 45;
 
+    // The character has nothing to say to this player now.
+    REASON_NOTHING_TO_SAY = 60;
+    // The typed words mean nothing to the character.
+    REASON_NOT_UNDERSTOOD = 61;
+    // This cannot be done now. The server does not say why.
+    REASON_NOT_POSSIBLE = 62;
+    REASON_TOO_LITTLE_MONEY = 63;
+    // The player does not have the items that this costs.
+    REASON_MISSING_ITEMS = 64;
+    // There are not so many left.
+    REASON_SOLD_OUT = 65;
+    // The price is not the one that the browser named.
+    REASON_PRICE_CHANGED = 66;
+    // The character in the world does not take this item, or it would bring less
+    // than one coin.
+    REASON_NOT_TAKEN = 67;
+    // The player's character already has this, such as a spell.
+    REASON_ALREADY_KNOWN = 68;
+
     // Items
     reserved 35 to 39;
     // Fighting and spells
     reserved 46 to 59;
     // Talking, journal and trade
-    reserved 60 to 79;
+    reserved 69 to 79;
   }
 }
 
@@ -522,9 +557,11 @@ message Thing {
   Danger danger = 14;
   // This player can attack it.
   bool can_be_attacked = 15;
+  // One can talk to it. It does not say whether it has something to say now.
+  bool can_talk = 16;
 
   // Talking, journal and trade
-  reserved 16 to 18;
+  reserved 17 to 18;
 
   enum Kind {
     // Anything else.
@@ -1171,3 +1208,257 @@ message Died {
   // The name of who did it, as in sight, or empty.
   string by = 1;
 }
+
+// Begins to talk to someone in sight.
+message Talk {
+  uint32 request = 1;
+  uint32 thing = 2;
+}
+
+// Gives one of the answers of a Speech, or says something else.
+message Answer {
+  uint32 request = 1;
+  // Speech.number. An answer to an older one is refused.
+  uint32 speech = 2;
+  oneof what {
+    // The number in Speech.answers.
+    uint32 answer = 3;
+    string typed = 4;
+  }
+}
+
+// Ends the talk. The answer is always Done, also if none is open any more.
+message EndTalk {
+  uint32 request = 1;
+}
+
+// What somebody says in the open talk. It replaces the Speech before.
+message Speech {
+  // Counts from 1 on this connection.
+  uint32 number = 1;
+  // Who says it. Another one can join in, so this can change. It can also be the
+  // own character.
+  uint32 thing = 2;
+  // Of the window.
+  string title = 3;
+  // The picture is that of the player's own character.
+  bool shows_player = 4;
+  // In the order in which to show them.
+  repeated SpeechPart parts = 5;
+  // Those that this player can give now. Without one, only the end is left.
+  repeated Choice answers = 6;
+  // The character openly asks for something to type.
+  bool asks_for_words = 7;
+}
+
+message SpeechPart {
+  Kind kind = 1;
+  // With the marks of the world, such as "[b]".
+  string text = 2;
+  // A name, or six digits after "#". Empty for the usual one.
+  string color = 3;
+  // For what is shown, received or handed over. Money is an item with copper.
+  Item item = 4;
+
+  enum Kind {
+    // Only the text.
+    KIND_UNSPECIFIED = 0;
+    // Something to look at.
+    KIND_SHOWN = 1;
+    // The player has just received it.
+    KIND_RECEIVED = 2;
+    // The player has just handed it over.
+    KIND_HANDED_OVER = 3;
+    // The player's character has just learned something, such as a spell.
+    KIND_LEARNED = 4;
+  }
+}
+
+message Choice {
+  // Only for this Speech.
+  uint32 number = 1;
+  string text = 2;
+}
+
+// The talk is over.
+message TalkEnded {}
+
+// Something to read outside of any window.
+message Line {
+  Kind kind = 1;
+  // Who says it, or 0, and the name as in sight.
+  uint32 thing = 2;
+  string name = 3;
+  string text = 4;
+  string color = 5;
+  // For a hint: the page of the help that it links to, and how long to show it.
+  string help = 6;
+  uint32 seconds = 7;
+
+  enum Kind {
+    // Show it like KIND_TOLD.
+    KIND_UNSPECIFIED = 0;
+    // Only for this player.
+    KIND_TOLD = 1;
+    // Said aloud for all who are near.
+    KIND_ALOUD = 2;
+    // How to play.
+    KIND_HINT = 3;
+  }
+}
+
+// The quests that the character has begun, or what has changed about them.
+message Journal {
+  // This starts the whole journal. Whatever the browser knew no longer counts.
+  bool is_start = 1;
+  // New ones, and known ones that are different now.
+  repeated Quest quests = 2;
+  repeated QuestPart parts = 3;
+  // Numbers of quests that are forgotten, together with their parts.
+  repeated uint32 quests_gone = 4;
+}
+
+enum QuestState {
+  QUEST_STATE_UNSPECIFIED = 0;
+  QUEST_STATE_RUNNING = 1;
+  QUEST_STATE_COMPLETED = 2;
+  QUEST_STATE_FAILED = 3;
+}
+
+message Quest {
+  // Given out for this connection.
+  uint32 id = 1;
+  string name = 2;
+  QuestState state = 3;
+}
+
+// A part of a quest that has begun. Nothing is said about others.
+message QuestPart {
+  // In a count of its own.
+  uint32 id = 1;
+  uint32 quest = 2;
+  // The part around this one, or 0.
+  uint32 inside = 3;
+  string name = 4;
+  string text = 5;
+  QuestState state = 6;
+  // What it needs, if anything. Only while it is running.
+  Need need = 7;
+}
+
+message Need {
+  Kind kind = 1;
+  // Of the item or the creatures.
+  string name = 2;
+  string image = 3;
+  uint32 count = 4;
+  // How many of them the player has, at most count.
+  uint32 have = 5;
+
+  enum Kind {
+    KIND_UNSPECIFIED = 0;
+    // To have an item.
+    KIND_ITEM = 1;
+    // To beat creatures.
+    KIND_KILLS = 2;
+  }
+}
+
+// The open trade window, or what has changed in it.
+message Trade {
+  // Who trades.
+  uint32 thing = 1;
+  // This starts a window, and closes the one before.
+  bool is_start = 2;
+  // The next Trade belongs to this one. Show it when all are there.
+  bool has_more = 3;
+  // Of the window. Only in the first message of one.
+  string title = 4;
+  // New ones, and known ones that are different now.
+  repeated Offer offers = 5;
+  // Numbers of offers that are not there any more.
+  repeated uint32 offers_gone = 6;
+  // What the player's items bring or cost here.
+  repeated Price prices = 7;
+  // Items of the player that have no price here any more, for any offer.
+  repeated uint32 prices_gone = 8;
+}
+
+// Something that the player can get.
+message Offer {
+  // Given out for this connection, and never again. It always gives the same.
+  uint32 id = 1;
+  // In thousandths of a copper coin, for one, at most 2^48 - 1 like every price.
+  // 0 if it costs no money. A service
+  // for an item has its prices in Trade.prices.
+  uint64 price = 2;
+  // What it costs besides, for one.
+  repeated Item costs = 3;
+  // Only so many are left.
+  bool is_limited = 4;
+  uint32 stock = 5;
+  oneof gets {
+    // As many as its count say, each time.
+    Item item = 6;
+    Spell spell = 7;
+    Service service = 8;
+  }
+}
+
+message Service {
+  Kind kind = 1;
+  string name = 2;
+  string description = 3;
+  string image = 4;
+  // It is done to one of the player's items, which Accept has to name.
+  bool for_item = 5;
+
+  // For words and pictures of the page's own.
+  enum Kind {
+    // Anything else.
+    KIND_UNSPECIFIED = 0;
+    KIND_HEAL = 1;
+    KIND_END_WEAKNESS = 2;
+    KIND_IDENTIFY = 3;
+    KIND_REPAIR = 4;
+  }
+}
+
+message Price {
+  // One of the player's own items.
+  uint32 item = 1;
+  // The service that costs this for the item. 0: the player gets it for selling one.
+  uint32 offer = 2;
+  // In thousandths of a copper coin, for one.
+  uint64 price = 3;
+}
+
+// Takes an offer.
+message Accept {
+  uint32 request = 1;
+  uint32 offer = 2;
+  uint32 count = 3;
+  // The price for one, as the browser has shown it.
+  uint64 price = 4;
+  // For a Service with for_item.
+  uint32 item = 5;
+}
+
+// Sells one of the player's items, or several of a stack.
+message Sell {
+  uint32 request = 1;
+  // Whose window it is.
+  uint32 thing = 2;
+  uint32 item = 3;
+  uint32 count = 4;
+  // The price for one, as the browser has shown it.
+  uint64 price = 5;
+}
+
+// Closes the trade window. The answer is always Done, also if none is open any more.
+message EndTrade {
+  uint32 request = 1;
+}
+
+// The trade window is closed.
+message TradeEnded {}

@@ -93,19 +93,14 @@ func checkOwn(own *playv1alpha1.Own) error {
 		if err := first(
 			checkNumber("effect", effect.GetId()),
 			checkText("name", effect.GetName()),
-			checkRange("description bytes", len(effect.GetDescription()), 0, MaximumLongTextBytes),
+			checkLongText("description", effect.GetDescription()),
 			checkText("image", effect.GetImage()),
 		); err != nil {
 			return err
 		}
 	}
 	for _, spell := range own.GetSpells() {
-		if err := first(
-			checkNumber("spell", spell.GetId()),
-			checkText("name", spell.GetName()),
-			checkRange("description bytes", len(spell.GetDescription()), 0, MaximumLongTextBytes),
-			checkText("image", spell.GetImage()),
-		); err != nil {
+		if err := checkSpell(spell); err != nil {
 			return err
 		}
 	}
@@ -122,6 +117,15 @@ func checkOwn(own *playv1alpha1.Own) error {
 		}
 	}
 	return nil
+}
+
+func checkSpell(spell *playv1alpha1.Spell) error {
+	return first(
+		checkNumber("spell", spell.GetId()),
+		checkText("name", spell.GetName()),
+		checkLongText("description", spell.GetDescription()),
+		checkText("image", spell.GetImage()),
+	)
 }
 
 // checkProgress also refuses one that is missing.

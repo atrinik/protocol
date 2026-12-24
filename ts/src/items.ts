@@ -9,7 +9,7 @@ import { MAXIMUM_GONE, MAXIMUM_TEXT_BYTES, checkTile } from './world.ts';
 /** This and MAXIMUM_GONE limit the lists of one message. An inventory comes in as many messages as it needs. */
 export const MAXIMUM_ITEMS = 256;
 export const MAXIMUM_FACTS = 64;
-/** How many requests about items and fighting together may wait for an answer. The page counts them, not this package. */
+/** How many requests about items, fighting, talk and trade together may wait for an answer. The page counts them, not this package. */
 export const MAXIMUM_ITEM_REQUESTS = 16;
 /** Leaves room for groups of later versions. */
 export const MAXIMUM_GROUP_WEIGHTS = 32;
@@ -104,7 +104,7 @@ function checkItems(items: readonly Item[], gone: readonly number[]): void {
   for (const id of gone) checkNumber('gone', id);
 }
 
-function checkItem({ id, count, name, plural, givenName, image, animation, identified, qualityPercent, conditionPercent, isMagical, bag }: Item): void {
+export function checkItem({ id, count, name, plural, givenName, image, animation, identified, qualityPercent, conditionPercent, isMagical, bag }: Item): void {
   checkNumber('id', id);
   checkNumber('count', count);
   checkText('name', name, 0, MAXIMUM_TEXT_BYTES);

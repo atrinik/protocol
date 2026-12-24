@@ -3,7 +3,7 @@
 
 // Checks the messages about fighting, spells and the player's own state.
 import { PlayMessageError, checkNumber, checkRange, checkText } from './check.ts';
-import type { Cast, ClientMessage, Died, Fight, Own, Progress, QuickSlot, SetQuickSlot, Shoot } from './gen/atrinik/play/v1alpha1/play_pb.ts';
+import type { Cast, ClientMessage, Died, Effect, Fight, Own, Progress, QuickSlot, SetQuickSlot, Shoot, Spell } from './gen/atrinik/play/v1alpha1/play_pb.ts';
 import { MAXIMUM_LONG_TEXT_BYTES, checkFacts } from './items.ts';
 import { MAXIMUM_GONE, MAXIMUM_TEXT_BYTES, checkFacing, checkPosition } from './world.ts';
 
@@ -49,18 +49,22 @@ export function checkOwn(own: Own): void {
     checkText('image', image, 0, MAXIMUM_TEXT_BYTES);
     checkProgress(progress);
   }
-  for (const { id, name, description, image } of [...own.effects, ...own.spells]) {
-    checkNumber('effect or spell', id);
-    checkText('name', name, 0, MAXIMUM_TEXT_BYTES);
-    checkText('description', description, 0, MAXIMUM_LONG_TEXT_BYTES);
-    checkText('image', image, 0, MAXIMUM_TEXT_BYTES);
-  }
+  // What is checked of an effect is the same.
+  own.effects.forEach(checkSpell);
+  own.spells.forEach(checkSpell);
   for (const id of [...own.effectsGone, ...own.spellsGone]) checkNumber('gone', id);
   for (const slot of own.quickSlots) {
     checkSlot(slot);
     checkText('name', slot.name, 0, MAXIMUM_TEXT_BYTES);
     checkText('image', slot.image, 0, MAXIMUM_TEXT_BYTES);
   }
+}
+
+export function checkSpell({ id, name, description, image }: Spell | Effect): void {
+  checkNumber('effect or spell', id);
+  checkText('name', name, 0, MAXIMUM_TEXT_BYTES);
+  checkText('description', description, 0, MAXIMUM_LONG_TEXT_BYTES);
+  checkText('image', image, 0, MAXIMUM_TEXT_BYTES);
 }
 
 export function checkFight({ hits, acts, shots }: Fight): void {
