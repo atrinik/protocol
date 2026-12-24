@@ -60,9 +60,13 @@ func checkArrived(arrived *playv1alpha1.Arrived) error {
 		checkNumber("own_id", arrived.GetOwnId()),
 		checkSelf(arrived.GetSelf()),
 		checkReal("radius", walking.GetRadius() >= MinimumBodyRadius && walking.GetRadius() <= MaximumBodyRadius),
-		checkReal("speed", walking.GetSpeed() > 0 && walking.GetSpeed() <= MaximumSpeed),
+		checkSpeed(walking.GetSpeed()),
 		checkRange("thing_radius", int(walking.GetThingRadius()), 0, UnitsPerTile/2),
 	)
+}
+
+func checkSpeed(speed float64) error {
+	return checkReal("speed", speed > 0 && speed <= MaximumSpeed)
 }
 
 func checkSelf(self *playv1alpha1.Self) error {
@@ -99,6 +103,8 @@ func checkSight(sight *playv1alpha1.Sight) error {
 		checkRange("gone", len(sight.GetGone()), 0, MaximumGone),
 		checkRange("tiles", len(sight.GetTiles()), 0, MaximumTiles),
 		checkMoved(sight.GetMoved()),
+		checkSpeedChange(sight.GetSpeed()),
+		checkRange("health", len(sight.GetHealth()), 0, MaximumThings),
 	); err != nil {
 		return err
 	}
@@ -110,7 +116,13 @@ func checkSight(sight *playv1alpha1.Sight) error {
 			checkText("image", thing.GetImage()),
 			checkText("animation", thing.GetAnimation()),
 			checkText("name", thing.GetName()),
+			checkThingInFight(thing),
 		); err != nil {
+			return err
+		}
+	}
+	for _, health := range sight.GetHealth() {
+		if err := first(checkNumber("id", health.GetId()), checkHealth(health.GetPercent(), HealthStepPercent)); err != nil {
 			return err
 		}
 	}

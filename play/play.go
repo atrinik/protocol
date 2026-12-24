@@ -226,7 +226,7 @@ func checkClient(message *playv1alpha1.ClientMessage) error {
 	case *playv1alpha1.ClientMessage_Stay:
 		return checkNumber("request", kind.Stay.GetRequest())
 	}
-	return checkItemRequest(message)
+	return first(checkItemRequest(message), checkFightRequest(message))
 }
 
 func checkServer(message *playv1alpha1.ServerMessage) error {
@@ -291,6 +291,12 @@ func checkServer(message *playv1alpha1.ServerMessage) error {
 			checkText("title", kind.Reading.GetTitle()),
 			checkRange("text bytes", len(kind.Reading.GetText()), 0, MaximumLongTextBytes),
 		)
+	case *playv1alpha1.ServerMessage_Own:
+		return checkOwn(kind.Own)
+	case *playv1alpha1.ServerMessage_Fight:
+		return checkFight(kind.Fight)
+	case *playv1alpha1.ServerMessage_Died:
+		return checkText("by", kind.Died.GetBy())
 	}
 	return nil
 }

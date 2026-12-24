@@ -12,8 +12,8 @@ const (
 	// inventory comes in as many messages as it needs.
 	MaximumItems = 256
 	MaximumFacts = 64
-	// MaximumItemRequests is how many requests about items may wait for an
-	// answer. The server counts them, not this package.
+	// MaximumItemRequests is how many requests about items and fighting
+	// together may wait for an answer. The server counts them, not this package.
 	MaximumItemRequests = 16
 	// MaximumGroupWeights leaves room for groups of later versions.
 	MaximumGroupWeights = 32
@@ -131,15 +131,19 @@ func checkItem(item *playv1alpha1.Item) error {
 }
 
 func checkItemDetails(details *playv1alpha1.ItemDetails) error {
-	if err := first(
+	return first(
 		checkNumber("request", details.GetRequest()),
 		checkNumber("item", details.GetItem()),
 		checkRange("description bytes", len(details.GetDescription()), 0, MaximumLongTextBytes),
-		checkRange("facts", len(details.GetFacts()), 0, MaximumFacts),
-	); err != nil {
+		checkFacts(details.GetFacts()),
+	)
+}
+
+func checkFacts(facts []*playv1alpha1.Fact) error {
+	if err := checkRange("facts", len(facts), 0, MaximumFacts); err != nil {
 		return err
 	}
-	for _, fact := range details.GetFacts() {
+	for _, fact := range facts {
 		if fact.GetValue() == nil {
 			return invalid("a fact has no value")
 		}

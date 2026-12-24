@@ -15,7 +15,7 @@ here, except where this page says so.
 against breaking changes, which does not cover it today.
 
 So far it contains saying hello, registering, logging in, coming back, signs of life, the
-characters of an account, the world around the player, walking, and items. Fighting, talking
+characters of an account, the world around the player, walking, items, and fighting. Talking
 and trade follow.
 
 ## Connection
@@ -49,6 +49,7 @@ and trade follow.
 | In the world, with `FEATURE_CHARACTERS` | `Leave` | `Characters`, or `Refused`; perhaps `Leaving` before |
 | After `Leaving` | `Stay` | `Refused` for the request that waits, or nothing |
 | In the world, with `FEATURE_ITEMS` | [Requests about items](#requests-about-items) | `Done`, `ItemDetails` or `Refused` |
+| In the world, with `FEATURE_FIGHTING` | [Requests in a fight](#requests-in-a-fight) | `Done` or `Refused` |
 
 - The first message must be `ClientHello`. Anything else, unknown kinds included, is a bad
   message. The server also ends a connection that sends nothing: it waits no longer for
@@ -92,6 +93,8 @@ Client and server need not have the same version, and never compare versions.
 | `FEATURE_CORRECTIONS` = 3 | The message under [Corrections](#corrections). It needs `FEATURE_WALKING` too |
 | `FEATURE_CHARACTERS` = 4 | [Registering](#registering) and everything under [Characters](#characters). It needs `FEATURE_WORLD` too |
 | `FEATURE_ITEMS` = 5 | Everything under [Items](#items). It needs `FEATURE_CHARACTERS` too |
+| `FEATURE_FIGHTING` = 8 | Everything under [Fighting](#fighting). It needs `FEATURE_ITEMS` too |
+| `FEATURE_SPEED` = 9 | The message under [Change of speed](#change-of-speed). It needs `FEATURE_WALKING` too. It is apart from fighting, because items alone can already make a character slower |
 
 Every browser and server knows the other messages on this page. A server that has several
 characters for an account requires `FEATURE_CHARACTERS`. With one that does not know it, a
@@ -105,10 +108,10 @@ of `reserved`.
 
 | Numbers of | Characters | Items | Fighting and spells | Talking, journal, trade |
 | --- | --- | --- | --- | --- |
-| `Feature` | 4 | 5; 6, 7 are free | 8 to 10 | 11 to 13 |
-| Members of `ClientMessage` and `ServerMessage` | up to 15 | 16 to 27, and 16 to 21; the rest up to 31 is free | 32 to 47 | 48 to 63 |
-| `Refused.Reason`; 1 to 9 are for all | 10 to 19 | 20 to 34; 35 to 39 are free | 40 to 59 | 60 to 79 |
-| `Thing.Kind` | | 3 to 5 | 6 to 8 | 9 to 11 |
+| `Feature` | 4 | 5; 6, 7 are free | 8, 9; 10 is free | 11 to 13 |
+| Members of `ClientMessage` and `ServerMessage` | up to 15 | 16 to 27, and 16 to 21; the rest up to 31 is free | 32 to 35; the rest up to 47 is free | 48 to 63 |
+| `Refused.Reason`; 1 to 9 are for all | 10 to 19 | 20 to 34; 35 to 39 are free | 40 to 45; the rest up to 59 is free | 60 to 79 |
+| `Thing.Kind` | | 3 to 5 | 6 to 8, all free | 9 to 11 |
 | Fields of `Thing` | | 10 to 12 | 13 to 15 | 16 to 18 |
 | Fields of `Sight` | | 6, 7, both free | 8, 9 | 10, 11 |
 
@@ -155,10 +158,23 @@ Anywhere else a part takes the next free number, and the one merged later moves 
 | `Pieces.chunks` | 1 to 1024 |
 | `Chunk.names` | at most 32, each exactly 16 bytes |
 | `x` and `y` of a chunk, tile, `UseExit` or `on_tile` | -2,097,152 to 2,097,151, the tiles that a position can reach |
-| `Sight.things`, `Sight.moved`, `Positions.moved` | at most 256 each |
+| `Sight.things`, `Sight.moved`, `Sight.health`, `Positions.moved` | at most 256 each |
 | `Sight.gone`, `Sight.tiles` | at most 1024 each |
-| `facing` | 0 to 255 |
-| Every other text about the world, characters, looks and items | at most 128 bytes of UTF-8; empty means none |
+| `facing`, `direction` | 0 to 255 |
+| `health_percent`, `Health.percent` | 0 to 100 and 5 to 100, in steps of 5 |
+| `danger` | only of a `KIND_CREATURE` |
+| `SpeedChange.from_step`, `SpeedChange.speed` | not 0; as `Walking.speed` |
+| `Own.skills`, `Own.effects`, `Own.spells`, `Own.facts` | at most 64 each, a fact with a name and a value |
+| `Own.effects_gone`, `Own.spells_gone` | at most 1024 each |
+| `Own.quick_slots` | at most 32 |
+| `slot` of a quick slot | 1 to 32 |
+| Every number of a skill, effect or spell, every `level` in `Progress`, `max_health`, `Hit.on` | not 0 |
+| `Skill.progress` | must be there |
+| `description` of an effect or spell | at most 4096 bytes of UTF-8 |
+| `hits`, `acts` and `shots` in `Fight` | at most 256 each |
+| `Shot.from`, `Shot.to` | must be there |
+| `Shot.ticks` | 1 to 200 |
+| Every other text about the world, characters, looks, items and fighting | at most 128 bytes of UTF-8; empty means none |
 
 Size is checked before anything is read. A message that is too large, damaged or has a
 value outside this table has no effect. The server answers it with `Goodbye` and
@@ -297,7 +313,7 @@ not compare it with earlier ones. Requests of later parts work the same.
 - `MakeCharacter`, `NameCharacter` and `Enter` are bad messages in the world.
 - **Messages can cross.** What the browser sends for the world until it receives `Characters` can arrive
   when the player is already at the list. So if there was an `Arrived` on this connection, the server ignores such
-  messages at the list: `Steps`, `UseExit`, `Corrections` and the requests about items, which get no
+  messages at the list: `Steps`, `UseExit`, `Corrections` and the requests about items and in a fight, which get no
   answer then. Without one they are bad messages. `Leave` cannot
   cross, so at the list it is always one.
 - After `Characters` the browser sends none of them until the next `Arrived`, and ignores `Positions` that come
@@ -472,6 +488,24 @@ the body is on that tile, because the steps there may still be on their way. Onl
 `UseExit` waits, one with another `arrival` than the last is ignored, and none survives an `Arrived` or a use. So a second press cannot take the
 player back. If there is no exit, or the player may not use it, nothing happens and nothing is said.
 
+### Change of speed
+
+With `FEATURE_SPEED` the speed of the player's character can change, for example when it carries too much.
+`Sight.speed` names the new speed and the first step that has it. Steps before that keep the one before, also if they
+arrive or are repeated later.
+
+- **`from_step`** is higher than every step that the server has used or left out, and not lower than that of an earlier
+  change. With the same number the later change counts. If the server names a step some way ahead, the message
+  arrives before the browser makes that step, and nobody sees a jolt. It names one at most 20 steps ahead, a second of walking.
+- **No false corrections.** `Positions.sights` says how many `Sight` messages came before, so the browser never
+  uses a `self` before it knows the speeds of the steps in it. As soon as a `Sight` with `speed` arrives, and before it uses a newer
+  `self`, it goes over its waiting steps again, each with its own speed. What it foresees anew replaces what it had foreseen, also for [Corrections](#corrections).
+- **`Arrived` ends all changes**, those still ahead too. `Walking.speed` counts from the step after its `last_step`.
+- `speed` must be used exactly as sent, as in `Walking`.
+- It is only told of the player's own character. How fast others go is seen by their positions.
+
+Without the feature the server still decides how fast the character is, and the browser is corrected.
+
 ### Corrections
 
 With `FEATURE_CORRECTIONS`, the browser counts how often the server has the player elsewhere than
@@ -580,7 +614,7 @@ are not kept for others.
 ### Requests about items
 
 These have a `request`, counted together with those under [Characters](#requests). The browser need not wait for one
-answer before it sends the next, but at most 16 of them may wait. More are too many messages, and the server ends the
+answer before it sends the next, but at most 16 of them may wait, those [in a fight](#requests-in-a-fight) included. More are too many messages, and the server ends the
 connection with `REASON_TOO_MANY_MESSAGES`. It works through them in order, and begins the next only when the answer to the one before is
 on its way, with all parts of a list. So a slow connection holds up only its own requests. `Leave` begins in this order
 too, but while it waits, requests about items go on. Each gets exactly one
@@ -628,6 +662,120 @@ A changed client sees every message, so these rules bind the server:
   nobody is told for whom.
 - What others wear, carry or have open is never told.
 - `REASON_OUT_OF_REACH` is only for things in sight. For anything else the answer is `REASON_GONE`.
+
+## Fighting
+
+With `FEATURE_FIGHTING` the player picks a target, and the character strikes by itself while it is in reach. The server
+decides everything: who is hit, how much, and when the character can act again. Without the feature it sends
+none of the messages below, and leaves `health_percent`, `danger`, `can_be_attacked` and `Sight.health` empty.
+
+### The own state
+
+`Own` says how the player's character is. The first one comes after the first `Arrived` in the world, as
+`Inventory` does, and starts with `is_start`. If the state does not fit into one message, others follow, and the server may
+wait between them, as with `Inventory`. Later ones say only what is new, different or gone; **what is missing has not changed**. An `Arrived` for another
+plane changes nothing about it. The browser forgets everything here when it gets `Characters` or connects anew.
+
+- **`vitals`**: health and mana in whole points, rounded up. So 0 health is never sent for somebody who lives. A whole
+  state has `vitals` and `progress`.
+- **`busy_ticks`**: all actions share one timer. A strike, shot or spell starts it, and it is over so many ticks after the message.
+  The page counts them with its own clock, 20 a second, and only for display.
+- **`progress`** and **`skills`**: level and experience, and where the level began and ends, so that the browser needs no
+  table. Money and weight are in `Inventory`.
+- **`effects`**: what acts on the character for a time. The page counts `seconds` down for display; the effect is over
+  only when it is in `effects_gone`. The weakness after a death is one, and so is poison. An unknown `kind` counts as 0.
+- **`spells`**: those that the character knows. An unknown `aim` counts as 0.
+- **`facts`**: strength, armor class, protections and the like, named and counted as in `ItemDetails`.
+- **`quick_slots`**: see below. A slot that was never mentioned is empty.
+
+### Target
+
+`Target` picks a creature or player in sight, or nobody, and says whether to attack. `Targeted` says what the
+character has now. It comes after every change, before the `Done` of the `Target` that made it, and also when the server changes
+the target: whoever is attacked and has none gets the attacker as target, if that one is in sight.
+
+- While `attacks` is set, the character strikes whenever the target is within reach, nothing is between them, and the
+  last action is over. The player walks freely meanwhile. A strike has no answer of its own.
+- A player can be a target too, for a spell that helps. To attack someone without `can_be_attacked` is refused with
+  `REASON_WRONG_TARGET`.
+- `attack` without a target stands ready: the next target is attacked at once.
+- A target that is dead or out of sight is none any more. `Arrived` ends target and attack without a message.
+- Something that is neither a creature nor a player gets `REASON_WRONG_TARGET` too.
+- Only the order of the server's messages counts, as with [Opening](#opening). So nothing is mixed up if the player and the server pick
+  at the same time: the one that the server handles later wins, and the last `Targeted` names it.
+
+### Requests in a fight
+
+They follow the rules of the [requests about items](#requests-about-items): one count, one order, and at most 16 waiting
+together. Each gets `Done` or `Refused`. Only `Shoot` and `Cast` can get theirs later, as said below.
+
+| Request | Does |
+| --- | --- |
+| `Target` | See above |
+| `Shoot` | Shoots or throws once with what is worn at `SLOT_RANGED`, wands and rods included |
+| `Cast` | Casts a spell once |
+| `SetQuickSlot` | Puts a carried item or a spell into a quick slot. With neither it empties the slot |
+
+- **Where to.** `thing` is somebody in sight, `direction` counts like `facing`. With neither it goes to the target. A shot and a spell with
+  `AIM_LINE` fly towards that and hit the first enemy on the way. A spell with `AIM_PLAYER` helps that player. Without `thing` it helps the
+  target if that is a player, and otherwise the caster. A spell with aim 0 needs neither.
+- **`REASON_WRONG_TARGET`** is the answer if a shot or a spell with `AIM_LINE` goes to somebody without `can_be_attacked`, the player's own character
+  included, and if the `thing` for an `AIM_PLAYER` is no player.
+- **`Done`** says that the shot or spell is on its way, not that it hits.
+- **While the last action is not over**, the newest `Shoot` or `Cast` waits for its turn. It then goes before the next strike,
+  so whoever attacks can still cast. The answer comes when its turn has come, and holds up no other request. What it needs is checked when
+  it arrives and again at its turn. Where it goes is settled when it arrives, also without `thing` and `direction`: a target picked later
+  changes nothing. If the settled target is gone at its turn, the answer is `REASON_GONE`.
+- **Only one waits.** A newer `Shoot` or `Cast` that is not refused when it arrives takes its place, and the older one gets
+  `REASON_INTERRUPTED`. So does one that waits when the character dies or gets to another plane. If the player leaves the world or the
+  connection breaks, it is dropped without an answer.
+- An item, spell or thing that is not there gets `REASON_GONE`. A line without a target and without `at` gets `REASON_NO_TARGET`.
+- **Quick slots** are kept with the character. The server remembers which kind of item is in one. If its stack gets another
+  number or the character has none left, it sends the slot again: then with `name` and `image` instead of `item`, until there is one again.
+  An item that is not identified is remembered only as this one stack, because a slot that finds another like it would show that they are the same.
+  The browser keeps a number that it does not know yet, because the item can be in a later part of `Inventory`.
+
+### What others look like in a fight
+
+- `health_percent` of a creature or player is in steps of 5, rounded up. If only that changes, `Sight.health` says so in a few
+  bytes. The browser ignores numbers there that it does not know.
+- `danger` goes from `DANGER_GREEN` to `DANGER_PURPLE` by the levels of the creature and of this player. Unknown values count as 0.
+- `can_be_attacked` tells enemies from townspeople, for example for a key that picks the next enemy.
+- A dead creature is `gone`, and its corpse is a new thing.
+
+### What happens
+
+`Fight` is for showing only: strikes, arrows and numbers above heads. What counts is in `Own`, `Targeted` and `Sight`.
+
+- **`hits`**: only what the player's character does or gets, with the amount. For a hit on it, `damage` names the main kind, such as `poison`;
+  `by` is 0 if nobody did it, or nobody whom the player can see. A hit with amount 0 did no harm.
+- **`acts`**: that somebody in sight, also the player, strikes, shoots or casts. It does not say at whom, nor whether it hit.
+- **`shots`**: something flies in a straight line from one place to another and takes `ticks` for it. Where it ends is certain when it
+  starts; the server says what it does there when it arrives. The page turns the picture along the way.
+- **Order:** what the world does in a tick comes as `Fight`, `Died`, `Arrived` if there is one, `Sight`, `Inventory`, `Own`, `Targeted`. Where the other
+  messages go is said with each of them. What a request changes comes with that request, before its answer, one request after the other. So whoever dies in it is still known in `Fight`, and an attacker is known before it becomes the target. Somebody
+  who comes into sight only in this tick is not in it. The browser ignores numbers that it does not know.
+- Unknown values of `result` and `kind` show nothing.
+- If much waits to be sent to a player, the server may leave out `acts` and `shots`, but no `hits`.
+
+### Death
+
+`Died` says that the character has died, and by whom. The character wakes up at its safe place at once: in the same tick
+come `Own` with full health and the effect `KIND_WEAKNESS`, `Targeted` with none, and `Arrived` or a `Sight` that moves `own_id`.
+Its steps go on as after an exit. A waiting `Leave` goes on waiting. If it died while the player was not there, because the
+connection was broken or the player at the list, `Died` comes after the first `Own` of the next time. If the character has left the world since,
+it does not come.
+
+### What a player may not know about others
+
+- Of a creature: only `danger`, never its level, protections, what it carries, or whom it is after. An `Act` therefore names no target.
+- Of a player: neither level nor `danger`, mana, effects or spells. Both implementations refuse to write a
+  `danger` for anybody but a creature, and health that is not in steps of 5.
+- How much others hit for is never told, and hits between others not at all.
+- A `Shot` starts and ends where the player can see. If a part of the way is out of sight, only the rest of it is told, or nothing.
+- Shooting into the dark tells nothing: a hit on somebody out of sight is not in `hits`. `Refused` for a thing out of sight
+  is `REASON_GONE`, as with items.
+- `facts` and `vitals` may show what an unidentified item does once it is worn. That is trying it out.
 
 ## Signs of life
 
