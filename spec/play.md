@@ -724,9 +724,11 @@ together. Each gets `Done` or `Refused`. Only `Shoot` and `Cast` can get theirs 
 - **`Done`** says that the shot or spell is on its way, not that it hits.
 - **While the last action is not over**, the newest `Shoot` or `Cast` waits for its turn. It then goes before the next strike,
   so whoever attacks can still cast. The answer comes when its turn has come, and holds up no other request. What it needs is checked when
-  it arrives and again at its turn.
-- **Only one waits.** A newer `Shoot` or `Cast` takes its place, and the older one gets `REASON_INTERRUPTED`. So does one that waits when
-  the character dies or gets to another plane.
+  it arrives and again at its turn. Where it goes is settled when it arrives, also without `thing` and `direction`: a target picked later
+  changes nothing. If that one is gone at its turn, the answer is `REASON_GONE`.
+- **Only one waits.** A newer `Shoot` or `Cast` that is not refused when it arrives takes its place, and the older one gets
+  `REASON_INTERRUPTED`. So does one that waits when the character dies or gets to another plane. If the player leaves the world or the
+  connection breaks, it is dropped without an answer.
 - An item, spell or thing that is not there gets `REASON_GONE`. A line without a target and without `at` gets `REASON_NO_TARGET`.
 - **Quick slots** are kept with the character. The server remembers which kind of item is in one. If its stack gets another
   number or the character has none left, it sends the slot again: then with `name` and `image` instead of `item`, until there is one again.
@@ -750,8 +752,8 @@ together. Each gets `Done` or `Refused`. Only `Shoot` and `Cast` can get theirs 
 - **`acts`**: that somebody in sight, also the player, strikes, shoots or casts. It does not say at whom, nor whether it hit.
 - **`shots`**: something flies in a straight line from one place to another and takes `ticks` for it. Where it ends is certain when it
   starts; the server says what it does there when it arrives. The page turns the picture along the way.
-- **Order:** what belongs to one tick comes as `Fight`, `Died`, `Arrived` or `Sight`, `Inventory`, `Own`, `Targeted`, and then the answers to
-  requests. So whoever dies in it is still known in `Fight`, and an attacker is known before it becomes the target. Somebody
+- **Order:** what the world does in a tick comes as `Fight`, `Died`, `Arrived` if there is one, `Sight`, `Inventory`, `Own`, `Targeted`. The other messages have no
+  fixed place among these. What a request changes comes with that request, before its answer, one request after the other. So whoever dies in it is still known in `Fight`, and an attacker is known before it becomes the target. Somebody
   who comes into sight only in this tick is not in it. The browser ignores numbers that it does not know.
 - Unknown values of `result` and `kind` show nothing.
 - If much waits to be sent to a player, the server may leave out `acts` and `shots`, but no `hits`.
