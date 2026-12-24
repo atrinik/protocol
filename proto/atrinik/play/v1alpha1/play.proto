@@ -375,8 +375,9 @@ message Refused {
     // Nothing can be put in there, or not this.
     REASON_CANNOT_PUT = 34;
 
-    // The last action is not over. Own.ready_tick says when it is.
-    REASON_NOT_READY = 40;
+    // The shot or spell waited for its turn, and something came before: a newer one, a
+    // death, or another plane.
+    REASON_INTERRUPTED = 40;
     REASON_TOO_LITTLE_MANA = 41;
     // This needs a target, and the player has none.
     REASON_NO_TARGET = 42;
@@ -963,8 +964,9 @@ message Own {
   // This starts the whole state. Whatever the browser knew no longer counts.
   bool is_start = 1;
   Vitals vitals = 2;
-  // The tick from which the character can act again. 0 if that has not changed.
-  uint32 ready_tick = 3;
+  // The character has just acted, and can act again after so many ticks from now. 0 if
+  // it has not.
+  uint32 busy_ticks = 3;
   // Of the character as a whole.
   Progress progress = 4;
   // New ones, and known ones that are different now. This is so in all lists here.
@@ -1098,7 +1100,7 @@ message Shoot {
   }
 }
 
-// Casts a spell once.
+// Casts a spell once. Like Shoot, it waits until the last action is over.
 message Cast {
   uint32 request = 1;
   // Its number in Own.spells.

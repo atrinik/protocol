@@ -498,8 +498,8 @@ arrive or are repeated later.
   change. With the same number the later change counts. If the server names a step some way ahead, the message
   arrives before the browser makes that step, and nobody sees a jolt. It names one at most 20 steps ahead, a second of walking.
 - **No false corrections.** `Positions.sights` says how many `Sight` messages came before, so the browser never
-  uses a `self` before it knows the speeds of the steps in it. It then goes over its waiting steps again,
-  each with its own speed. What it foresees anew replaces what it had foreseen, also for [Corrections](#corrections).
+  uses a `self` before it knows the speeds of the steps in it. As soon as a `Sight` with `speed` arrives, and before it uses a newer
+  `self`, it goes over its waiting steps again, each with its own speed. What it foresees anew replaces what it had foreseen, also for [Corrections](#corrections).
 - **`Arrived` ends all changes**, those still ahead too. `Walking.speed` counts from the step after its `last_step`.
 - `speed` must be used exactly as sent, as in `Walking`.
 - It is only told of the player's own character. How fast others go is seen by their positions.
@@ -672,13 +672,14 @@ none of the messages below, and leaves `health_percent`, `danger`, `can_be_attac
 ### The own state
 
 `Own` says how the player's character is. The first one comes after the first `Arrived` in the world, as
-`Inventory` does, and starts with `is_start`. If the state does not fit into one message, others follow
-at once. Later ones say only what is new, different or gone; **what is missing has not changed**. An `Arrived` for another
+`Inventory` does, and starts with `is_start`. If the state does not fit into one message, others follow, and the server may
+wait between them, as with `Inventory`. Later ones say only what is new, different or gone; **what is missing has not changed**. An `Arrived` for another
 plane changes nothing about it. The browser forgets everything here when it gets `Characters` or connects anew.
 
 - **`vitals`**: health and mana in whole points, rounded up. So 0 health is never sent for somebody who lives. A whole
   state has `vitals` and `progress`.
-- **`ready_tick`**: all actions share one timer. A strike, shot or spell starts it, and it is over with this tick.
+- **`busy_ticks`**: all actions share one timer. A strike, shot or spell starts it, and it is over so many ticks after the message.
+  The page counts them with its own clock, 20 a second, and only for display.
 - **`progress`** and **`skills`**: level and experience, and where the level began and ends, so that the browser needs no
   table. Money and weight are in `Inventory`.
 - **`effects`**: what acts on the character for a time. The page counts `seconds` down for display; the effect is over
@@ -699,13 +700,14 @@ the target: whoever is attacked and has none gets the attacker as target, if tha
   `REASON_WRONG_TARGET`.
 - `attack` without a target stands ready: the next target is attacked at once.
 - A target that is dead or out of sight is none any more. `Arrived` ends target and attack without a message.
+- Something that is neither a creature nor a player gets `REASON_WRONG_TARGET` too.
 - Only the order of the server's messages counts, as with [Opening](#opening). So nothing is mixed up if the player and the server pick
   at the same time: the one that the server handles later wins, and the last `Targeted` names it.
 
 ### Requests in a fight
 
 They follow the rules of the [requests about items](#requests-about-items): one count, one order, and at most 16 waiting
-together. Each gets `Done` or `Refused`.
+together. Each gets `Done` or `Refused`. Only `Shoot` and `Cast` can get theirs later, as said below.
 
 | Request | Does |
 | --- | --- |
@@ -715,14 +717,21 @@ together. Each gets `Done` or `Refused`.
 | `SetQuickSlot` | Puts a carried item or a spell into a quick slot. With neither it empties the slot |
 
 - **Where to.** `thing` is somebody in sight, `direction` counts like `facing`. With neither it goes to the target. A shot and a spell with
-  `AIM_LINE` fly towards that and hit the first enemy on the way. A spell with `AIM_PLAYER` helps that player, and the caster
-  if the target is no player or there is none; `direction` means nothing to it. A spell with aim 0 needs neither.
+  `AIM_LINE` fly towards that and hit the first enemy on the way. A spell with `AIM_PLAYER` helps that player. Without `thing` it helps the
+  target if that is a player, and otherwise the caster. A spell with aim 0 needs neither.
+- **`REASON_WRONG_TARGET`** is the answer if a shot or a spell with `AIM_LINE` goes to somebody without `can_be_attacked`, the player's own character
+  included, and if the `thing` for an `AIM_PLAYER` is no player.
 - **`Done`** says that the shot or spell is on its way, not that it hits.
-- **Too early:** before `ready_tick` the answer is `REASON_NOT_READY`, and nothing is kept for later. The page can hold a
-  press back and send it when the time has come. It sees by the newest `tick` when that is.
+- **While the last action is not over**, the newest `Shoot` or `Cast` waits for its turn. It then goes before the next strike,
+  so whoever attacks can still cast. The answer comes when its turn has come, and holds up no other request. What it needs is checked when
+  it arrives and again at its turn.
+- **Only one waits.** A newer `Shoot` or `Cast` takes its place, and the older one gets `REASON_INTERRUPTED`. So does one that waits when
+  the character dies or gets to another plane.
 - An item, spell or thing that is not there gets `REASON_GONE`. A line without a target and without `at` gets `REASON_NO_TARGET`.
 - **Quick slots** are kept with the character. The server remembers which kind of item is in one. If its stack gets another
   number or the character has none left, it sends the slot again: then with `name` and `image` instead of `item`, until there is one again.
+  An item that is not identified is remembered only as this one stack, because a slot that finds another like it would show that they are the same.
+  The browser keeps a number that it does not know yet, because the item can be in a later part of `Inventory`.
 
 ### What others look like in a fight
 
@@ -741,7 +750,8 @@ together. Each gets `Done` or `Refused`.
 - **`acts`**: that somebody in sight, also the player, strikes, shoots or casts. It does not say at whom, nor whether it hit.
 - **`shots`**: something flies in a straight line from one place to another and takes `ticks` for it. Where it ends is certain when it
   starts; the server says what it does there when it arrives. The page turns the picture along the way.
-- **Order:** the `Fight` of a tick comes before the `Sight` of that tick, so whoever dies in it is still known. Somebody
+- **Order:** what belongs to one tick comes as `Fight`, `Died`, `Arrived` or `Sight`, `Inventory`, `Own`, `Targeted`, and then the answers to
+  requests. So whoever dies in it is still known in `Fight`, and an attacker is known before it becomes the target. Somebody
   who comes into sight only in this tick is not in it. The browser ignores numbers that it does not know.
 - Unknown values of `result` and `kind` show nothing.
 - If much waits to be sent to a player, the server may leave out `acts` and `shots`, but no `hits`.
@@ -750,8 +760,9 @@ together. Each gets `Done` or `Refused`.
 
 `Died` says that the character has died, and by whom. The character wakes up at its safe place at once: in the same tick
 come `Own` with full health and the effect `KIND_WEAKNESS`, `Targeted` with none, and `Arrived` or a `Sight` that moves `own_id`.
-Its steps go on as after an exit. A waiting `Leave` goes on waiting. If it died while the connection was broken, `Died` comes after the
-first `Own`.
+Its steps go on as after an exit. A waiting `Leave` goes on waiting. If it died while the player was not there, because the
+connection was broken or the player at the list, `Died` comes after the first `Own` of the next time. If the character has left the world since,
+it does not come.
 
 ### What a player may not know about others
 

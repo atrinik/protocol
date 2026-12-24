@@ -579,8 +579,9 @@ const (
 	Refused_REASON_NOT_YOURS Refused_Reason = 33
 	// Nothing can be put in there, or not this.
 	Refused_REASON_CANNOT_PUT Refused_Reason = 34
-	// The last action is not over. Own.ready_tick says when it is.
-	Refused_REASON_NOT_READY       Refused_Reason = 40
+	// The shot or spell waited for its turn, and something came before: a newer one, a
+	// death, or another plane.
+	Refused_REASON_INTERRUPTED     Refused_Reason = 40
 	Refused_REASON_TOO_LITTLE_MANA Refused_Reason = 41
 	// This needs a target, and the player has none.
 	Refused_REASON_NO_TARGET Refused_Reason = 42
@@ -617,7 +618,7 @@ var (
 		32: "REASON_TRAPPED",
 		33: "REASON_NOT_YOURS",
 		34: "REASON_CANNOT_PUT",
-		40: "REASON_NOT_READY",
+		40: "REASON_INTERRUPTED",
 		41: "REASON_TOO_LITTLE_MANA",
 		42: "REASON_NO_TARGET",
 		43: "REASON_WRONG_TARGET",
@@ -648,7 +649,7 @@ var (
 		"REASON_TRAPPED":             32,
 		"REASON_NOT_YOURS":           33,
 		"REASON_CANNOT_PUT":          34,
-		"REASON_NOT_READY":           40,
+		"REASON_INTERRUPTED":         40,
 		"REASON_TOO_LITTLE_MANA":     41,
 		"REASON_NO_TARGET":           42,
 		"REASON_WRONG_TARGET":        43,
@@ -6591,8 +6592,9 @@ type Own struct {
 	// This starts the whole state. Whatever the browser knew no longer counts.
 	IsStart bool    `protobuf:"varint,1,opt,name=is_start,json=isStart,proto3" json:"is_start,omitempty"`
 	Vitals  *Vitals `protobuf:"bytes,2,opt,name=vitals,proto3" json:"vitals,omitempty"`
-	// The tick from which the character can act again. 0 if that has not changed.
-	ReadyTick uint32 `protobuf:"varint,3,opt,name=ready_tick,json=readyTick,proto3" json:"ready_tick,omitempty"`
+	// The character has just acted, and can act again after so many ticks from now. 0 if
+	// it has not.
+	BusyTicks uint32 `protobuf:"varint,3,opt,name=busy_ticks,json=busyTicks,proto3" json:"busy_ticks,omitempty"`
 	// Of the character as a whole.
 	Progress *Progress `protobuf:"bytes,4,opt,name=progress,proto3" json:"progress,omitempty"`
 	// New ones, and known ones that are different now. This is so in all lists here.
@@ -6654,9 +6656,9 @@ func (x *Own) GetVitals() *Vitals {
 	return nil
 }
 
-func (x *Own) GetReadyTick() uint32 {
+func (x *Own) GetBusyTicks() uint32 {
 	if x != nil {
-		return x.ReadyTick
+		return x.BusyTicks
 	}
 	return 0
 }
@@ -7533,7 +7535,7 @@ func (*Shoot_Thing) isShoot_At() {}
 
 func (*Shoot_Direction) isShoot_At() {}
 
-// Casts a spell once.
+// Casts a spell once. Like Shoot, it waits until the last action is over.
 type Cast struct {
 	state   protoimpl.MessageState `protogen:"open.v1"`
 	Request uint32                 `protobuf:"varint,1,opt,name=request,proto3" json:"request,omitempty"`
@@ -8133,11 +8135,11 @@ const file_atrinik_play_v1alpha1_play_proto_rawDesc = "" +
 	"\arequest\x18\x01 \x01(\rR\arequest\x12\x18\n" +
 	"\aseconds\x18\x02 \x01(\rR\aseconds\" \n" +
 	"\x04Stay\x12\x18\n" +
-	"\arequest\x18\x01 \x01(\rR\arequest\"\xdf\x06\n" +
+	"\arequest\x18\x01 \x01(\rR\arequest\"\xe1\x06\n" +
 	"\aRefused\x12\x18\n" +
 	"\arequest\x18\x01 \x01(\rR\arequest\x12=\n" +
 	"\x06reason\x18\x02 \x01(\x0e2%.atrinik.play.v1alpha1.Refused.ReasonR\x06reason\x12#\n" +
-	"\rretry_seconds\x18\x03 \x01(\rR\fretrySeconds\"\xd5\x05\n" +
+	"\rretry_seconds\x18\x03 \x01(\rR\fretrySeconds\"\xd7\x05\n" +
 	"\x06Reason\x12\x16\n" +
 	"\x12REASON_UNSPECIFIED\x10\x00\x12\x1c\n" +
 	"\x18REASON_TOO_MANY_ATTEMPTS\x10\x01\x12\x16\n" +
@@ -8162,8 +8164,8 @@ const file_atrinik_play_v1alpha1_play_proto_rawDesc = "" +
 	"\rREASON_LOCKED\x10\x1f\x12\x12\n" +
 	"\x0eREASON_TRAPPED\x10 \x12\x14\n" +
 	"\x10REASON_NOT_YOURS\x10!\x12\x15\n" +
-	"\x11REASON_CANNOT_PUT\x10\"\x12\x14\n" +
-	"\x10REASON_NOT_READY\x10(\x12\x1a\n" +
+	"\x11REASON_CANNOT_PUT\x10\"\x12\x16\n" +
+	"\x12REASON_INTERRUPTED\x10(\x12\x1a\n" +
 	"\x16REASON_TOO_LITTLE_MANA\x10)\x12\x14\n" +
 	"\x10REASON_NO_TARGET\x10*\x12\x17\n" +
 	"\x13REASON_WRONG_TARGET\x10+\x12\x1b\n" +
@@ -8436,7 +8438,7 @@ const file_atrinik_play_v1alpha1_play_proto_rawDesc = "" +
 	"\bis_start\x18\x01 \x01(\bR\aisStart\x125\n" +
 	"\x06vitals\x18\x02 \x01(\v2\x1d.atrinik.play.v1alpha1.VitalsR\x06vitals\x12\x1d\n" +
 	"\n" +
-	"ready_tick\x18\x03 \x01(\rR\treadyTick\x12;\n" +
+	"busy_ticks\x18\x03 \x01(\rR\tbusyTicks\x12;\n" +
 	"\bprogress\x18\x04 \x01(\v2\x1f.atrinik.play.v1alpha1.ProgressR\bprogress\x124\n" +
 	"\x06skills\x18\x05 \x03(\v2\x1c.atrinik.play.v1alpha1.SkillR\x06skills\x127\n" +
 	"\aeffects\x18\x06 \x03(\v2\x1d.atrinik.play.v1alpha1.EffectR\aeffects\x12!\n" +
