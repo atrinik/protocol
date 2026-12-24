@@ -18,6 +18,8 @@ enum Feature {
   // The rule for walking, version 1. A browser without it does not foresee
   // where the player goes.
   FEATURE_WALKING = 2;
+  // The server wants to know how often it corrects the browser.
+  FEATURE_CORRECTIONS = 3;
 }
 
 // Everything a browser sends. A message without a known member is ignored.
@@ -30,6 +32,7 @@ message ClientMessage {
     Alive alive = 5;
     Steps steps = 6;
     UseExit use_exit = 7;
+    Corrections corrections = 8;
   }
 }
 
@@ -314,4 +317,17 @@ message UseExit {
   // In whole tiles.
   sint32 x = 3;
   sint32 y = 4;
+}
+
+// How often the server had the player elsewhere than the browser had foreseen,
+// since the last report on this connection. spec/play.md says what counts.
+message Corrections {
+  // Less than 1/8 tile.
+  uint32 tiny = 1;
+  // From 1/8 to less than 1/2 tile.
+  uint32 small = 2;
+  // From 1/2 to 2 tiles.
+  uint32 large = 3;
+  // More than 2 tiles.
+  uint32 huge = 4;
 }

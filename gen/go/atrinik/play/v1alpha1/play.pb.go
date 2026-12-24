@@ -38,6 +38,8 @@ const (
 	// The rule for walking, version 1. A browser without it does not foresee
 	// where the player goes.
 	Feature_FEATURE_WALKING Feature = 2
+	// The server wants to know how often it corrects the browser.
+	Feature_FEATURE_CORRECTIONS Feature = 3
 )
 
 // Enum value maps for Feature.
@@ -46,11 +48,13 @@ var (
 		0: "FEATURE_UNSPECIFIED",
 		1: "FEATURE_WORLD",
 		2: "FEATURE_WALKING",
+		3: "FEATURE_CORRECTIONS",
 	}
 	Feature_value = map[string]int32{
 		"FEATURE_UNSPECIFIED": 0,
 		"FEATURE_WORLD":       1,
 		"FEATURE_WALKING":     2,
+		"FEATURE_CORRECTIONS": 3,
 	}
 )
 
@@ -367,6 +371,7 @@ type ClientMessage struct {
 	//	*ClientMessage_Alive
 	//	*ClientMessage_Steps
 	//	*ClientMessage_UseExit
+	//	*ClientMessage_Corrections
 	Message       isClientMessage_Message `protobuf_oneof:"message"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -472,6 +477,15 @@ func (x *ClientMessage) GetUseExit() *UseExit {
 	return nil
 }
 
+func (x *ClientMessage) GetCorrections() *Corrections {
+	if x != nil {
+		if x, ok := x.Message.(*ClientMessage_Corrections); ok {
+			return x.Corrections
+		}
+	}
+	return nil
+}
+
 type isClientMessage_Message interface {
 	isClientMessage_Message()
 }
@@ -504,6 +518,10 @@ type ClientMessage_UseExit struct {
 	UseExit *UseExit `protobuf:"bytes,7,opt,name=use_exit,json=useExit,proto3,oneof"`
 }
 
+type ClientMessage_Corrections struct {
+	Corrections *Corrections `protobuf:"bytes,8,opt,name=corrections,proto3,oneof"`
+}
+
 func (*ClientMessage_Hello) isClientMessage_Message() {}
 
 func (*ClientMessage_Login) isClientMessage_Message() {}
@@ -517,6 +535,8 @@ func (*ClientMessage_Alive) isClientMessage_Message() {}
 func (*ClientMessage_Steps) isClientMessage_Message() {}
 
 func (*ClientMessage_UseExit) isClientMessage_Message() {}
+
+func (*ClientMessage_Corrections) isClientMessage_Message() {}
 
 // Everything a server sends. A message without a known member is ignored.
 type ServerMessage struct {
@@ -2347,11 +2367,85 @@ func (x *UseExit) GetY() int32 {
 	return 0
 }
 
+// How often the server had the player elsewhere than the browser had foreseen,
+// since the last report on this connection. spec/play.md says what counts.
+type Corrections struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Less than 1/8 tile.
+	Tiny uint32 `protobuf:"varint,1,opt,name=tiny,proto3" json:"tiny,omitempty"`
+	// From 1/8 to less than 1/2 tile.
+	Small uint32 `protobuf:"varint,2,opt,name=small,proto3" json:"small,omitempty"`
+	// From 1/2 to 2 tiles.
+	Large uint32 `protobuf:"varint,3,opt,name=large,proto3" json:"large,omitempty"`
+	// More than 2 tiles.
+	Huge          uint32 `protobuf:"varint,4,opt,name=huge,proto3" json:"huge,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Corrections) Reset() {
+	*x = Corrections{}
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Corrections) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Corrections) ProtoMessage() {}
+
+func (x *Corrections) ProtoReflect() protoreflect.Message {
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Corrections.ProtoReflect.Descriptor instead.
+func (*Corrections) Descriptor() ([]byte, []int) {
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{28}
+}
+
+func (x *Corrections) GetTiny() uint32 {
+	if x != nil {
+		return x.Tiny
+	}
+	return 0
+}
+
+func (x *Corrections) GetSmall() uint32 {
+	if x != nil {
+		return x.Small
+	}
+	return 0
+}
+
+func (x *Corrections) GetLarge() uint32 {
+	if x != nil {
+		return x.Large
+	}
+	return 0
+}
+
+func (x *Corrections) GetHuge() uint32 {
+	if x != nil {
+		return x.Huge
+	}
+	return 0
+}
+
 var File_atrinik_play_v1alpha1_play_proto protoreflect.FileDescriptor
 
 const file_atrinik_play_v1alpha1_play_proto_rawDesc = "" +
 	"\n" +
-	" atrinik/play/v1alpha1/play.proto\x12\x15atrinik.play.v1alpha1\"\xbd\x03\n" +
+	" atrinik/play/v1alpha1/play.proto\x12\x15atrinik.play.v1alpha1\"\x85\x04\n" +
 	"\rClientMessage\x12:\n" +
 	"\x05hello\x18\x01 \x01(\v2\".atrinik.play.v1alpha1.ClientHelloH\x00R\x05hello\x124\n" +
 	"\x05login\x18\x02 \x01(\v2\x1c.atrinik.play.v1alpha1.LoginH\x00R\x05login\x127\n" +
@@ -2359,7 +2453,8 @@ const file_atrinik_play_v1alpha1_play_proto_rawDesc = "" +
 	"\x0etoken_received\x18\x04 \x01(\v2$.atrinik.play.v1alpha1.TokenReceivedH\x00R\rtokenReceived\x124\n" +
 	"\x05alive\x18\x05 \x01(\v2\x1c.atrinik.play.v1alpha1.AliveH\x00R\x05alive\x124\n" +
 	"\x05steps\x18\x06 \x01(\v2\x1c.atrinik.play.v1alpha1.StepsH\x00R\x05steps\x12;\n" +
-	"\buse_exit\x18\a \x01(\v2\x1e.atrinik.play.v1alpha1.UseExitH\x00R\auseExitB\t\n" +
+	"\buse_exit\x18\a \x01(\v2\x1e.atrinik.play.v1alpha1.UseExitH\x00R\auseExit\x12F\n" +
+	"\vcorrections\x18\b \x01(\v2\".atrinik.play.v1alpha1.CorrectionsH\x00R\vcorrectionsB\t\n" +
 	"\amessage\"\x87\x05\n" +
 	"\rServerMessage\x12:\n" +
 	"\x05hello\x18\x01 \x01(\v2\".atrinik.play.v1alpha1.ServerHelloH\x00R\x05hello\x12>\n" +
@@ -2507,11 +2602,17 @@ const file_atrinik_play_v1alpha1_play_proto_rawDesc = "" +
 	"\aarrival\x18\x01 \x01(\rR\aarrival\x12\x14\n" +
 	"\x05level\x18\x02 \x01(\x11R\x05level\x12\f\n" +
 	"\x01x\x18\x03 \x01(\x11R\x01x\x12\f\n" +
-	"\x01y\x18\x04 \x01(\x11R\x01y*J\n" +
+	"\x01y\x18\x04 \x01(\x11R\x01y\"a\n" +
+	"\vCorrections\x12\x12\n" +
+	"\x04tiny\x18\x01 \x01(\rR\x04tiny\x12\x14\n" +
+	"\x05small\x18\x02 \x01(\rR\x05small\x12\x14\n" +
+	"\x05large\x18\x03 \x01(\rR\x05large\x12\x12\n" +
+	"\x04huge\x18\x04 \x01(\rR\x04huge*c\n" +
 	"\aFeature\x12\x17\n" +
 	"\x13FEATURE_UNSPECIFIED\x10\x00\x12\x11\n" +
 	"\rFEATURE_WORLD\x10\x01\x12\x13\n" +
-	"\x0fFEATURE_WALKING\x10\x02BGZEgithub.com/atrinik/protocol/gen/go/atrinik/play/v1alpha1;playv1alpha1b\x06proto3"
+	"\x0fFEATURE_WALKING\x10\x02\x12\x17\n" +
+	"\x13FEATURE_CORRECTIONS\x10\x03BGZEgithub.com/atrinik/protocol/gen/go/atrinik/play/v1alpha1;playv1alpha1b\x06proto3"
 
 var (
 	file_atrinik_play_v1alpha1_play_proto_rawDescOnce sync.Once
@@ -2526,7 +2627,7 @@ func file_atrinik_play_v1alpha1_play_proto_rawDescGZIP() []byte {
 }
 
 var file_atrinik_play_v1alpha1_play_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
-var file_atrinik_play_v1alpha1_play_proto_msgTypes = make([]protoimpl.MessageInfo, 28)
+var file_atrinik_play_v1alpha1_play_proto_msgTypes = make([]protoimpl.MessageInfo, 29)
 var file_atrinik_play_v1alpha1_play_proto_goTypes = []any{
 	(Feature)(0),             // 0: atrinik.play.v1alpha1.Feature
 	(LoginRefused_Reason)(0), // 1: atrinik.play.v1alpha1.LoginRefused.Reason
@@ -2562,6 +2663,7 @@ var file_atrinik_play_v1alpha1_play_proto_goTypes = []any{
 	(*Steps)(nil),            // 31: atrinik.play.v1alpha1.Steps
 	(*Step)(nil),             // 32: atrinik.play.v1alpha1.Step
 	(*UseExit)(nil),          // 33: atrinik.play.v1alpha1.UseExit
+	(*Corrections)(nil),      // 34: atrinik.play.v1alpha1.Corrections
 }
 var file_atrinik_play_v1alpha1_play_proto_depIdxs = []int32{
 	8,  // 0: atrinik.play.v1alpha1.ClientMessage.hello:type_name -> atrinik.play.v1alpha1.ClientHello
@@ -2571,42 +2673,43 @@ var file_atrinik_play_v1alpha1_play_proto_depIdxs = []int32{
 	17, // 4: atrinik.play.v1alpha1.ClientMessage.alive:type_name -> atrinik.play.v1alpha1.Alive
 	31, // 5: atrinik.play.v1alpha1.ClientMessage.steps:type_name -> atrinik.play.v1alpha1.Steps
 	33, // 6: atrinik.play.v1alpha1.ClientMessage.use_exit:type_name -> atrinik.play.v1alpha1.UseExit
-	9,  // 7: atrinik.play.v1alpha1.ServerMessage.hello:type_name -> atrinik.play.v1alpha1.ServerHello
-	13, // 8: atrinik.play.v1alpha1.ServerMessage.logged_in:type_name -> atrinik.play.v1alpha1.LoggedIn
-	15, // 9: atrinik.play.v1alpha1.ServerMessage.login_refused:type_name -> atrinik.play.v1alpha1.LoginRefused
-	16, // 10: atrinik.play.v1alpha1.ServerMessage.alive_check:type_name -> atrinik.play.v1alpha1.AliveCheck
-	18, // 11: atrinik.play.v1alpha1.ServerMessage.goodbye:type_name -> atrinik.play.v1alpha1.Goodbye
-	20, // 12: atrinik.play.v1alpha1.ServerMessage.arrived:type_name -> atrinik.play.v1alpha1.Arrived
-	23, // 13: atrinik.play.v1alpha1.ServerMessage.place:type_name -> atrinik.play.v1alpha1.Place
-	24, // 14: atrinik.play.v1alpha1.ServerMessage.pieces:type_name -> atrinik.play.v1alpha1.Pieces
-	26, // 15: atrinik.play.v1alpha1.ServerMessage.sight:type_name -> atrinik.play.v1alpha1.Sight
-	30, // 16: atrinik.play.v1alpha1.ServerMessage.positions:type_name -> atrinik.play.v1alpha1.Positions
-	0,  // 17: atrinik.play.v1alpha1.ClientHello.features:type_name -> atrinik.play.v1alpha1.Feature
-	0,  // 18: atrinik.play.v1alpha1.ServerHello.features:type_name -> atrinik.play.v1alpha1.Feature
-	10, // 19: atrinik.play.v1alpha1.ServerHello.limits:type_name -> atrinik.play.v1alpha1.Limits
-	1,  // 20: atrinik.play.v1alpha1.LoginRefused.reason:type_name -> atrinik.play.v1alpha1.LoginRefused.Reason
-	2,  // 21: atrinik.play.v1alpha1.Goodbye.reason:type_name -> atrinik.play.v1alpha1.Goodbye.Reason
-	0,  // 22: atrinik.play.v1alpha1.Goodbye.missing_features:type_name -> atrinik.play.v1alpha1.Feature
-	21, // 23: atrinik.play.v1alpha1.Arrived.self:type_name -> atrinik.play.v1alpha1.Self
-	22, // 24: atrinik.play.v1alpha1.Arrived.walking:type_name -> atrinik.play.v1alpha1.Walking
-	19, // 25: atrinik.play.v1alpha1.Self.position:type_name -> atrinik.play.v1alpha1.Position
-	25, // 26: atrinik.play.v1alpha1.Pieces.chunks:type_name -> atrinik.play.v1alpha1.Chunk
-	27, // 27: atrinik.play.v1alpha1.Sight.things:type_name -> atrinik.play.v1alpha1.Thing
-	28, // 28: atrinik.play.v1alpha1.Sight.moved:type_name -> atrinik.play.v1alpha1.Moved
-	29, // 29: atrinik.play.v1alpha1.Sight.tiles:type_name -> atrinik.play.v1alpha1.Tile
-	3,  // 30: atrinik.play.v1alpha1.Thing.kind:type_name -> atrinik.play.v1alpha1.Thing.Kind
-	19, // 31: atrinik.play.v1alpha1.Thing.position:type_name -> atrinik.play.v1alpha1.Position
-	4,  // 32: atrinik.play.v1alpha1.Thing.body:type_name -> atrinik.play.v1alpha1.Thing.Body
-	19, // 33: atrinik.play.v1alpha1.Moved.position:type_name -> atrinik.play.v1alpha1.Position
-	5,  // 34: atrinik.play.v1alpha1.Tile.door:type_name -> atrinik.play.v1alpha1.Tile.Door
-	21, // 35: atrinik.play.v1alpha1.Positions.self:type_name -> atrinik.play.v1alpha1.Self
-	28, // 36: atrinik.play.v1alpha1.Positions.moved:type_name -> atrinik.play.v1alpha1.Moved
-	32, // 37: atrinik.play.v1alpha1.Steps.steps:type_name -> atrinik.play.v1alpha1.Step
-	38, // [38:38] is the sub-list for method output_type
-	38, // [38:38] is the sub-list for method input_type
-	38, // [38:38] is the sub-list for extension type_name
-	38, // [38:38] is the sub-list for extension extendee
-	0,  // [0:38] is the sub-list for field type_name
+	34, // 7: atrinik.play.v1alpha1.ClientMessage.corrections:type_name -> atrinik.play.v1alpha1.Corrections
+	9,  // 8: atrinik.play.v1alpha1.ServerMessage.hello:type_name -> atrinik.play.v1alpha1.ServerHello
+	13, // 9: atrinik.play.v1alpha1.ServerMessage.logged_in:type_name -> atrinik.play.v1alpha1.LoggedIn
+	15, // 10: atrinik.play.v1alpha1.ServerMessage.login_refused:type_name -> atrinik.play.v1alpha1.LoginRefused
+	16, // 11: atrinik.play.v1alpha1.ServerMessage.alive_check:type_name -> atrinik.play.v1alpha1.AliveCheck
+	18, // 12: atrinik.play.v1alpha1.ServerMessage.goodbye:type_name -> atrinik.play.v1alpha1.Goodbye
+	20, // 13: atrinik.play.v1alpha1.ServerMessage.arrived:type_name -> atrinik.play.v1alpha1.Arrived
+	23, // 14: atrinik.play.v1alpha1.ServerMessage.place:type_name -> atrinik.play.v1alpha1.Place
+	24, // 15: atrinik.play.v1alpha1.ServerMessage.pieces:type_name -> atrinik.play.v1alpha1.Pieces
+	26, // 16: atrinik.play.v1alpha1.ServerMessage.sight:type_name -> atrinik.play.v1alpha1.Sight
+	30, // 17: atrinik.play.v1alpha1.ServerMessage.positions:type_name -> atrinik.play.v1alpha1.Positions
+	0,  // 18: atrinik.play.v1alpha1.ClientHello.features:type_name -> atrinik.play.v1alpha1.Feature
+	0,  // 19: atrinik.play.v1alpha1.ServerHello.features:type_name -> atrinik.play.v1alpha1.Feature
+	10, // 20: atrinik.play.v1alpha1.ServerHello.limits:type_name -> atrinik.play.v1alpha1.Limits
+	1,  // 21: atrinik.play.v1alpha1.LoginRefused.reason:type_name -> atrinik.play.v1alpha1.LoginRefused.Reason
+	2,  // 22: atrinik.play.v1alpha1.Goodbye.reason:type_name -> atrinik.play.v1alpha1.Goodbye.Reason
+	0,  // 23: atrinik.play.v1alpha1.Goodbye.missing_features:type_name -> atrinik.play.v1alpha1.Feature
+	21, // 24: atrinik.play.v1alpha1.Arrived.self:type_name -> atrinik.play.v1alpha1.Self
+	22, // 25: atrinik.play.v1alpha1.Arrived.walking:type_name -> atrinik.play.v1alpha1.Walking
+	19, // 26: atrinik.play.v1alpha1.Self.position:type_name -> atrinik.play.v1alpha1.Position
+	25, // 27: atrinik.play.v1alpha1.Pieces.chunks:type_name -> atrinik.play.v1alpha1.Chunk
+	27, // 28: atrinik.play.v1alpha1.Sight.things:type_name -> atrinik.play.v1alpha1.Thing
+	28, // 29: atrinik.play.v1alpha1.Sight.moved:type_name -> atrinik.play.v1alpha1.Moved
+	29, // 30: atrinik.play.v1alpha1.Sight.tiles:type_name -> atrinik.play.v1alpha1.Tile
+	3,  // 31: atrinik.play.v1alpha1.Thing.kind:type_name -> atrinik.play.v1alpha1.Thing.Kind
+	19, // 32: atrinik.play.v1alpha1.Thing.position:type_name -> atrinik.play.v1alpha1.Position
+	4,  // 33: atrinik.play.v1alpha1.Thing.body:type_name -> atrinik.play.v1alpha1.Thing.Body
+	19, // 34: atrinik.play.v1alpha1.Moved.position:type_name -> atrinik.play.v1alpha1.Position
+	5,  // 35: atrinik.play.v1alpha1.Tile.door:type_name -> atrinik.play.v1alpha1.Tile.Door
+	21, // 36: atrinik.play.v1alpha1.Positions.self:type_name -> atrinik.play.v1alpha1.Self
+	28, // 37: atrinik.play.v1alpha1.Positions.moved:type_name -> atrinik.play.v1alpha1.Moved
+	32, // 38: atrinik.play.v1alpha1.Steps.steps:type_name -> atrinik.play.v1alpha1.Step
+	39, // [39:39] is the sub-list for method output_type
+	39, // [39:39] is the sub-list for method input_type
+	39, // [39:39] is the sub-list for extension type_name
+	39, // [39:39] is the sub-list for extension extendee
+	0,  // [0:39] is the sub-list for field type_name
 }
 
 func init() { file_atrinik_play_v1alpha1_play_proto_init() }
@@ -2622,6 +2725,7 @@ func file_atrinik_play_v1alpha1_play_proto_init() {
 		(*ClientMessage_Alive)(nil),
 		(*ClientMessage_Steps)(nil),
 		(*ClientMessage_UseExit)(nil),
+		(*ClientMessage_Corrections)(nil),
 	}
 	file_atrinik_play_v1alpha1_play_proto_msgTypes[1].OneofWrappers = []any{
 		(*ServerMessage_Hello)(nil),
@@ -2641,7 +2745,7 @@ func file_atrinik_play_v1alpha1_play_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_atrinik_play_v1alpha1_play_proto_rawDesc), len(file_atrinik_play_v1alpha1_play_proto_rawDesc)),
 			NumEnums:      6,
-			NumMessages:   28,
+			NumMessages:   29,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
