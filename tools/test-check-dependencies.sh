@@ -178,3 +178,9 @@ expect_failure "an npm package without a checksum"
 
 change_npm package.json '.dependencies["left-pad"] = "1.3.0"'
 expect_failure "an unreviewed npm dependency"
+
+change_npm package.json '.optionalDependencies = {"left-pad": "1.3.0"}'
+expect_failure "an unreviewed optional npm dependency"
+
+change_npm package.json '.dependencies["@bufbuild/protobuf"] = "npm:left-pad@1.3.0"'
+expect_failure "another npm package under an approved name"

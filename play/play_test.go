@@ -230,12 +230,15 @@ func FuzzDecode(f *testing.F) {
 		if client {
 			from = "client"
 		}
+		// Writing can add a few bytes, as a list of one number gets a length.
+		if len(data) > play.MinimumClientMessageBytes-96 {
+			return
+		}
 		message, known, err := decode(from, data)
 		if err != nil || !known {
 			return
 		}
-		// What was accepted can be written, and reads the same again. Written
-		// in the shortest form, it can only have become smaller.
+		// What was accepted can be written, and reads the same again.
 		written, err := encode(message)
 		if err != nil {
 			t.Fatal(err)

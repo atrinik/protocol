@@ -22,8 +22,9 @@ world, movement and other players follow.
   WebTransport. The way in is encrypted, except on the player's own computer.
 - On a WebSocket, each binary message is one `ClientMessage` or `ServerMessage`. A
   text message is a bad message.
-- On a WebTransport stream, each message has its length in front, as in
-  [Framing](transport.md#framing).
+- On a WebTransport stream, each message has its length in front, written as in
+  [Framing](transport.md#framing). Only the form of the length is the same: there is no
+  `StreamHeader`, and the sizes below apply.
 - All messages here are **ordered**: each arrives once and in the order it was sent.
 
 ## Order
@@ -35,7 +36,9 @@ world, movement and other players follow.
 | After `LoggedIn` | `TokenReceived`, at once | nothing |
 | After `AliveCheck` | `Alive` with the same number, at once | nothing |
 
-- The first message must be `ClientHello`, also if a later version knows more kinds.
+- The first message must be `ClientHello`. Anything else, unknown kinds included, is a bad
+  message. The server also ends a connection that sends nothing: it waits no longer for
+  `ClientHello` than `login_seconds`.
 - The browser waits for each answer before it sends the next `Login` or `Resume`. After
   `LoginRefused` it may try again on the same connection.
 - A known message at the wrong time is a bad message.
@@ -79,7 +82,8 @@ There are no features yet. Every browser and server knows the messages on this p
 
 Size is checked before anything is read. A message that is too large, damaged or has a
 value outside this table has no effect. The server answers it with `Goodbye` and
-`REASON_BAD_MESSAGE`; the browser closes the connection.
+`REASON_BAD_MESSAGE`. The browser closes the connection, does not come back by itself, and
+says that the server sent something it cannot read.
 
 The server decides which characters a name may have, and how many messages and logins it
 accepts.
@@ -101,6 +105,10 @@ accepts.
 - **`Login`** ends every earlier token of that character. An older connection ends with
   `REASON_TAKEN_OVER`.
 - After `REASON_TOKEN_ENDED` the player has to log in again.
+- **Only the newest connection counts.** Before the page opens another one, it closes the old
+  one, and ignores whatever still arrives there, also `Goodbye` and `LoggedIn`. So
+  `REASON_TAKEN_OVER` for its own old connection does not stop it, and a late token does not
+  replace a newer one.
 
 After which `Goodbye` does a page come back by itself?
 
@@ -111,7 +119,10 @@ After which `Goodbye` does a page come back by itself?
 | `REASON_LOGIN_TIMEOUT` | connects when the player logs in |
 | 0 or unknown | does not |
 
-A connection that ends without `Goodbye` has broken, and the page comes back at once.
+A connection that ends without `Goodbye`, and that the page did not close itself, has
+broken. If the page has a token, it comes back: the first time at once, then with growing
+pauses, so that many pages do not storm a server that is starting. Without a token, or when
+`resume_seconds` have passed since the break, it shows the login.
 
 ## Signs of life
 

@@ -68,6 +68,8 @@ test('refuses to write what must not be sent', () => {
   assert.throws(() => encodeClient(login('', 'b')), fails('invalid'));
   assert.throws(() => encodeClient(login('ë'.repeat(33), 'b')), fails('invalid'));
   assert.throws(() => encodeClient(login('a', 'b'.repeat(100)), 100), fails('too-large'));
+  assert.throws(() => encodeClient(login('a\ud800', 'b')), fails('malformed'));
+  assert.throws(() => encodeClient(login('a', '\udc00b')), fails('malformed'));
   assert.throws(() => encodeClient({ message: { case: 'alive', value: { number: -1 } } }), fails('malformed'));
 });
 

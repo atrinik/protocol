@@ -7,7 +7,13 @@ cd "${repository}"
 python3 tools/crate_prepare.py check-version --base "${CRATE_BASE_REVISION:-$(git rev-parse HEAD)}"
 tools/generate.sh
 buf breaking --against compatibility/baseline.binpb
-git diff --exit-code -- proto gen crates/atrinik-protocol/src/generated ts/src/gen
+generated=(proto gen crates/atrinik-protocol/src/generated ts/src/gen)
+git diff --exit-code -- "${generated[@]}"
+new_generated=$(git ls-files --others --exclude-standard -- "${generated[@]}")
+if [[ -n ${new_generated} ]]; then
+  printf 'Generated files are not committed:\n%s\n' "${new_generated}" >&2
+  exit 1
+fi
 
 test -z "$(gofmt -l framing metaserver play validation tools/generate-access-fixtures tools/play-messages)"
 go mod verify
@@ -120,12 +126,15 @@ python3 tools/test_release_checksums.py "${release_output}"
   cd "${release_output}"
   sha256sum --check SHA256SUMS
 )
-# Someone who has only the released npm package can install and use it.
+# The released npm package works on its own, with the locked Protobuf-ES that was
+# already checked. Nothing is fetched here.
 play_consumer=$(mktemp -d /tmp/atrinik-play-consumer.XXXXXX)
 printf '{"private":true,"type":"module"}\n' >"${play_consumer}/package.json"
-npm install --prefix "${play_consumer}" --ignore-scripts --no-audit --no-fund \
-  --prefer-offline --loglevel=error \
-  "${release_output}/atrinik-play-protocol-999.0.0-validation.tgz"
+install -d "${play_consumer}/node_modules/@atrinik/play-protocol" \
+  "${play_consumer}/node_modules/@bufbuild"
+tar -xzf "${release_output}/atrinik-play-protocol-999.0.0-validation.tgz" \
+  --strip-components=1 -C "${play_consumer}/node_modules/@atrinik/play-protocol"
+cp -R ts/node_modules/@bufbuild/protobuf "${play_consumer}/node_modules/@bufbuild/"
 cat >"${play_consumer}/use.js" <<'JAVASCRIPT'
 import { decodeServer, encodeClient } from "@atrinik/play-protocol";
 const alive = encodeClient({ message: { case: "alive", value: { number: 7 } } });

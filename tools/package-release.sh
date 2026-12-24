@@ -110,10 +110,12 @@ cp ts/README.md ts/LICENSE "${play_package}/"
 jq --arg version "${version#v}" \
   '.version = $version | del(.scripts, .devDependencies)' \
   ts/package.json >"${play_package}/package.json"
+chmod -R u=rwX,go=rX "${play_package}"
 npm pack "${play_package}" --pack-destination "${output}" --ignore-scripts --loglevel=error
 test -s "${output}/atrinik-play-protocol-${version#v}.tgz"
 
 SYFT_CHECK_FOR_APP_UPDATE=false syft dir:. \
+  --exclude ./ts/node_modules \
   --source-name atrinik-protocol --source-version "${version}" \
   --output "cyclonedx-json=${output}/sbom.cdx.json"
 

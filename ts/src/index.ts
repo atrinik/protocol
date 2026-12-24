@@ -65,6 +65,11 @@ export function encodeClient(
   const complete = create(ClientMessageSchema, message);
   if (complete.message.case === undefined) throw new PlayMessageError('unknown');
   checkClient(complete);
+  if (complete.message.case === 'login') {
+    // Half a surrogate pair would be sent as another character.
+    const { name, password } = complete.message.value;
+    if (!name.isWellFormed() || !password.isWellFormed()) throw new PlayMessageError('malformed');
+  }
   return encode(ClientMessageSchema, complete, limit);
 }
 

@@ -130,11 +130,14 @@ jq -e --slurpfile policy policy/dependencies.json \
 npm_directory=${NPM_DIRECTORY:-ts}
 if ! jq -e --slurpfile policy policy/dependencies.json \
   --slurpfile manifest "${npm_directory}/package.json" "${license_expression}"'
-  ([$manifest[0].dependencies, $manifest[0].devDependencies | keys[]]
+  ([$manifest[0] | to_entries[]
+      | select(.key | test("dependencies$"; "i")) | .value]) as $dependencies
+  | ([$dependencies[] | if type == "array" then .[] else keys[] end]
     | unique) as $manifest_dependencies
   | ([$policy[0].direct_dependencies[]
       | select(.ecosystem == "npm") | .name] | unique) as $policy_dependencies
   | ($manifest_dependencies == $policy_dependencies)
+  and all($dependencies[] | objects | .[]; test("^[~^]?[0-9]+\\.[0-9]+\\.[0-9]+$"))
   and .lockfileVersion == 3
   and all(.packages | to_entries[] | select(.key != "") | .value;
     (.link != true)
