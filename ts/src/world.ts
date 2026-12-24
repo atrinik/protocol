@@ -125,7 +125,7 @@ function checkFacing(facing: number): void {
   checkRange('facing', facing, 0, 255);
 }
 
-function checkTile(what: string, tile: number): void {
+export function checkTile(what: string, tile: number): void {
   checkRange(what, tile, -MAXIMUM_TILE - 1, MAXIMUM_TILE);
 }
 

@@ -10,12 +10,14 @@ import { ClientMessageSchema, ServerMessageSchema } from './gen/atrinik/play/v1a
 import type { ClientMessage, Feature, ServerMessage } from './gen/atrinik/play/v1alpha1/play_pb.ts';
 import { checkCharacters } from './characters.ts';
 import { PlayMessageError, checkNumber, checkRange, checkText } from './check.ts';
+import { checkContents, checkInventory, checkItemDetails, checkItemRequest, checkReading } from './items.ts';
 import { MAXIMUM_LATEST_BYTES, checkArrived, checkCorrections, checkPieces, checkPlace, checkPositions, checkSight, checkSteps, checkUseExit } from './world.ts';
 
 export * from './gen/atrinik/play/v1alpha1/play_pb.ts';
 export { MAXIMUM_CHARACTERS, MAXIMUM_CHARACTER_NAME_BYTES, MAXIMUM_LOOKS, isCharacterName } from './characters.ts';
 export { PlayMessageError } from './check.ts';
 export type { PlayMessageProblem } from './check.ts';
+export { MAXIMUM_FACTS, MAXIMUM_GROUP_WEIGHTS, MAXIMUM_ITEMS, MAXIMUM_LONG_TEXT_BYTES } from './items.ts';
 export {
   MAXIMUM_BODY_RADIUS,
   MAXIMUM_CHUNKS,
@@ -120,7 +122,8 @@ function encode<Desc extends DescMessage>(schema: Desc, message: MessageShape<De
   return data;
 }
 
-function checkClient({ message }: ClientMessage): void {
+function checkClient(complete: ClientMessage): void {
+  const { message } = complete;
   switch (message.case) {
     case 'hello':
       return checkFeatures(message.value.features);
@@ -153,6 +156,8 @@ function checkClient({ message }: ClientMessage): void {
     case 'leave':
     case 'stay':
       return checkNumber('request', message.value.request);
+    default:
+      return checkItemRequest(complete);
   }
 }
 
@@ -190,6 +195,18 @@ function checkServer({ message }: ServerMessage): void {
     case 'leaving':
       checkNumber('request', message.value.request);
       return checkRange('seconds', message.value.seconds, 1, MAXIMUM_SECONDS);
+    case 'done':
+      return checkNumber('request', message.value.request);
+    case 'inventory':
+      return checkInventory(message.value);
+    case 'contents':
+      return checkContents(message.value);
+    case 'closed':
+      return checkNumber('thing', message.value.thing);
+    case 'itemDetails':
+      return checkItemDetails(message.value);
+    case 'reading':
+      return checkReading(message.value);
   }
 }
 

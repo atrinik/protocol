@@ -22,11 +22,13 @@ enum Feature {
   FEATURE_CORRECTIONS = 3;
   // Accounts with several characters: registering, and the list to choose from.
   FEATURE_CHARACTERS = 4;
+  // Items: carried, worn, on the ground, in chests and corpses.
+  FEATURE_ITEMS = 5;
 
   // Set aside, so that parts made at the same time do not collide. spec/play.md,
   // section "Numbers set aside", explains these ranges, here and below.
   // Items
-  reserved 5 to 7;
+  reserved 6 to 7;
   // Fighting and spells
   reserved 8 to 10;
   // Talking, journal and trade
@@ -50,10 +52,22 @@ message ClientMessage {
     Enter enter = 12;
     Leave leave = 13;
     Stay stay = 14;
+    Take take = 16;
+    TakeAll take_all = 17;
+    Drop drop = 18;
+    DropMoney drop_money = 19;
+    Put put = 20;
+    Wear wear = 21;
+    TakeOff take_off = 22;
+    UseBag use_bag = 23;
+    UseItem use_item = 24;
+    Examine examine = 25;
+    Open open = 26;
+    Close close = 27;
   }
 
   // Items
-  reserved 16 to 31;
+  reserved 28 to 31;
   // Fighting and spells
   reserved 32 to 47;
   // Talking, journal and trade
@@ -77,10 +91,16 @@ message ServerMessage {
     Refused refused = 12;
     Leaving leaving = 13;
     Saving saving = 14;
+    Done done = 16;
+    Inventory inventory = 17;
+    Contents contents = 18;
+    Closed closed = 19;
+    ItemDetails item_details = 20;
+    Reading reading = 21;
   }
 
   // Items
-  reserved 16 to 31;
+  reserved 22 to 31;
   // Fighting and spells
   reserved 32 to 47;
   // Talking, journal and trade
@@ -314,8 +334,37 @@ message Refused {
     // The account has as many characters as it can have.
     REASON_TOO_MANY_CHARACTERS = 13;
 
+    // The item or thing is not there any more, or never was.
+    REASON_GONE = 20;
+    // Too far away, or something is between.
+    REASON_OUT_OF_REACH = 21;
+    // The character carries too much already.
+    REASON_TOO_HEAVY = 22;
+    // The character has as many stacks as it can have.
+    REASON_TOO_MANY_ITEMS = 23;
+    REASON_CANNOT_DROP = 24;
+    // Not at all, or not there.
+    REASON_CANNOT_WEAR = 25;
+    // The character's level, or that of the skill, is too low for the item.
+    REASON_LEVEL_TOO_LOW = 26;
+    // A curse holds the item that would have to come off.
+    REASON_CURSED = 27;
+    // Every bag slot of the group has a bag.
+    REASON_NO_BAG_SLOT = 28;
+    // It is no bag, or not for this group.
+    REASON_NOT_FOR_GROUP = 29;
+    // The item has no use, or not here, or not on this.
+    REASON_CANNOT_USE = 30;
+    REASON_LOCKED = 31;
+    // It had a trap, which has just gone off.
+    REASON_TRAPPED = 32;
+    // The corpse is for others.
+    REASON_NOT_YOURS = 33;
+    // Nothing can be put in there, or not this.
+    REASON_CANNOT_PUT = 34;
+
     // Items
-    reserved 20 to 39;
+    reserved 35 to 39;
     // Fighting and spells
     reserved 40 to 59;
     // Talking, journal and trade
@@ -432,8 +481,14 @@ message Thing {
   Body body = 8;
   bool stops_sight = 9;
 
-  // Items
-  reserved 10 to 12;
+  // This player may try to open it: every chest, and a corpse that is not kept for
+  // others.
+  bool opens = 10;
+  // For an item, how many there are in the stack. 0 counts as 1.
+  uint32 count = 11;
+  // For an item, how many other stacks lie on the same tile. Open shows them all.
+  uint32 others = 12;
+
   // Fighting and spells
   reserved 13 to 15;
   // Talking, journal and trade
@@ -445,8 +500,10 @@ message Thing {
     KIND_PLAYER = 1;
     KIND_CREATURE = 2;
 
-    // Items
-    reserved 3 to 5;
+    // The newest of the items that lie on a tile.
+    KIND_ITEM = 3;
+    KIND_CHEST = 4;
+    KIND_CORPSE = 5;
     // Fighting and spells
     reserved 6 to 8;
     // Talking, journal and trade
@@ -539,4 +596,300 @@ message Corrections {
   uint32 large = 3;
   // More than 2 tiles.
   uint32 huge = 4;
+}
+
+// What an item is used as. The inventory shows a part for each.
+enum ItemGroup {
+  ITEM_GROUP_UNSPECIFIED = 0;
+  ITEM_GROUP_WEAPONS = 1;
+  ITEM_GROUP_CLOTHING = 2;
+  ITEM_GROUP_JEWELLERY = 3;
+  ITEM_GROUP_MAGIC = 4;
+  ITEM_GROUP_POTIONS = 5;
+  ITEM_GROUP_FOOD = 6;
+  ITEM_GROUP_VALUABLES = 7;
+  ITEM_GROUP_BOOKS = 8;
+  ITEM_GROUP_TOOLS = 9;
+  // Materials and other things.
+  ITEM_GROUP_MATERIALS = 10;
+  // Keys and quest items, which weigh nothing.
+  ITEM_GROUP_KEYS = 11;
+}
+
+// Where an item is worn. A place holds one, except that for talismans.
+enum Slot {
+  SLOT_UNSPECIFIED = 0;
+  SLOT_WEAPON = 1;
+  SLOT_SHIELD = 2;
+  // Bows, wands, rods and what is thrown.
+  SLOT_RANGED = 3;
+  SLOT_AMMUNITION = 4;
+  SLOT_HEAD = 5;
+  SLOT_BODY = 6;
+  SLOT_CLOAK = 7;
+  SLOT_BRACERS = 8;
+  SLOT_HANDS = 9;
+  SLOT_BELT = 10;
+  SLOT_LEGS = 11;
+  SLOT_FEET = 12;
+  SLOT_NECK = 13;
+  SLOT_RIGHT_RING = 14;
+  SLOT_LEFT_RING = 15;
+  SLOT_LIGHT = 16;
+  SLOT_TOOL = 17;
+  SLOT_TALISMAN = 18;
+}
+
+// What UseItem does with an item, for the word on the button.
+enum ItemUse {
+  // UseItem does nothing with it by itself.
+  ITEM_USE_UNSPECIFIED = 0;
+  ITEM_USE_EAT = 1;
+  ITEM_USE_DRINK = 2;
+  ITEM_USE_READ = 3;
+  // Also puts it out again.
+  ITEM_USE_LIGHT = 4;
+  // Anything else.
+  ITEM_USE_OTHER = 5;
+}
+
+// A stack of equal items. It replaces all that was known under its number.
+message Item {
+  // Given out for this connection, and never again.
+  uint32 id = 1;
+  uint32 count = 2;
+  // Of one, and of several if that differs.
+  string name = 3;
+  string plural = 4;
+  // What a player has called it.
+  string given_name = 5;
+  ItemGroup group = 6;
+  // The names of its picture and of its animation in the art.
+  string image = 7;
+  string animation = 8;
+  // Of one, without bags.
+  uint32 grams = 9;
+  // Where it is worn now.
+  Slot worn = 10;
+  // Where it can be worn. For a ring this is SLOT_RIGHT_RING, and it fits both.
+  Slot fits = 11;
+  ItemUse use = 12;
+  // Without this, quality_percent, condition_percent and is_magical are empty.
+  bool identified = 13;
+  uint32 quality_percent = 14;
+  uint32 condition_percent = 15;
+  bool is_magical = 16;
+  // As far as the player knows.
+  Curse curse = 17;
+  // A lamp that burns.
+  bool is_lit = 18;
+  bool cannot_be_dropped = 19;
+  // The world does not know it any more. It is only kept.
+  bool is_unusable = 20;
+  Bag bag = 21;
+  // In a chest, in a corpse or on the ground: this is money, and worth so many
+  // copper coins. Money that the player carries is only in Inventory.money.
+  uint64 copper = 22;
+
+  enum Curse {
+    // None, or none that the player knows of.
+    CURSE_UNSPECIFIED = 0;
+    CURSE_CURSED = 1;
+    // Only a stronger spell ends it.
+    CURSE_DAMNED = 2;
+  }
+}
+
+// What makes an item a bag.
+message Bag {
+  // How much the items of its group still weigh, in percent.
+  uint32 weight_percent = 1;
+  // The only group it is for, or 0 for any.
+  ItemGroup only_for = 2;
+  // The group whose slot it is in, or 0.
+  ItemGroup used_for = 3;
+}
+
+// What the player carries and wears, or what has changed about it.
+message Inventory {
+  // This starts the whole list. Whatever the browser knew no longer counts.
+  bool is_start = 1;
+  // The next Inventory belongs to this one. Show it when all are there.
+  bool has_more = 2;
+  // New ones, and known ones that are different now.
+  repeated Item items = 3;
+  // Numbers of items that the player does not have any more.
+  repeated uint32 gone = 4;
+  // The rest is missing if it has not changed.
+  repeated GroupWeight groups = 5;
+  Money money = 6;
+  Load load = 7;
+}
+
+message GroupWeight {
+  ItemGroup group = 1;
+  // How many bags it has room for.
+  uint32 bag_slots = 2;
+  // What is carried in this group and not worn, before and after the bags.
+  uint32 grams = 3;
+  uint32 grams_with_bags = 4;
+}
+
+message Money {
+  uint64 copper = 1;
+  uint32 grams = 2;
+}
+
+message Load {
+  // All that counts: groups with bags, worn items, the bags themselves and money.
+  uint32 grams = 1;
+  // Above this the character gets slower.
+  uint32 limit_grams = 2;
+}
+
+// What is in the one thing that the player has open, or what has changed there.
+message Contents {
+  // Its number among the things.
+  uint32 thing = 1;
+  // As in Inventory.
+  bool is_start = 2;
+  bool has_more = 3;
+  repeated Item items = 4;
+  repeated uint32 gone = 5;
+}
+
+// The thing is not open any more, and the numbers of its items have ended.
+message Closed {
+  uint32 thing = 1;
+}
+
+// The request has worked. All changes that it made were sent before.
+message Done {
+  uint32 request = 1;
+}
+
+// Takes from the ground or out of the open thing.
+message Take {
+  uint32 request = 1;
+  // 0, or more than there are, takes them all. This is so in every request.
+  uint32 count = 2;
+  oneof what {
+    // An item in sight.
+    uint32 thing = 3;
+    // An item in Contents.
+    uint32 item = 4;
+  }
+}
+
+// Takes as much out of the open thing as the player can carry.
+message TakeAll {
+  uint32 request = 1;
+  uint32 thing = 2;
+}
+
+// Lays something down where the player stands.
+message Drop {
+  uint32 request = 1;
+  uint32 item = 2;
+  uint32 count = 3;
+}
+
+message DropMoney {
+  uint32 request = 1;
+  uint64 copper = 2;
+}
+
+// Puts something into the open thing.
+message Put {
+  uint32 request = 1;
+  uint32 item = 2;
+  uint32 count = 3;
+}
+
+// Puts an item on. Whatever is in its place comes off.
+message Wear {
+  uint32 request = 1;
+  uint32 item = 2;
+  // Which of several places, or 0.
+  Slot slot = 3;
+}
+
+// Takes an item off, or a bag out of its slot.
+message TakeOff {
+  uint32 request = 1;
+  uint32 item = 2;
+}
+
+// Puts a bag into a free slot of a group.
+message UseBag {
+  uint32 request = 1;
+  uint32 item = 2;
+  ItemGroup group = 3;
+}
+
+message UseItem {
+  uint32 request = 1;
+  uint32 item = 2;
+  // What to use it on. Without it, the item is used by itself.
+  oneof on {
+    uint32 on_item = 3;
+    uint32 on_thing = 4;
+    TilePlace on_tile = 5;
+  }
+}
+
+// A tile on the plane of the last Arrived.
+message TilePlace {
+  sint32 level = 1;
+  // In whole tiles.
+  sint32 x = 2;
+  sint32 y = 3;
+}
+
+// Asks for all that the player can know about an item that is carried or in the
+// open thing. The answer is ItemDetails or Refused.
+message Examine {
+  uint32 request = 1;
+  uint32 item = 2;
+}
+
+message ItemDetails {
+  uint32 request = 1;
+  uint32 item = 2;
+  // From the world.
+  string description = 3;
+  // What one is worth in copper. If the item is not identified, that of its plain
+  // kind.
+  uint64 copper = 4;
+  // In the order in which to show them.
+  repeated Fact facts = 5;
+}
+
+message Fact {
+  // Such as "protection.fire", from the world.
+  string name = 1;
+  oneof value {
+    // In thousandths.
+    sint32 number = 2;
+    string text = 3;
+  }
+}
+
+// Opens a chest, a corpse, or the items on a tile. What was open closes.
+message Open {
+  uint32 request = 1;
+  // Its number among the things.
+  uint32 thing = 2;
+}
+
+// Closes it again. There is no answer.
+message Close {
+  uint32 thing = 1;
+}
+
+// What a book or scroll says that the player reads. Done follows.
+message Reading {
+  uint32 request = 1;
+  string title = 2;
+  string text = 3;
 }

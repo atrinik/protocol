@@ -15,7 +15,7 @@ here, except where this page says so.
 against breaking changes, which does not cover it today.
 
 So far it contains saying hello, registering, logging in, coming back, signs of life, the
-characters of an account, the world around the player, and walking. Items, fighting, talking
+characters of an account, the world around the player, walking, and items. Fighting, talking
 and trade follow.
 
 ## Connection
@@ -48,6 +48,8 @@ and trade follow.
 | At the list | `Enter` | `Arrived`, or `Refused`; perhaps `Leaving` before |
 | In the world, with `FEATURE_CHARACTERS` | `Leave` | `Characters`, or `Refused`; perhaps `Leaving` before |
 | After `Leaving` | `Stay` | `Refused` for the request that waits, or nothing |
+| In the world, with `FEATURE_ITEMS` | [Requests about items](#requests-about-items) | `Done`, `ItemDetails` or `Refused` |
+| In the world, with `FEATURE_ITEMS` | `Close` | nothing |
 
 - The first message must be `ClientHello`. Anything else, unknown kinds included, is a bad
   message. The server also ends a connection that sends nothing: it waits no longer for
@@ -90,6 +92,7 @@ Client and server need not have the same version, and never compare versions.
 | `FEATURE_WALKING` = 2 | Version 1 of the [rule for walking](https://github.com/seraphinastudios/tilewright-world/blob/main/docs/WALKING.md). Without it the browser does not foresee where the player goes, but shows what the server says |
 | `FEATURE_CORRECTIONS` = 3 | The message under [Corrections](#corrections). It needs `FEATURE_WALKING` too |
 | `FEATURE_CHARACTERS` = 4 | [Registering](#registering) and everything under [Characters](#characters). It needs `FEATURE_WORLD` too |
+| `FEATURE_ITEMS` = 5 | Everything under [Items](#items). It needs `FEATURE_CHARACTERS` too |
 
 Every browser and server knows the other messages on this page. A server that has several
 characters for an account requires `FEATURE_CHARACTERS`. With one that does not know it, a
@@ -103,12 +106,12 @@ of `reserved`.
 
 | Numbers of | Characters | Items | Fighting and spells | Talking, journal, trade |
 | --- | --- | --- | --- | --- |
-| `Feature` | 4 | 5 to 7 | 8 to 10 | 11 to 13 |
-| Members of `ClientMessage` and `ServerMessage` | up to 15 | 16 to 31 | 32 to 47 | 48 to 63 |
-| `Refused.Reason`; 1 to 9 are for all | 10 to 19 | 20 to 39 | 40 to 59 | 60 to 79 |
+| `Feature` | 4 | 5; 6, 7 are free | 8 to 10 | 11 to 13 |
+| Members of `ClientMessage` and `ServerMessage` | up to 15 | 16 to 27, and 16 to 21; the rest up to 31 is free | 32 to 47 | 48 to 63 |
+| `Refused.Reason`; 1 to 9 are for all | 10 to 19 | 20 to 34; 35 to 39 are free | 40 to 59 | 60 to 79 |
 | `Thing.Kind` | | 3 to 5 | 6 to 8 | 9 to 11 |
 | Fields of `Thing` | | 10 to 12 | 13 to 15 | 16 to 18 |
-| Fields of `Sight` | | 6, 7 | 8, 9 | 10, 11 |
+| Fields of `Sight` | | 6, 7, both free | 8, 9 | 10, 11 |
 
 Anywhere else a part takes the next free number, and the one merged later moves on.
 
@@ -137,17 +140,26 @@ Anywhere else a part takes the next free number, and the one merged later moves 
 | All numbers in `Corrections` together | 1 to 1200, one for each tick of a minute |
 | `Arrived.plane` | 1 to 128 bytes of UTF-8 |
 | `Arrived.chunk_tiles` | 1 to 255 |
-| Every `arrival`, `own_id`, and every number of a thing | not 0 |
+| Every `arrival`, `own_id`, and every number of a thing or item | not 0 |
+| `items` in `Inventory` and `Contents` | at most 256 |
+| `gone` in them | at most 1024 |
+| `Inventory.groups` | at most 32, each with a group that is not 0 |
+| `Item.count`, `DropMoney.copper`, `UseBag.group` | not 0 |
+| `quality_percent`, `condition_percent` | 0 to 100. Both 0, and `is_magical` not set, if the item is not `identified` |
+| `Bag.weight_percent` | 1 to 100 |
+| `Take` | with `thing` or `item` |
+| `ItemDetails.facts` | at most 64, each with a name and a value |
+| `ItemDetails.description`, `Reading.text` | at most 4096 bytes of UTF-8 |
 | `Arrived.self`, `Arrived.walking`, and every `position` | must be there |
 | `Walking.radius`, `Walking.speed` | 1/16 to 0.9, and more than 0 to 8 |
 | `Walking.thing_radius` | 0 to 512 |
 | `Pieces.chunks` | 1 to 1024 |
 | `Chunk.names` | at most 32, each exactly 16 bytes |
-| `x` and `y` of a chunk, tile or `UseExit` | -2,097,152 to 2,097,151, the tiles that a position can reach |
+| `x` and `y` of a chunk, tile, `UseExit` or `on_tile` | -2,097,152 to 2,097,151, the tiles that a position can reach |
 | `Sight.things`, `Sight.moved`, `Positions.moved` | at most 256 each |
 | `Sight.gone`, `Sight.tiles` | at most 1024 each |
 | `facing` | 0 to 255 |
-| Every other text about the world, characters and looks | at most 128 bytes of UTF-8; empty means none |
+| Every other text about the world, characters, looks and items | at most 128 bytes of UTF-8; empty means none |
 
 Size is checked before anything is read. A message that is too large, damaged or has a
 value outside this table has no effect. The server answers it with `Goodbye` and
@@ -286,7 +298,8 @@ not compare it with earlier ones. Requests of later parts work the same.
 - `MakeCharacter`, `NameCharacter` and `Enter` are bad messages in the world.
 - **Messages can cross.** What the browser sends for the world until it receives `Characters` can arrive
   when the player is already at the list. So if there was an `Arrived` on this connection, the server ignores such
-  messages at the list: `Steps`, `UseExit` and `Corrections`. Without one they are bad messages. `Leave` cannot
+  messages at the list: `Steps`, `UseExit`, `Corrections`, `Close` and the requests about items, which get no
+  answer then. Without one they are bad messages. `Leave` cannot
   cross, so at the list it is always one.
 - After `Characters` the browser sends none of them until the next `Arrived`, and ignores `Positions` that come
   late. It forgets its unconfirmed steps and never sends them again. The numbers of its steps go on, also in
@@ -490,6 +503,113 @@ foreseen, so that whoever runs the server learns whether walking feels right.
   the first `Arrived`, or without the feature, a report is a bad message.
 - **It decides nothing.** A changed client can send any numbers. The message does not say where or why,
   and the server keeps only totals of all players.
+
+## Items
+
+With `FEATURE_ITEMS` the server says what the player carries and wears, what lies on the ground and what is in
+an open chest or corpse. It decides everything, and the browser shows it. Without the feature it sends
+neither the messages below nor things of the kinds `KIND_ITEM`, `KIND_CHEST` and `KIND_CORPSE`.
+
+### An item
+
+An `Item` is a stack of equal ones. Its number counts for this connection, in a count of its own apart from that
+of things. It stays while the stack is in the same place: carried, or in what is open. In another place
+it has a new number. What is said about an item replaces all that was said before.
+
+- **`name`** is for one, `plural` for several if it differs. `given_name` is what a player has called it.
+- **`group`** is the part of the inventory where it belongs. A group that the browser does not know counts as
+  `ITEM_GROUP_MATERIALS`.
+- **`worn`** says where it is worn. `fits` says where it can be worn, and `use` what `UseItem` does with it. So
+  the browser needs no list of kinds. Unknown values of `use` count as `ITEM_USE_OTHER`, of `fits`
+  and `worn` as places without a picture.
+- **`grams`** is for one, without bags. A weight larger than the field can hold is sent as the largest.
+- **Money** that is carried is only in `Inventory.money`, never an item. Elsewhere it is an item with `copper`. It is
+  taken as a whole.
+
+### What is carried
+
+`Inventory` comes after the first `Arrived` in the world, that is after `Enter` and after coming back, and starts with
+`is_start`. An `Arrived` for another plane changes nothing about it. Later ones say only what is new,
+different or gone. The browser forgets everything about items when it gets `Characters` or connects anew.
+
+- **In parts.** As long as `has_more` is set, the next `Inventory` belongs to this one. The browser shows the
+  parts together when the last one is there. The server waits until a part has gone out before it sends the next, and
+  sends no other changes of the inventory in between. The same is true of `Contents`.
+- **`groups`** gives the weight of each group before and after its bags, and how many bags it has room for.
+  A group that was never mentioned has nothing in it and no room for bags.
+- **`load`** is what counts in the end, and the limit above which the character gets slower.
+- **Bags** are items too. `used_for` names the group whose slot a bag is in, and the bag then weighs as a worn item.
+
+Equal items form one stack, so nothing can be split up inside the inventory. The requests have a `count` instead.
+
+### On the ground
+
+Of the items on a tile, only the one that was dropped last is in sight, as a `Thing` with `KIND_ITEM`. `count` says
+how many it is, and `others` how many stacks lie below it. If somebody takes it, the next one comes into sight as a new
+thing. So a heap of a thousand things costs those who see it no more than one.
+
+`opens` is set for whatever this player may try to open: every item on the ground, every chest, and corpses that
+are not kept for others.
+
+### Opening
+
+`Open` shows what is in a chest or corpse, or all items on the tile of a `KIND_ITEM`. The server sends `Contents`, starting with
+`is_start`, and then `Done`. From then on it sends what changes there, also when others take or add something.
+
+- Only one thing is open at a time. `Open` closes the one before without a message. If the server refuses
+  `Open`, the one before stays open.
+- The numbers of the items in it end when it closes. Opened again, they are new.
+- `Closed` says that the server has closed it, for example because the player went away or it is gone. `Contents.thing`
+  and `Closed.thing` are the number that `Open` named, also if that thing itself is gone from a tile
+  where others still lie.
+- `Close` ends it from the browser's side. The browser ignores `Contents` for anything that it has not opened or
+  has closed, and the server ignores `Close` for anything that is not open.
+- `Arrived` closes it too, without a message.
+
+### Requests about items
+
+These have a `request`, counted together with those under [Characters](#requests). The browser need not wait for one
+answer before it sends the next, also not for that of `Leave`. The server works through them in order. Each gets exactly one
+answer: `Refused`, `ItemDetails` for `Examine`, and otherwise `Done`. What a request has changed is
+sent before `Done`. If the player leaves the world or the connection breaks, the open ones get no answer.
+
+| Request | Does |
+| --- | --- |
+| `Take` | Takes from the ground in sight, or out of what is open |
+| `TakeAll` | Takes all that can be carried out of what is open. Refused only if nothing could be taken |
+| `Drop`, `DropMoney` | Lays something down where the player stands |
+| `Put` | Puts something into what is open |
+| `Wear` | Puts an item on; what was there comes off. `slot` chooses between places, such as the two for rings. With 0 the server chooses |
+| `TakeOff` | Takes an item off, or a bag out of its slot |
+| `UseBag` | Puts a bag into a free slot of a group |
+| `UseItem` | Eats, drinks, reads, lights or puts out, or uses it on another item, a thing or a tile. What the player reads comes as `Reading` before `Done` |
+| `Examine` | Asks for `ItemDetails` of an item that is carried or in what is open |
+| `Open` | See above |
+
+- **`count`**: 0, or more than there are, means all. A request either works for the whole count or is refused; only
+  `TakeAll` can work in part.
+- **`DropMoney`** with more than the player has is refused with `REASON_GONE`.
+- **A number that the player does not have, or not any more,** gets `REASON_GONE`, whether or not something has it elsewhere.
+- **`facts`** in `ItemDetails` have names from the [world](https://github.com/atrinik/content/blob/main/docs/WORLD_FIELDS.md),
+  such as `protection.fire`, and a number in thousandths or a text. The page leaves out names that it does not know.
+
+### What a player may not know about items
+
+A changed client sees every message, so these rules bind the server:
+
+- **An item that is not identified** says only what everyone sees: its plain name, picture, weight and
+  group. That it is not identified is told; its quality, condition, magic and curse are not. Both
+  implementations refuse to write such an item with the first three. Its `copper` in `ItemDetails` is the price of its plain
+  kind, and its `facts` and `description` give nothing away.
+- `curse` is only sent once the player can know of it: the item is identified, or the curse has held it
+  (`REASON_CURSED`).
+- **Such an item never joins another**, also not one that looks the same. Two that did not join would show that
+  they differ.
+- **`opens` is set for every chest.** That one is locked or has a trap is told only as the answer to `Open`.
+- What is in a chest or corpse, and how much, is told only when it is open. For a corpse that is kept for others,
+  nobody is told for whom.
+- What others wear, carry or have open is never told.
+- `REASON_OUT_OF_REACH` is only for things in sight. For anything else the answer is `REASON_GONE`.
 
 ## Signs of life
 

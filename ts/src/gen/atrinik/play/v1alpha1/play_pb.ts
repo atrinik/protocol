@@ -16,7 +16,7 @@ import type { Message, UnknownEnum } from "@bufbuild/protobuf";
  * Describes the file atrinik/play/v1alpha1/play.proto.
  */
 export const file_atrinik_play_v1alpha1_play: GenFile = /*@__PURE__*/
-  fileDesc("CiBhdHJpbmlrL3BsYXkvdjFhbHBoYTEvcGxheS5wcm90bxIVYXRyaW5pay5wbGF5LnYxYWxwaGExIo4GCg1DbGllbnRNZXNzYWdlEjMKBWhlbGxvGAEgASgLMiIuYXRyaW5pay5wbGF5LnYxYWxwaGExLkNsaWVudEhlbGxvSAASLQoFbG9naW4YAiABKAsyHC5hdHJpbmlrLnBsYXkudjFhbHBoYTEuTG9naW5IABIvCgZyZXN1bWUYAyABKAsyHS5hdHJpbmlrLnBsYXkudjFhbHBoYTEuUmVzdW1lSAASPgoOdG9rZW5fcmVjZWl2ZWQYBCABKAsyJC5hdHJpbmlrLnBsYXkudjFhbHBoYTEuVG9rZW5SZWNlaXZlZEgAEi0KBWFsaXZlGAUgASgLMhwuYXRyaW5pay5wbGF5LnYxYWxwaGExLkFsaXZlSAASLQoFc3RlcHMYBiABKAsyHC5hdHJpbmlrLnBsYXkudjFhbHBoYTEuU3RlcHNIABIyCgh1c2VfZXhpdBgHIAEoCzIeLmF0cmluaWsucGxheS52MWFscGhhMS5Vc2VFeGl0SAASOQoLY29ycmVjdGlvbnMYCCABKAsyIi5hdHJpbmlrLnBsYXkudjFhbHBoYTEuQ29ycmVjdGlvbnNIABIzCghyZWdpc3RlchgJIAEoCzIfLmF0cmluaWsucGxheS52MWFscGhhMS5SZWdpc3RlckgAEj4KDm1ha2VfY2hhcmFjdGVyGAogASgLMiQuYXRyaW5pay5wbGF5LnYxYWxwaGExLk1ha2VDaGFyYWN0ZXJIABI+Cg5uYW1lX2NoYXJhY3RlchgLIAEoCzIkLmF0cmluaWsucGxheS52MWFscGhhMS5OYW1lQ2hhcmFjdGVySAASLQoFZW50ZXIYDCABKAsyHC5hdHJpbmlrLnBsYXkudjFhbHBoYTEuRW50ZXJIABItCgVsZWF2ZRgNIAEoCzIcLmF0cmluaWsucGxheS52MWFscGhhMS5MZWF2ZUgAEisKBHN0YXkYDiABKAsyGy5hdHJpbmlrLnBsYXkudjFhbHBoYTEuU3RheUgAQgkKB21lc3NhZ2VKBAgQECBKBAggEDBKBAgwEEAiiwYKDVNlcnZlck1lc3NhZ2USMwoFaGVsbG8YASABKAsyIi5hdHJpbmlrLnBsYXkudjFhbHBoYTEuU2VydmVySGVsbG9IABI0Cglsb2dnZWRfaW4YAiABKAsyHy5hdHJpbmlrLnBsYXkudjFhbHBoYTEuTG9nZ2VkSW5IABI8Cg1sb2dpbl9yZWZ1c2VkGAMgASgLMiMuYXRyaW5pay5wbGF5LnYxYWxwaGExLkxvZ2luUmVmdXNlZEgAEjgKC2FsaXZlX2NoZWNrGAQgASgLMiEuYXRyaW5pay5wbGF5LnYxYWxwaGExLkFsaXZlQ2hlY2tIABIxCgdnb29kYnllGAUgASgLMh4uYXRyaW5pay5wbGF5LnYxYWxwaGExLkdvb2RieWVIABIxCgdhcnJpdmVkGAYgASgLMh4uYXRyaW5pay5wbGF5LnYxYWxwaGExLkFycml2ZWRIABItCgVwbGFjZRgHIAEoCzIcLmF0cmluaWsucGxheS52MWFscGhhMS5QbGFjZUgAEi8KBnBpZWNlcxgIIAEoCzIdLmF0cmluaWsucGxheS52MWFscGhhMS5QaWVjZXNIABItCgVzaWdodBgJIAEoCzIcLmF0cmluaWsucGxheS52MWFscGhhMS5TaWdodEgAEjUKCXBvc2l0aW9ucxgKIAEoCzIgLmF0cmluaWsucGxheS52MWFscGhhMS5Qb3NpdGlvbnNIABI3CgpjaGFyYWN0ZXJzGAsgASgLMiEuYXRyaW5pay5wbGF5LnYxYWxwaGExLkNoYXJhY3RlcnNIABIxCgdyZWZ1c2VkGAwgASgLMh4uYXRyaW5pay5wbGF5LnYxYWxwaGExLlJlZnVzZWRIABIxCgdsZWF2aW5nGA0gASgLMh4uYXRyaW5pay5wbGF5LnYxYWxwaGExLkxlYXZpbmdIABIvCgZzYXZpbmcYDiABKAsyHS5hdHJpbmlrLnBsYXkudjFhbHBoYTEuU2F2aW5nSABCCQoHbWVzc2FnZUoECBAQIEoECCAQMEoECDAQQCI/CgtDbGllbnRIZWxsbxIwCghmZWF0dXJlcxgBIAMoDjIeLmF0cmluaWsucGxheS52MWFscGhhMS5GZWF0dXJlIm4KC1NlcnZlckhlbGxvEjAKCGZlYXR1cmVzGAEgAygOMh4uYXRyaW5pay5wbGF5LnYxYWxwaGExLkZlYXR1cmUSLQoGbGltaXRzGAIgASgLMh0uYXRyaW5pay5wbGF5LnYxYWxwaGExLkxpbWl0cyJrCgZMaW1pdHMSGQoRbWF4X21lc3NhZ2VfYnl0ZXMYASABKA0SFQoNbG9naW5fc2Vjb25kcxgCIAEoDRIXCg9zaWxlbmNlX3NlY29uZHMYAyABKA0SFgoOcmVzdW1lX3NlY29uZHMYBCABKA0iJwoFTG9naW4SDAoEbmFtZRgBIAEoCRIQCghwYXNzd29yZBgCIAEoCSI6CghSZWdpc3RlchIOCgZpbnZpdGUYASABKAkSDAoEbmFtZRgCIAEoCRIQCghwYXNzd29yZBgDIAEoCSIXCgZSZXN1bWUSDQoFdG9rZW4YASABKAwiGQoITG9nZ2VkSW4SDQoFdG9rZW4YASABKAwiDwoNVG9rZW5SZWNlaXZlZCLjAgoMTG9naW5SZWZ1c2VkEjoKBnJlYXNvbhgBIAEoDjIqLmF0cmluaWsucGxheS52MWFscGhhMS5Mb2dpblJlZnVzZWQuUmVhc29uEhUKDXJldHJ5X3NlY29uZHMYAiABKA0i/wEKBlJlYXNvbhIWChJSRUFTT05fVU5TUEVDSUZJRUQQABIhCh1SRUFTT05fV1JPTkdfTkFNRV9PUl9QQVNTV09SRBABEhwKGFJFQVNPTl9UT09fTUFOWV9BVFRFTVBUUxACEhYKElJFQVNPTl9UT0tFTl9FTkRFRBADEhcKE1JFQVNPTl9XUk9OR19JTlZJVEUQBBIVChFSRUFTT05fTkFNRV9UQUtFThAFEhsKF1JFQVNPTl9OQU1FX05PVF9BTExPV0VEEAYSHwobUkVBU09OX1BBU1NXT1JEX05PVF9BTExPV0VEEAcSFgoSUkVBU09OX0NBTk5PVF9TQVZFEAgiHAoKQWxpdmVDaGVjaxIOCgZudW1iZXIYASABKA0iFwoFQWxpdmUSDgoGbnVtYmVyGAEgASgNItICCgdHb29kYnllEjUKBnJlYXNvbhgBIAEoDjIlLmF0cmluaWsucGxheS52MWFscGhhMS5Hb29kYnllLlJlYXNvbhI4ChBtaXNzaW5nX2ZlYXR1cmVzGAIgAygOMh4uYXRyaW5pay5wbGF5LnYxYWxwaGExLkZlYXR1cmUi1QEKBlJlYXNvbhIWChJSRUFTT05fVU5TUEVDSUZJRUQQABIaChZSRUFTT05fRkVBVFVSRV9NSVNTSU5HEAESFQoRUkVBU09OX1RBS0VOX09WRVIQAhIYChRSRUFTT05fU0hVVFRJTkdfRE9XThADEhYKElJFQVNPTl9TRVJWRVJfRlVMTBAEEhgKFFJFQVNPTl9MT0dJTl9USU1FT1VUEAUSFgoSUkVBU09OX0JBRF9NRVNTQUdFEAYSHAoYUkVBU09OX1RPT19NQU5ZX01FU1NBR0VTEAcifwoKQ2hhcmFjdGVycxIPCgdyZXF1ZXN0GAEgASgNEjQKCmNoYXJhY3RlcnMYAiADKAsyIC5hdHJpbmlrLnBsYXkudjFhbHBoYTEuQ2hhcmFjdGVyEioKBWxvb2tzGAMgAygLMhsuYXRyaW5pay5wbGF5LnYxYWxwaGExLkxvb2sihAEKCUNoYXJhY3RlchIOCgZudW1iZXIYASABKA0SDAoEbmFtZRgCIAEoCRIpCgRsb29rGAMgASgLMhsuYXRyaW5pay5wbGF5LnYxYWxwaGExLkxvb2sSDQoFbGV2ZWwYBCABKA0SDQoFcGxhY2UYBSABKAkSEAoIaW5fd29ybGQYBiABKAgiwAEKBExvb2sSDgoGbnVtYmVyGAEgASgNEgwKBHJhY2UYAiABKAkSMgoGZ2VuZGVyGAMgASgOMiIuYXRyaW5pay5wbGF5LnYxYWxwaGExLkxvb2suR2VuZGVyEg0KBWltYWdlGAQgASgJEhEKCWFuaW1hdGlvbhgFIAEoCSJECgZHZW5kZXISFgoSR0VOREVSX1VOU1BFQ0lGSUVEEAASDwoLR0VOREVSX01BTEUQARIRCg1HRU5ERVJfRkVNQUxFEAIiPAoNTWFrZUNoYXJhY3RlchIPCgdyZXF1ZXN0GAEgASgNEgwKBG5hbWUYAiABKAkSDAoEbG9vaxgDIAEoDSJBCg1OYW1lQ2hhcmFjdGVyEg8KB3JlcXVlc3QYASABKA0SEQoJY2hhcmFjdGVyGAIgASgNEgwKBG5hbWUYAyABKAkiKwoFRW50ZXISDwoHcmVxdWVzdBgBIAEoDRIRCgljaGFyYWN0ZXIYAiABKA0iGAoFTGVhdmUSDwoHcmVxdWVzdBgBIAEoDSIrCgdMZWF2aW5nEg8KB3JlcXVlc3QYASABKA0SDwoHc2Vjb25kcxgCIAEoDSIXCgRTdGF5Eg8KB3JlcXVlc3QYASABKA0i0wIKB1JlZnVzZWQSDwoHcmVxdWVzdBgBIAEoDRI1CgZyZWFzb24YAiABKA4yJS5hdHJpbmlrLnBsYXkudjFhbHBoYTEuUmVmdXNlZC5SZWFzb24SFQoNcmV0cnlfc2Vjb25kcxgDIAEoDSLoAQoGUmVhc29uEhYKElJFQVNPTl9VTlNQRUNJRklFRBAAEhwKGFJFQVNPTl9UT09fTUFOWV9BVFRFTVBUUxABEhYKElJFQVNPTl9DQU5OT1RfU0FWRRACEhEKDVJFQVNPTl9TVEFZRUQQAxIVChFSRUFTT05fTkFNRV9UQUtFThAKEhsKF1JFQVNPTl9OQU1FX05PVF9BTExPV0VEEAsSFwoTUkVBU09OX05BTUVfTUlTU0lORxAMEh4KGlJFQVNPTl9UT09fTUFOWV9DSEFSQUNURVJTEA0iBAgUECciBAgoEDsiBAg8EE8iGQoGU2F2aW5nEg8KB2ZhaWxpbmcYASABKAgiRQoIUG9zaXRpb24SDQoFbGV2ZWwYASABKBESCQoBeBgCIAEoERIJCgF5GAMgASgREhQKDGFib3ZlX2dyb3VuZBgEIAEoESK4AQoHQXJyaXZlZBIMCgR0aWNrGAEgASgNEg8KB2Fycml2YWwYAiABKA0SDQoFcGxhbmUYAyABKAkSEwoLY2h1bmtfdGlsZXMYBCABKA0SDgoGb3duX2lkGAUgASgNEikKBHNlbGYYBiABKAsyGy5hdHJpbmlrLnBsYXkudjFhbHBoYTEuU2VsZhIvCgd3YWxraW5nGAcgASgLMh4uYXRyaW5pay5wbGF5LnYxYWxwaGExLldhbGtpbmciTAoEU2VsZhIRCglsYXN0X3N0ZXAYASABKA0SMQoIcG9zaXRpb24YAiABKAsyHy5hdHJpbmlrLnBsYXkudjFhbHBoYTEuUG9zaXRpb24iUQoHV2Fsa2luZxIOCgZyYWRpdXMYASABKAESDQoFc3BlZWQYAiABKAESEQoJbWF4X2NsaW1iGAMgASgNEhQKDHRoaW5nX3JhZGl1cxgEIAEoDSIkCgVQbGFjZRIMCgRuYW1lGAEgASgJEg0KBW11c2ljGAIgASgJIjYKBlBpZWNlcxIsCgZjaHVua3MYASADKAsyHC5hdHJpbmlrLnBsYXkudjFhbHBoYTEuQ2h1bmsiOwoFQ2h1bmsSDQoFbGV2ZWwYASABKBESCQoBeBgCIAEoERIJCgF5GAMgASgREg0KBW5hbWVzGAQgAygMIrwBCgVTaWdodBIMCgR0aWNrGAEgASgNEiwKBnRoaW5ncxgCIAMoCzIcLmF0cmluaWsucGxheS52MWFscGhhMS5UaGluZxIrCgVtb3ZlZBgDIAMoCzIcLmF0cmluaWsucGxheS52MWFscGhhMS5Nb3ZlZBIMCgRnb25lGAQgAygNEioKBXRpbGVzGAUgAygLMhsuYXRyaW5pay5wbGF5LnYxYWxwaGExLlRpbGVKBAgGEAhKBAgIEApKBAgKEAwiogMKBVRoaW5nEgoKAmlkGAEgASgNEi8KBGtpbmQYAiABKA4yIS5hdHJpbmlrLnBsYXkudjFhbHBoYTEuVGhpbmcuS2luZBIxCghwb3NpdGlvbhgDIAEoCzIfLmF0cmluaWsucGxheS52MWFscGhhMS5Qb3NpdGlvbhIOCgZmYWNpbmcYBCABKA0SDQoFaW1hZ2UYBSABKAkSEQoJYW5pbWF0aW9uGAYgASgJEgwKBG5hbWUYByABKAkSLwoEYm9keRgIIAEoDjIhLmF0cmluaWsucGxheS52MWFscGhhMS5UaGluZy5Cb2R5EhMKC3N0b3BzX3NpZ2h0GAkgASgIIlIKBEtpbmQSFAoQS0lORF9VTlNQRUNJRklFRBAAEg8KC0tJTkRfUExBWUVSEAESEQoNS0lORF9DUkVBVFVSRRACIgQIAxAFIgQIBhAIIgQICRALIj0KBEJvZHkSFAoQQk9EWV9VTlNQRUNJRklFRBAAEg8KC0JPRFlfU1FVQVJFEAESDgoKQk9EWV9ST1VORBACSgQIChANSgQIDRAQSgQIEBATIlYKBU1vdmVkEgoKAmlkGAEgASgNEjEKCHBvc2l0aW9uGAIgASgLMh8uYXRyaW5pay5wbGF5LnYxYWxwaGExLlBvc2l0aW9uEg4KBmZhY2luZxgDIAEoDSLOAQoEVGlsZRINCgVsZXZlbBgBIAEoERIJCgF4GAIgASgREgkKAXkYAyABKBESLgoEZG9vchgEIAEoDjIgLmF0cmluaWsucGxheS52MWFscGhhMS5UaWxlLkRvb3ISDwoHYmxvY2tlZBgFIAEoCBINCgVpbWFnZRgGIAEoCRITCgt0YWtlc19hbG9uZxgHIAEoCCI8CgREb29yEhQKEERPT1JfVU5TUEVDSUZJRUQQABIPCgtET09SX0NMT1NFRBABEg0KCURPT1JfT1BFThACIpIBCglQb3NpdGlvbnMSDAoEdGljaxgBIAEoDRIPCgdhcnJpdmFsGAIgASgNEikKBHNlbGYYAyABKAsyGy5hdHJpbmlrLnBsYXkudjFhbHBoYTEuU2VsZhIrCgVtb3ZlZBgEIAMoCzIcLmF0cmluaWsucGxheS52MWFscGhhMS5Nb3ZlZBIOCgZzaWdodHMYBSABKA0iQQoFU3RlcHMSDAoEbGFzdBgBIAEoDRIqCgVzdGVwcxgCIAMoCzIbLmF0cmluaWsucGxheS52MWFscGhhMS5TdGVwIhwKBFN0ZXASCQoBeBgBIAEoERIJCgF5GAIgASgRIj8KB1VzZUV4aXQSDwoHYXJyaXZhbBgBIAEoDRINCgVsZXZlbBgCIAEoERIJCgF4GAMgASgREgkKAXkYBCABKBEiRwoLQ29ycmVjdGlvbnMSDAoEdGlueRgBIAEoDRINCgVzbWFsbBgCIAEoDRINCgVsYXJnZRgDIAEoDRIMCgRodWdlGAQgASgNKo0BCgdGZWF0dXJlEhcKE0ZFQVRVUkVfVU5TUEVDSUZJRUQQABIRCg1GRUFUVVJFX1dPUkxEEAESEwoPRkVBVFVSRV9XQUxLSU5HEAISFwoTRkVBVFVSRV9DT1JSRUNUSU9OUxADEhYKEkZFQVRVUkVfQ0hBUkFDVEVSUxAEIgQIBRAHIgQICBAKIgQICxANQkdaRWdpdGh1Yi5jb20vYXRyaW5pay9wcm90b2NvbC9nZW4vZ28vYXRyaW5pay9wbGF5L3YxYWxwaGExO3BsYXl2MWFscGhhMWIGcHJvdG8z");
+  fileDesc("CiBhdHJpbmlrL3BsYXkvdjFhbHBoYTEvcGxheS5wcm90bxIVYXRyaW5pay5wbGF5LnYxYWxwaGExItUKCg1DbGllbnRNZXNzYWdlEjMKBWhlbGxvGAEgASgLMiIuYXRyaW5pay5wbGF5LnYxYWxwaGExLkNsaWVudEhlbGxvSAASLQoFbG9naW4YAiABKAsyHC5hdHJpbmlrLnBsYXkudjFhbHBoYTEuTG9naW5IABIvCgZyZXN1bWUYAyABKAsyHS5hdHJpbmlrLnBsYXkudjFhbHBoYTEuUmVzdW1lSAASPgoOdG9rZW5fcmVjZWl2ZWQYBCABKAsyJC5hdHJpbmlrLnBsYXkudjFhbHBoYTEuVG9rZW5SZWNlaXZlZEgAEi0KBWFsaXZlGAUgASgLMhwuYXRyaW5pay5wbGF5LnYxYWxwaGExLkFsaXZlSAASLQoFc3RlcHMYBiABKAsyHC5hdHJpbmlrLnBsYXkudjFhbHBoYTEuU3RlcHNIABIyCgh1c2VfZXhpdBgHIAEoCzIeLmF0cmluaWsucGxheS52MWFscGhhMS5Vc2VFeGl0SAASOQoLY29ycmVjdGlvbnMYCCABKAsyIi5hdHJpbmlrLnBsYXkudjFhbHBoYTEuQ29ycmVjdGlvbnNIABIzCghyZWdpc3RlchgJIAEoCzIfLmF0cmluaWsucGxheS52MWFscGhhMS5SZWdpc3RlckgAEj4KDm1ha2VfY2hhcmFjdGVyGAogASgLMiQuYXRyaW5pay5wbGF5LnYxYWxwaGExLk1ha2VDaGFyYWN0ZXJIABI+Cg5uYW1lX2NoYXJhY3RlchgLIAEoCzIkLmF0cmluaWsucGxheS52MWFscGhhMS5OYW1lQ2hhcmFjdGVySAASLQoFZW50ZXIYDCABKAsyHC5hdHJpbmlrLnBsYXkudjFhbHBoYTEuRW50ZXJIABItCgVsZWF2ZRgNIAEoCzIcLmF0cmluaWsucGxheS52MWFscGhhMS5MZWF2ZUgAEisKBHN0YXkYDiABKAsyGy5hdHJpbmlrLnBsYXkudjFhbHBoYTEuU3RheUgAEisKBHRha2UYECABKAsyGy5hdHJpbmlrLnBsYXkudjFhbHBoYTEuVGFrZUgAEjIKCHRha2VfYWxsGBEgASgLMh4uYXRyaW5pay5wbGF5LnYxYWxwaGExLlRha2VBbGxIABIrCgRkcm9wGBIgASgLMhsuYXRyaW5pay5wbGF5LnYxYWxwaGExLkRyb3BIABI2Cgpkcm9wX21vbmV5GBMgASgLMiAuYXRyaW5pay5wbGF5LnYxYWxwaGExLkRyb3BNb25leUgAEikKA3B1dBgUIAEoCzIaLmF0cmluaWsucGxheS52MWFscGhhMS5QdXRIABIrCgR3ZWFyGBUgASgLMhsuYXRyaW5pay5wbGF5LnYxYWxwaGExLldlYXJIABIyCgh0YWtlX29mZhgWIAEoCzIeLmF0cmluaWsucGxheS52MWFscGhhMS5UYWtlT2ZmSAASMAoHdXNlX2JhZxgXIAEoCzIdLmF0cmluaWsucGxheS52MWFscGhhMS5Vc2VCYWdIABIyCgh1c2VfaXRlbRgYIAEoCzIeLmF0cmluaWsucGxheS52MWFscGhhMS5Vc2VJdGVtSAASMQoHZXhhbWluZRgZIAEoCzIeLmF0cmluaWsucGxheS52MWFscGhhMS5FeGFtaW5lSAASKwoEb3BlbhgaIAEoCzIbLmF0cmluaWsucGxheS52MWFscGhhMS5PcGVuSAASLQoFY2xvc2UYGyABKAsyHC5hdHJpbmlrLnBsYXkudjFhbHBoYTEuQ2xvc2VIAEIJCgdtZXNzYWdlSgQIHBAgSgQIIBAwSgQIMBBAIsQICg1TZXJ2ZXJNZXNzYWdlEjMKBWhlbGxvGAEgASgLMiIuYXRyaW5pay5wbGF5LnYxYWxwaGExLlNlcnZlckhlbGxvSAASNAoJbG9nZ2VkX2luGAIgASgLMh8uYXRyaW5pay5wbGF5LnYxYWxwaGExLkxvZ2dlZEluSAASPAoNbG9naW5fcmVmdXNlZBgDIAEoCzIjLmF0cmluaWsucGxheS52MWFscGhhMS5Mb2dpblJlZnVzZWRIABI4CgthbGl2ZV9jaGVjaxgEIAEoCzIhLmF0cmluaWsucGxheS52MWFscGhhMS5BbGl2ZUNoZWNrSAASMQoHZ29vZGJ5ZRgFIAEoCzIeLmF0cmluaWsucGxheS52MWFscGhhMS5Hb29kYnllSAASMQoHYXJyaXZlZBgGIAEoCzIeLmF0cmluaWsucGxheS52MWFscGhhMS5BcnJpdmVkSAASLQoFcGxhY2UYByABKAsyHC5hdHJpbmlrLnBsYXkudjFhbHBoYTEuUGxhY2VIABIvCgZwaWVjZXMYCCABKAsyHS5hdHJpbmlrLnBsYXkudjFhbHBoYTEuUGllY2VzSAASLQoFc2lnaHQYCSABKAsyHC5hdHJpbmlrLnBsYXkudjFhbHBoYTEuU2lnaHRIABI1Cglwb3NpdGlvbnMYCiABKAsyIC5hdHJpbmlrLnBsYXkudjFhbHBoYTEuUG9zaXRpb25zSAASNwoKY2hhcmFjdGVycxgLIAEoCzIhLmF0cmluaWsucGxheS52MWFscGhhMS5DaGFyYWN0ZXJzSAASMQoHcmVmdXNlZBgMIAEoCzIeLmF0cmluaWsucGxheS52MWFscGhhMS5SZWZ1c2VkSAASMQoHbGVhdmluZxgNIAEoCzIeLmF0cmluaWsucGxheS52MWFscGhhMS5MZWF2aW5nSAASLwoGc2F2aW5nGA4gASgLMh0uYXRyaW5pay5wbGF5LnYxYWxwaGExLlNhdmluZ0gAEisKBGRvbmUYECABKAsyGy5hdHJpbmlrLnBsYXkudjFhbHBoYTEuRG9uZUgAEjUKCWludmVudG9yeRgRIAEoCzIgLmF0cmluaWsucGxheS52MWFscGhhMS5JbnZlbnRvcnlIABIzCghjb250ZW50cxgSIAEoCzIfLmF0cmluaWsucGxheS52MWFscGhhMS5Db250ZW50c0gAEi8KBmNsb3NlZBgTIAEoCzIdLmF0cmluaWsucGxheS52MWFscGhhMS5DbG9zZWRIABI6CgxpdGVtX2RldGFpbHMYFCABKAsyIi5hdHJpbmlrLnBsYXkudjFhbHBoYTEuSXRlbURldGFpbHNIABIxCgdyZWFkaW5nGBUgASgLMh4uYXRyaW5pay5wbGF5LnYxYWxwaGExLlJlYWRpbmdIAEIJCgdtZXNzYWdlSgQIFhAgSgQIIBAwSgQIMBBAIj8KC0NsaWVudEhlbGxvEjAKCGZlYXR1cmVzGAEgAygOMh4uYXRyaW5pay5wbGF5LnYxYWxwaGExLkZlYXR1cmUibgoLU2VydmVySGVsbG8SMAoIZmVhdHVyZXMYASADKA4yHi5hdHJpbmlrLnBsYXkudjFhbHBoYTEuRmVhdHVyZRItCgZsaW1pdHMYAiABKAsyHS5hdHJpbmlrLnBsYXkudjFhbHBoYTEuTGltaXRzImsKBkxpbWl0cxIZChFtYXhfbWVzc2FnZV9ieXRlcxgBIAEoDRIVCg1sb2dpbl9zZWNvbmRzGAIgASgNEhcKD3NpbGVuY2Vfc2Vjb25kcxgDIAEoDRIWCg5yZXN1bWVfc2Vjb25kcxgEIAEoDSInCgVMb2dpbhIMCgRuYW1lGAEgASgJEhAKCHBhc3N3b3JkGAIgASgJIjoKCFJlZ2lzdGVyEg4KBmludml0ZRgBIAEoCRIMCgRuYW1lGAIgASgJEhAKCHBhc3N3b3JkGAMgASgJIhcKBlJlc3VtZRINCgV0b2tlbhgBIAEoDCIZCghMb2dnZWRJbhINCgV0b2tlbhgBIAEoDCIPCg1Ub2tlblJlY2VpdmVkIuMCCgxMb2dpblJlZnVzZWQSOgoGcmVhc29uGAEgASgOMiouYXRyaW5pay5wbGF5LnYxYWxwaGExLkxvZ2luUmVmdXNlZC5SZWFzb24SFQoNcmV0cnlfc2Vjb25kcxgCIAEoDSL/AQoGUmVhc29uEhYKElJFQVNPTl9VTlNQRUNJRklFRBAAEiEKHVJFQVNPTl9XUk9OR19OQU1FX09SX1BBU1NXT1JEEAESHAoYUkVBU09OX1RPT19NQU5ZX0FUVEVNUFRTEAISFgoSUkVBU09OX1RPS0VOX0VOREVEEAMSFwoTUkVBU09OX1dST05HX0lOVklURRAEEhUKEVJFQVNPTl9OQU1FX1RBS0VOEAUSGwoXUkVBU09OX05BTUVfTk9UX0FMTE9XRUQQBhIfChtSRUFTT05fUEFTU1dPUkRfTk9UX0FMTE9XRUQQBxIWChJSRUFTT05fQ0FOTk9UX1NBVkUQCCIcCgpBbGl2ZUNoZWNrEg4KBm51bWJlchgBIAEoDSIXCgVBbGl2ZRIOCgZudW1iZXIYASABKA0i0gIKB0dvb2RieWUSNQoGcmVhc29uGAEgASgOMiUuYXRyaW5pay5wbGF5LnYxYWxwaGExLkdvb2RieWUuUmVhc29uEjgKEG1pc3NpbmdfZmVhdHVyZXMYAiADKA4yHi5hdHJpbmlrLnBsYXkudjFhbHBoYTEuRmVhdHVyZSLVAQoGUmVhc29uEhYKElJFQVNPTl9VTlNQRUNJRklFRBAAEhoKFlJFQVNPTl9GRUFUVVJFX01JU1NJTkcQARIVChFSRUFTT05fVEFLRU5fT1ZFUhACEhgKFFJFQVNPTl9TSFVUVElOR19ET1dOEAMSFgoSUkVBU09OX1NFUlZFUl9GVUxMEAQSGAoUUkVBU09OX0xPR0lOX1RJTUVPVVQQBRIWChJSRUFTT05fQkFEX01FU1NBR0UQBhIcChhSRUFTT05fVE9PX01BTllfTUVTU0FHRVMQByJ/CgpDaGFyYWN0ZXJzEg8KB3JlcXVlc3QYASABKA0SNAoKY2hhcmFjdGVycxgCIAMoCzIgLmF0cmluaWsucGxheS52MWFscGhhMS5DaGFyYWN0ZXISKgoFbG9va3MYAyADKAsyGy5hdHJpbmlrLnBsYXkudjFhbHBoYTEuTG9vayKEAQoJQ2hhcmFjdGVyEg4KBm51bWJlchgBIAEoDRIMCgRuYW1lGAIgASgJEikKBGxvb2sYAyABKAsyGy5hdHJpbmlrLnBsYXkudjFhbHBoYTEuTG9vaxINCgVsZXZlbBgEIAEoDRINCgVwbGFjZRgFIAEoCRIQCghpbl93b3JsZBgGIAEoCCLAAQoETG9vaxIOCgZudW1iZXIYASABKA0SDAoEcmFjZRgCIAEoCRIyCgZnZW5kZXIYAyABKA4yIi5hdHJpbmlrLnBsYXkudjFhbHBoYTEuTG9vay5HZW5kZXISDQoFaW1hZ2UYBCABKAkSEQoJYW5pbWF0aW9uGAUgASgJIkQKBkdlbmRlchIWChJHRU5ERVJfVU5TUEVDSUZJRUQQABIPCgtHRU5ERVJfTUFMRRABEhEKDUdFTkRFUl9GRU1BTEUQAiI8Cg1NYWtlQ2hhcmFjdGVyEg8KB3JlcXVlc3QYASABKA0SDAoEbmFtZRgCIAEoCRIMCgRsb29rGAMgASgNIkEKDU5hbWVDaGFyYWN0ZXISDwoHcmVxdWVzdBgBIAEoDRIRCgljaGFyYWN0ZXIYAiABKA0SDAoEbmFtZRgDIAEoCSIrCgVFbnRlchIPCgdyZXF1ZXN0GAEgASgNEhEKCWNoYXJhY3RlchgCIAEoDSIYCgVMZWF2ZRIPCgdyZXF1ZXN0GAEgASgNIisKB0xlYXZpbmcSDwoHcmVxdWVzdBgBIAEoDRIPCgdzZWNvbmRzGAIgASgNIhcKBFN0YXkSDwoHcmVxdWVzdBgBIAEoDSKoBQoHUmVmdXNlZBIPCgdyZXF1ZXN0GAEgASgNEjUKBnJlYXNvbhgCIAEoDjIlLmF0cmluaWsucGxheS52MWFscGhhMS5SZWZ1c2VkLlJlYXNvbhIVCg1yZXRyeV9zZWNvbmRzGAMgASgNIr0ECgZSZWFzb24SFgoSUkVBU09OX1VOU1BFQ0lGSUVEEAASHAoYUkVBU09OX1RPT19NQU5ZX0FUVEVNUFRTEAESFgoSUkVBU09OX0NBTk5PVF9TQVZFEAISEQoNUkVBU09OX1NUQVlFRBADEhUKEVJFQVNPTl9OQU1FX1RBS0VOEAoSGwoXUkVBU09OX05BTUVfTk9UX0FMTE9XRUQQCxIXChNSRUFTT05fTkFNRV9NSVNTSU5HEAwSHgoaUkVBU09OX1RPT19NQU5ZX0NIQVJBQ1RFUlMQDRIPCgtSRUFTT05fR09ORRAUEhcKE1JFQVNPTl9PVVRfT0ZfUkVBQ0gQFRIUChBSRUFTT05fVE9PX0hFQVZZEBYSGQoVUkVBU09OX1RPT19NQU5ZX0lURU1TEBcSFgoSUkVBU09OX0NBTk5PVF9EUk9QEBgSFgoSUkVBU09OX0NBTk5PVF9XRUFSEBkSGAoUUkVBU09OX0xFVkVMX1RPT19MT1cQGhIRCg1SRUFTT05fQ1VSU0VEEBsSFgoSUkVBU09OX05PX0JBR19TTE9UEBwSGAoUUkVBU09OX05PVF9GT1JfR1JPVVAQHRIVChFSRUFTT05fQ0FOTk9UX1VTRRAeEhEKDVJFQVNPTl9MT0NLRUQQHxISCg5SRUFTT05fVFJBUFBFRBAgEhQKEFJFQVNPTl9OT1RfWU9VUlMQIRIVChFSRUFTT05fQ0FOTk9UX1BVVBAiIgQIIxAnIgQIKBA7IgQIPBBPIhkKBlNhdmluZxIPCgdmYWlsaW5nGAEgASgIIkUKCFBvc2l0aW9uEg0KBWxldmVsGAEgASgREgkKAXgYAiABKBESCQoBeRgDIAEoERIUCgxhYm92ZV9ncm91bmQYBCABKBEiuAEKB0Fycml2ZWQSDAoEdGljaxgBIAEoDRIPCgdhcnJpdmFsGAIgASgNEg0KBXBsYW5lGAMgASgJEhMKC2NodW5rX3RpbGVzGAQgASgNEg4KBm93bl9pZBgFIAEoDRIpCgRzZWxmGAYgASgLMhsuYXRyaW5pay5wbGF5LnYxYWxwaGExLlNlbGYSLwoHd2Fsa2luZxgHIAEoCzIeLmF0cmluaWsucGxheS52MWFscGhhMS5XYWxraW5nIkwKBFNlbGYSEQoJbGFzdF9zdGVwGAEgASgNEjEKCHBvc2l0aW9uGAIgASgLMh8uYXRyaW5pay5wbGF5LnYxYWxwaGExLlBvc2l0aW9uIlEKB1dhbGtpbmcSDgoGcmFkaXVzGAEgASgBEg0KBXNwZWVkGAIgASgBEhEKCW1heF9jbGltYhgDIAEoDRIUCgx0aGluZ19yYWRpdXMYBCABKA0iJAoFUGxhY2USDAoEbmFtZRgBIAEoCRINCgVtdXNpYxgCIAEoCSI2CgZQaWVjZXMSLAoGY2h1bmtzGAEgAygLMhwuYXRyaW5pay5wbGF5LnYxYWxwaGExLkNodW5rIjsKBUNodW5rEg0KBWxldmVsGAEgASgREgkKAXgYAiABKBESCQoBeRgDIAEoERINCgVuYW1lcxgEIAMoDCK8AQoFU2lnaHQSDAoEdGljaxgBIAEoDRIsCgZ0aGluZ3MYAiADKAsyHC5hdHJpbmlrLnBsYXkudjFhbHBoYTEuVGhpbmcSKwoFbW92ZWQYAyADKAsyHC5hdHJpbmlrLnBsYXkudjFhbHBoYTEuTW92ZWQSDAoEZ29uZRgEIAMoDRIqCgV0aWxlcxgFIAMoCzIbLmF0cmluaWsucGxheS52MWFscGhhMS5UaWxlSgQIBhAISgQICBAKSgQIChAMIvQDCgVUaGluZxIKCgJpZBgBIAEoDRIvCgRraW5kGAIgASgOMiEuYXRyaW5pay5wbGF5LnYxYWxwaGExLlRoaW5nLktpbmQSMQoIcG9zaXRpb24YAyABKAsyHy5hdHJpbmlrLnBsYXkudjFhbHBoYTEuUG9zaXRpb24SDgoGZmFjaW5nGAQgASgNEg0KBWltYWdlGAUgASgJEhEKCWFuaW1hdGlvbhgGIAEoCRIMCgRuYW1lGAcgASgJEi8KBGJvZHkYCCABKA4yIS5hdHJpbmlrLnBsYXkudjFhbHBoYTEuVGhpbmcuQm9keRITCgtzdG9wc19zaWdodBgJIAEoCBINCgVvcGVucxgKIAEoCBINCgVjb3VudBgLIAEoDRIOCgZvdGhlcnMYDCABKA0ifAoES2luZBIUChBLSU5EX1VOU1BFQ0lGSUVEEAASDwoLS0lORF9QTEFZRVIQARIRCg1LSU5EX0NSRUFUVVJFEAISDQoJS0lORF9JVEVNEAMSDgoKS0lORF9DSEVTVBAEEg8KC0tJTkRfQ09SUFNFEAUiBAgGEAgiBAgJEAsiPQoEQm9keRIUChBCT0RZX1VOU1BFQ0lGSUVEEAASDwoLQk9EWV9TUVVBUkUQARIOCgpCT0RZX1JPVU5EEAJKBAgNEBBKBAgQEBMiVgoFTW92ZWQSCgoCaWQYASABKA0SMQoIcG9zaXRpb24YAiABKAsyHy5hdHJpbmlrLnBsYXkudjFhbHBoYTEuUG9zaXRpb24SDgoGZmFjaW5nGAMgASgNIs4BCgRUaWxlEg0KBWxldmVsGAEgASgREgkKAXgYAiABKBESCQoBeRgDIAEoERIuCgRkb29yGAQgASgOMiAuYXRyaW5pay5wbGF5LnYxYWxwaGExLlRpbGUuRG9vchIPCgdibG9ja2VkGAUgASgIEg0KBWltYWdlGAYgASgJEhMKC3Rha2VzX2Fsb25nGAcgASgIIjwKBERvb3ISFAoQRE9PUl9VTlNQRUNJRklFRBAAEg8KC0RPT1JfQ0xPU0VEEAESDQoJRE9PUl9PUEVOEAIikgEKCVBvc2l0aW9ucxIMCgR0aWNrGAEgASgNEg8KB2Fycml2YWwYAiABKA0SKQoEc2VsZhgDIAEoCzIbLmF0cmluaWsucGxheS52MWFscGhhMS5TZWxmEisKBW1vdmVkGAQgAygLMhwuYXRyaW5pay5wbGF5LnYxYWxwaGExLk1vdmVkEg4KBnNpZ2h0cxgFIAEoDSJBCgVTdGVwcxIMCgRsYXN0GAEgASgNEioKBXN0ZXBzGAIgAygLMhsuYXRyaW5pay5wbGF5LnYxYWxwaGExLlN0ZXAiHAoEU3RlcBIJCgF4GAEgASgREgkKAXkYAiABKBEiPwoHVXNlRXhpdBIPCgdhcnJpdmFsGAEgASgNEg0KBWxldmVsGAIgASgREgkKAXgYAyABKBESCQoBeRgEIAEoESJHCgtDb3JyZWN0aW9ucxIMCgR0aW55GAEgASgNEg0KBXNtYWxsGAIgASgNEg0KBWxhcmdlGAMgASgNEgwKBGh1Z2UYBCABKA0igwUKBEl0ZW0SCgoCaWQYASABKA0SDQoFY291bnQYAiABKA0SDAoEbmFtZRgDIAEoCRIOCgZwbHVyYWwYBCABKAkSEgoKZ2l2ZW5fbmFtZRgFIAEoCRIvCgVncm91cBgGIAEoDjIgLmF0cmluaWsucGxheS52MWFscGhhMS5JdGVtR3JvdXASDQoFaW1hZ2UYByABKAkSEQoJYW5pbWF0aW9uGAggASgJEg0KBWdyYW1zGAkgASgNEikKBHdvcm4YCiABKA4yGy5hdHJpbmlrLnBsYXkudjFhbHBoYTEuU2xvdBIpCgRmaXRzGAsgASgOMhsuYXRyaW5pay5wbGF5LnYxYWxwaGExLlNsb3QSKwoDdXNlGAwgASgOMh4uYXRyaW5pay5wbGF5LnYxYWxwaGExLkl0ZW1Vc2USEgoKaWRlbnRpZmllZBgNIAEoCBIXCg9xdWFsaXR5X3BlcmNlbnQYDiABKA0SGQoRY29uZGl0aW9uX3BlcmNlbnQYDyABKA0SEgoKaXNfbWFnaWNhbBgQIAEoCBIwCgVjdXJzZRgRIAEoDjIhLmF0cmluaWsucGxheS52MWFscGhhMS5JdGVtLkN1cnNlEg4KBmlzX2xpdBgSIAEoCBIZChFjYW5ub3RfYmVfZHJvcHBlZBgTIAEoCBITCgtpc191bnVzYWJsZRgUIAEoCBInCgNiYWcYFSABKAsyGi5hdHJpbmlrLnBsYXkudjFhbHBoYTEuQmFnEg4KBmNvcHBlchgWIAEoBCJCCgVDdXJzZRIVChFDVVJTRV9VTlNQRUNJRklFRBAAEhAKDENVUlNFX0NVUlNFRBABEhAKDENVUlNFX0RBTU5FRBACIoUBCgNCYWcSFgoOd2VpZ2h0X3BlcmNlbnQYASABKA0SMgoIb25seV9mb3IYAiABKA4yIC5hdHJpbmlrLnBsYXkudjFhbHBoYTEuSXRlbUdyb3VwEjIKCHVzZWRfZm9yGAMgASgOMiAuYXRyaW5pay5wbGF5LnYxYWxwaGExLkl0ZW1Hcm91cCL1AQoJSW52ZW50b3J5EhAKCGlzX3N0YXJ0GAEgASgIEhAKCGhhc19tb3JlGAIgASgIEioKBWl0ZW1zGAMgAygLMhsuYXRyaW5pay5wbGF5LnYxYWxwaGExLkl0ZW0SDAoEZ29uZRgEIAMoDRIyCgZncm91cHMYBSADKAsyIi5hdHJpbmlrLnBsYXkudjFhbHBoYTEuR3JvdXBXZWlnaHQSKwoFbW9uZXkYBiABKAsyHC5hdHJpbmlrLnBsYXkudjFhbHBoYTEuTW9uZXkSKQoEbG9hZBgHIAEoCzIbLmF0cmluaWsucGxheS52MWFscGhhMS5Mb2FkInkKC0dyb3VwV2VpZ2h0Ei8KBWdyb3VwGAEgASgOMiAuYXRyaW5pay5wbGF5LnYxYWxwaGExLkl0ZW1Hcm91cBIRCgliYWdfc2xvdHMYAiABKA0SDQoFZ3JhbXMYAyABKA0SFwoPZ3JhbXNfd2l0aF9iYWdzGAQgASgNIiYKBU1vbmV5Eg4KBmNvcHBlchgBIAEoBBINCgVncmFtcxgCIAEoDSIqCgRMb2FkEg0KBWdyYW1zGAEgASgNEhMKC2xpbWl0X2dyYW1zGAIgASgNIncKCENvbnRlbnRzEg0KBXRoaW5nGAEgASgNEhAKCGlzX3N0YXJ0GAIgASgIEhAKCGhhc19tb3JlGAMgASgIEioKBWl0ZW1zGAQgAygLMhsuYXRyaW5pay5wbGF5LnYxYWxwaGExLkl0ZW0SDAoEZ29uZRgFIAMoDSIXCgZDbG9zZWQSDQoFdGhpbmcYASABKA0iFwoERG9uZRIPCgdyZXF1ZXN0GAEgASgNIk8KBFRha2USDwoHcmVxdWVzdBgBIAEoDRINCgVjb3VudBgCIAEoDRIPCgV0aGluZxgDIAEoDUgAEg4KBGl0ZW0YBCABKA1IAEIGCgR3aGF0IikKB1Rha2VBbGwSDwoHcmVxdWVzdBgBIAEoDRINCgV0aGluZxgCIAEoDSI0CgREcm9wEg8KB3JlcXVlc3QYASABKA0SDAoEaXRlbRgCIAEoDRINCgVjb3VudBgDIAEoDSIsCglEcm9wTW9uZXkSDwoHcmVxdWVzdBgBIAEoDRIOCgZjb3BwZXIYAiABKAQiMwoDUHV0Eg8KB3JlcXVlc3QYASABKA0SDAoEaXRlbRgCIAEoDRINCgVjb3VudBgDIAEoDSJQCgRXZWFyEg8KB3JlcXVlc3QYASABKA0SDAoEaXRlbRgCIAEoDRIpCgRzbG90GAMgASgOMhsuYXRyaW5pay5wbGF5LnYxYWxwaGExLlNsb3QiKAoHVGFrZU9mZhIPCgdyZXF1ZXN0GAEgASgNEgwKBGl0ZW0YAiABKA0iWAoGVXNlQmFnEg8KB3JlcXVlc3QYASABKA0SDAoEaXRlbRgCIAEoDRIvCgVncm91cBgDIAEoDjIgLmF0cmluaWsucGxheS52MWFscGhhMS5JdGVtR3JvdXAiigEKB1VzZUl0ZW0SDwoHcmVxdWVzdBgBIAEoDRIMCgRpdGVtGAIgASgNEhEKB29uX2l0ZW0YAyABKA1IABISCghvbl90aGluZxgEIAEoDUgAEjMKB29uX3RpbGUYBSABKAsyIC5hdHJpbmlrLnBsYXkudjFhbHBoYTEuVGlsZVBsYWNlSABCBAoCb24iMAoJVGlsZVBsYWNlEg0KBWxldmVsGAEgASgREgkKAXgYAiABKBESCQoBeRgDIAEoESIoCgdFeGFtaW5lEg8KB3JlcXVlc3QYASABKA0SDAoEaXRlbRgCIAEoDSJ9CgtJdGVtRGV0YWlscxIPCgdyZXF1ZXN0GAEgASgNEgwKBGl0ZW0YAiABKA0SEwoLZGVzY3JpcHRpb24YAyABKAkSDgoGY29wcGVyGAQgASgEEioKBWZhY3RzGAUgAygLMhsuYXRyaW5pay5wbGF5LnYxYWxwaGExLkZhY3QiPwoERmFjdBIMCgRuYW1lGAEgASgJEhAKBm51bWJlchgCIAEoEUgAEg4KBHRleHQYAyABKAlIAEIHCgV2YWx1ZSImCgRPcGVuEg8KB3JlcXVlc3QYASABKA0SDQoFdGhpbmcYAiABKA0iFgoFQ2xvc2USDQoFdGhpbmcYASABKA0iNwoHUmVhZGluZxIPCgdyZXF1ZXN0GAEgASgNEg0KBXRpdGxlGAIgASgJEgwKBHRleHQYAyABKAkqoAEKB0ZlYXR1cmUSFwoTRkVBVFVSRV9VTlNQRUNJRklFRBAAEhEKDUZFQVRVUkVfV09STEQQARITCg9GRUFUVVJFX1dBTEtJTkcQAhIXChNGRUFUVVJFX0NPUlJFQ1RJT05TEAMSFgoSRkVBVFVSRV9DSEFSQUNURVJTEAQSEQoNRkVBVFVSRV9JVEVNUxAFIgQIBhAHIgQICBAKIgQICxANKqoCCglJdGVtR3JvdXASGgoWSVRFTV9HUk9VUF9VTlNQRUNJRklFRBAAEhYKEklURU1fR1JPVVBfV0VBUE9OUxABEhcKE0lURU1fR1JPVVBfQ0xPVEhJTkcQAhIYChRJVEVNX0dST1VQX0pFV0VMTEVSWRADEhQKEElURU1fR1JPVVBfTUFHSUMQBBIWChJJVEVNX0dST1VQX1BPVElPTlMQBRITCg9JVEVNX0dST1VQX0ZPT0QQBhIYChRJVEVNX0dST1VQX1ZBTFVBQkxFUxAHEhQKEElURU1fR1JPVVBfQk9PS1MQCBIUChBJVEVNX0dST1VQX1RPT0xTEAkSGAoUSVRFTV9HUk9VUF9NQVRFUklBTFMQChITCg9JVEVNX0dST1VQX0tFWVMQCyrLAgoEU2xvdBIUChBTTE9UX1VOU1BFQ0lGSUVEEAASDwoLU0xPVF9XRUFQT04QARIPCgtTTE9UX1NISUVMRBACEg8KC1NMT1RfUkFOR0VEEAMSEwoPU0xPVF9BTU1VTklUSU9OEAQSDQoJU0xPVF9IRUFEEAUSDQoJU0xPVF9CT0RZEAYSDgoKU0xPVF9DTE9BSxAHEhAKDFNMT1RfQlJBQ0VSUxAIEg4KClNMT1RfSEFORFMQCRINCglTTE9UX0JFTFQQChINCglTTE9UX0xFR1MQCxINCglTTE9UX0ZFRVQQDBINCglTTE9UX05FQ0sQDRITCg9TTE9UX1JJR0hUX1JJTkcQDhISCg5TTE9UX0xFRlRfUklORxAPEg4KClNMT1RfTElHSFQQEBINCglTTE9UX1RPT0wQERIRCg1TTE9UX1RBTElTTUFOEBIqhAEKB0l0ZW1Vc2USGAoUSVRFTV9VU0VfVU5TUEVDSUZJRUQQABIQCgxJVEVNX1VTRV9FQVQQARISCg5JVEVNX1VTRV9EUklOSxACEhEKDUlURU1fVVNFX1JFQUQQAxISCg5JVEVNX1VTRV9MSUdIVBAEEhIKDklURU1fVVNFX09USEVSEAVCR1pFZ2l0aHViLmNvbS9hdHJpbmlrL3Byb3RvY29sL2dlbi9nby9hdHJpbmlrL3BsYXkvdjFhbHBoYTE7cGxheXYxYWxwaGExYgZwcm90bzM");
 
 /**
  * Everything a browser sends. A message without a known member is ignored.
@@ -111,6 +111,78 @@ export type ClientMessage = Message<"atrinik.play.v1alpha1.ClientMessage"> & {
      */
     value: Stay;
     case: "stay";
+  } | {
+    /**
+     * @generated from field: atrinik.play.v1alpha1.Take take = 16;
+     */
+    value: Take;
+    case: "take";
+  } | {
+    /**
+     * @generated from field: atrinik.play.v1alpha1.TakeAll take_all = 17;
+     */
+    value: TakeAll;
+    case: "takeAll";
+  } | {
+    /**
+     * @generated from field: atrinik.play.v1alpha1.Drop drop = 18;
+     */
+    value: Drop;
+    case: "drop";
+  } | {
+    /**
+     * @generated from field: atrinik.play.v1alpha1.DropMoney drop_money = 19;
+     */
+    value: DropMoney;
+    case: "dropMoney";
+  } | {
+    /**
+     * @generated from field: atrinik.play.v1alpha1.Put put = 20;
+     */
+    value: Put;
+    case: "put";
+  } | {
+    /**
+     * @generated from field: atrinik.play.v1alpha1.Wear wear = 21;
+     */
+    value: Wear;
+    case: "wear";
+  } | {
+    /**
+     * @generated from field: atrinik.play.v1alpha1.TakeOff take_off = 22;
+     */
+    value: TakeOff;
+    case: "takeOff";
+  } | {
+    /**
+     * @generated from field: atrinik.play.v1alpha1.UseBag use_bag = 23;
+     */
+    value: UseBag;
+    case: "useBag";
+  } | {
+    /**
+     * @generated from field: atrinik.play.v1alpha1.UseItem use_item = 24;
+     */
+    value: UseItem;
+    case: "useItem";
+  } | {
+    /**
+     * @generated from field: atrinik.play.v1alpha1.Examine examine = 25;
+     */
+    value: Examine;
+    case: "examine";
+  } | {
+    /**
+     * @generated from field: atrinik.play.v1alpha1.Open open = 26;
+     */
+    value: Open;
+    case: "open";
+  } | {
+    /**
+     * @generated from field: atrinik.play.v1alpha1.Close close = 27;
+     */
+    value: Close;
+    case: "close";
   } | { case: undefined; value?: undefined };
 };
 
@@ -214,6 +286,42 @@ export type ServerMessage = Message<"atrinik.play.v1alpha1.ServerMessage"> & {
      */
     value: Saving;
     case: "saving";
+  } | {
+    /**
+     * @generated from field: atrinik.play.v1alpha1.Done done = 16;
+     */
+    value: Done;
+    case: "done";
+  } | {
+    /**
+     * @generated from field: atrinik.play.v1alpha1.Inventory inventory = 17;
+     */
+    value: Inventory;
+    case: "inventory";
+  } | {
+    /**
+     * @generated from field: atrinik.play.v1alpha1.Contents contents = 18;
+     */
+    value: Contents;
+    case: "contents";
+  } | {
+    /**
+     * @generated from field: atrinik.play.v1alpha1.Closed closed = 19;
+     */
+    value: Closed;
+    case: "closed";
+  } | {
+    /**
+     * @generated from field: atrinik.play.v1alpha1.ItemDetails item_details = 20;
+     */
+    value: ItemDetails;
+    case: "itemDetails";
+  } | {
+    /**
+     * @generated from field: atrinik.play.v1alpha1.Reading reading = 21;
+     */
+    value: Reading;
+    case: "reading";
   } | { case: undefined; value?: undefined };
 };
 
@@ -1065,6 +1173,107 @@ export const Refused_Reason = {
    * @generated from enum value: REASON_TOO_MANY_CHARACTERS = 13;
    */
   TOO_MANY_CHARACTERS: 13,
+
+  /**
+   * The item or thing is not there any more, or never was.
+   *
+   * @generated from enum value: REASON_GONE = 20;
+   */
+  GONE: 20,
+
+  /**
+   * Too far away, or something is between.
+   *
+   * @generated from enum value: REASON_OUT_OF_REACH = 21;
+   */
+  OUT_OF_REACH: 21,
+
+  /**
+   * The character carries too much already.
+   *
+   * @generated from enum value: REASON_TOO_HEAVY = 22;
+   */
+  TOO_HEAVY: 22,
+
+  /**
+   * The character has as many stacks as it can have.
+   *
+   * @generated from enum value: REASON_TOO_MANY_ITEMS = 23;
+   */
+  TOO_MANY_ITEMS: 23,
+
+  /**
+   * @generated from enum value: REASON_CANNOT_DROP = 24;
+   */
+  CANNOT_DROP: 24,
+
+  /**
+   * Not at all, or not there.
+   *
+   * @generated from enum value: REASON_CANNOT_WEAR = 25;
+   */
+  CANNOT_WEAR: 25,
+
+  /**
+   * The character's level, or that of the skill, is too low for the item.
+   *
+   * @generated from enum value: REASON_LEVEL_TOO_LOW = 26;
+   */
+  LEVEL_TOO_LOW: 26,
+
+  /**
+   * A curse holds the item that would have to come off.
+   *
+   * @generated from enum value: REASON_CURSED = 27;
+   */
+  CURSED: 27,
+
+  /**
+   * Every bag slot of the group has a bag.
+   *
+   * @generated from enum value: REASON_NO_BAG_SLOT = 28;
+   */
+  NO_BAG_SLOT: 28,
+
+  /**
+   * It is no bag, or not for this group.
+   *
+   * @generated from enum value: REASON_NOT_FOR_GROUP = 29;
+   */
+  NOT_FOR_GROUP: 29,
+
+  /**
+   * The item has no use, or not here, or not on this.
+   *
+   * @generated from enum value: REASON_CANNOT_USE = 30;
+   */
+  CANNOT_USE: 30,
+
+  /**
+   * @generated from enum value: REASON_LOCKED = 31;
+   */
+  LOCKED: 31,
+
+  /**
+   * It had a trap, which has just gone off.
+   *
+   * @generated from enum value: REASON_TRAPPED = 32;
+   */
+  TRAPPED: 32,
+
+  /**
+   * The corpse is for others.
+   *
+   * @generated from enum value: REASON_NOT_YOURS = 33;
+   */
+  NOT_YOURS: 33,
+
+  /**
+   * Nothing can be put in there, or not this.
+   *
+   * @generated from enum value: REASON_CANNOT_PUT = 34;
+   */
+  CANNOT_PUT: 34,
 } as const;
 
 /**
@@ -1449,6 +1658,28 @@ export type Thing = Message<"atrinik.play.v1alpha1.Thing"> & {
    * @generated from field: bool stops_sight = 9;
    */
   stopsSight: boolean;
+
+  /**
+   * This player may try to open it: every chest, and a corpse that is not kept for
+   * others.
+   *
+   * @generated from field: bool opens = 10;
+   */
+  opens: boolean;
+
+  /**
+   * For an item, how many there are in the stack. 0 counts as 1.
+   *
+   * @generated from field: uint32 count = 11;
+   */
+  count: number;
+
+  /**
+   * For an item, how many other stacks lie on the same tile. Open shows them all.
+   *
+   * @generated from field: uint32 others = 12;
+   */
+  others: number;
 };
 
 /**
@@ -1478,6 +1709,23 @@ export const Thing_Kind = {
    * @generated from enum value: KIND_CREATURE = 2;
    */
   CREATURE: 2,
+
+  /**
+   * The newest of the items that lie on a tile.
+   *
+   * @generated from enum value: KIND_ITEM = 3;
+   */
+  ITEM: 3,
+
+  /**
+   * @generated from enum value: KIND_CHEST = 4;
+   */
+  CHEST: 4,
+
+  /**
+   * @generated from enum value: KIND_CORPSE = 5;
+   */
+  CORPSE: 5,
 } as const;
 
 /**
@@ -1827,6 +2075,943 @@ export const CorrectionsSchema: GenMessage<Corrections> = /*@__PURE__*/
   messageDesc(file_atrinik_play_v1alpha1_play, 40);
 
 /**
+ * A stack of equal items. It replaces all that was known under its number.
+ *
+ * @generated from message atrinik.play.v1alpha1.Item
+ */
+export type Item = Message<"atrinik.play.v1alpha1.Item"> & {
+  /**
+   * Given out for this connection, and never again.
+   *
+   * @generated from field: uint32 id = 1;
+   */
+  id: number;
+
+  /**
+   * @generated from field: uint32 count = 2;
+   */
+  count: number;
+
+  /**
+   * Of one, and of several if that differs.
+   *
+   * @generated from field: string name = 3;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string plural = 4;
+   */
+  plural: string;
+
+  /**
+   * What a player has called it.
+   *
+   * @generated from field: string given_name = 5;
+   */
+  givenName: string;
+
+  /**
+   * @generated from field: atrinik.play.v1alpha1.ItemGroup group = 6;
+   */
+  group: ItemGroup;
+
+  /**
+   * The names of its picture and of its animation in the art.
+   *
+   * @generated from field: string image = 7;
+   */
+  image: string;
+
+  /**
+   * @generated from field: string animation = 8;
+   */
+  animation: string;
+
+  /**
+   * Of one, without bags.
+   *
+   * @generated from field: uint32 grams = 9;
+   */
+  grams: number;
+
+  /**
+   * Where it is worn now.
+   *
+   * @generated from field: atrinik.play.v1alpha1.Slot worn = 10;
+   */
+  worn: Slot;
+
+  /**
+   * Where it can be worn. For a ring this is SLOT_RIGHT_RING, and it fits both.
+   *
+   * @generated from field: atrinik.play.v1alpha1.Slot fits = 11;
+   */
+  fits: Slot;
+
+  /**
+   * @generated from field: atrinik.play.v1alpha1.ItemUse use = 12;
+   */
+  use: ItemUse;
+
+  /**
+   * Without this, quality_percent, condition_percent and is_magical are empty.
+   *
+   * @generated from field: bool identified = 13;
+   */
+  identified: boolean;
+
+  /**
+   * @generated from field: uint32 quality_percent = 14;
+   */
+  qualityPercent: number;
+
+  /**
+   * @generated from field: uint32 condition_percent = 15;
+   */
+  conditionPercent: number;
+
+  /**
+   * @generated from field: bool is_magical = 16;
+   */
+  isMagical: boolean;
+
+  /**
+   * As far as the player knows.
+   *
+   * @generated from field: atrinik.play.v1alpha1.Item.Curse curse = 17;
+   */
+  curse: Item_Curse;
+
+  /**
+   * A lamp that burns.
+   *
+   * @generated from field: bool is_lit = 18;
+   */
+  isLit: boolean;
+
+  /**
+   * @generated from field: bool cannot_be_dropped = 19;
+   */
+  cannotBeDropped: boolean;
+
+  /**
+   * The world does not know it any more. It is only kept.
+   *
+   * @generated from field: bool is_unusable = 20;
+   */
+  isUnusable: boolean;
+
+  /**
+   * @generated from field: atrinik.play.v1alpha1.Bag bag = 21;
+   */
+  bag?: Bag | undefined;
+
+  /**
+   * In a chest, in a corpse or on the ground: this is money, and worth so many
+   * copper coins. Money that the player carries is only in Inventory.money.
+   *
+   * @generated from field: uint64 copper = 22;
+   */
+  copper: bigint;
+};
+
+/**
+ * Describes the message atrinik.play.v1alpha1.Item.
+ * Use `create(ItemSchema)` to create a new message.
+ */
+export const ItemSchema: GenMessage<Item> = /*@__PURE__*/
+  messageDesc(file_atrinik_play_v1alpha1_play, 41);
+
+/**
+ * @generated from enum atrinik.play.v1alpha1.Item.Curse
+ */
+export const Item_Curse = {
+  /**
+   * None, or none that the player knows of.
+   *
+   * @generated from enum value: CURSE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED: 0,
+
+  /**
+   * @generated from enum value: CURSE_CURSED = 1;
+   */
+  CURSED: 1,
+
+  /**
+   * Only a stronger spell ends it.
+   *
+   * @generated from enum value: CURSE_DAMNED = 2;
+   */
+  DAMNED: 2,
+} as const;
+
+/**
+ * @generated from enum atrinik.play.v1alpha1.Item.Curse
+ */
+export type Item_Curse = (typeof Item_Curse)[keyof typeof Item_Curse] | UnknownEnum;
+
+/**
+ * Describes the enum atrinik.play.v1alpha1.Item.Curse.
+ */
+export const Item_CurseSchema: GenEnum<Item_Curse> = /*@__PURE__*/
+  enumDesc(file_atrinik_play_v1alpha1_play, 41, 0);
+
+/**
+ * What makes an item a bag.
+ *
+ * @generated from message atrinik.play.v1alpha1.Bag
+ */
+export type Bag = Message<"atrinik.play.v1alpha1.Bag"> & {
+  /**
+   * How much the items of its group still weigh, in percent.
+   *
+   * @generated from field: uint32 weight_percent = 1;
+   */
+  weightPercent: number;
+
+  /**
+   * The only group it is for, or 0 for any.
+   *
+   * @generated from field: atrinik.play.v1alpha1.ItemGroup only_for = 2;
+   */
+  onlyFor: ItemGroup;
+
+  /**
+   * The group whose slot it is in, or 0.
+   *
+   * @generated from field: atrinik.play.v1alpha1.ItemGroup used_for = 3;
+   */
+  usedFor: ItemGroup;
+};
+
+/**
+ * Describes the message atrinik.play.v1alpha1.Bag.
+ * Use `create(BagSchema)` to create a new message.
+ */
+export const BagSchema: GenMessage<Bag> = /*@__PURE__*/
+  messageDesc(file_atrinik_play_v1alpha1_play, 42);
+
+/**
+ * What the player carries and wears, or what has changed about it.
+ *
+ * @generated from message atrinik.play.v1alpha1.Inventory
+ */
+export type Inventory = Message<"atrinik.play.v1alpha1.Inventory"> & {
+  /**
+   * This starts the whole list. Whatever the browser knew no longer counts.
+   *
+   * @generated from field: bool is_start = 1;
+   */
+  isStart: boolean;
+
+  /**
+   * The next Inventory belongs to this one. Show it when all are there.
+   *
+   * @generated from field: bool has_more = 2;
+   */
+  hasMore: boolean;
+
+  /**
+   * New ones, and known ones that are different now.
+   *
+   * @generated from field: repeated atrinik.play.v1alpha1.Item items = 3;
+   */
+  items: Item[];
+
+  /**
+   * Numbers of items that the player does not have any more.
+   *
+   * @generated from field: repeated uint32 gone = 4;
+   */
+  gone: number[];
+
+  /**
+   * The rest is missing if it has not changed.
+   *
+   * @generated from field: repeated atrinik.play.v1alpha1.GroupWeight groups = 5;
+   */
+  groups: GroupWeight[];
+
+  /**
+   * @generated from field: atrinik.play.v1alpha1.Money money = 6;
+   */
+  money?: Money | undefined;
+
+  /**
+   * @generated from field: atrinik.play.v1alpha1.Load load = 7;
+   */
+  load?: Load | undefined;
+};
+
+/**
+ * Describes the message atrinik.play.v1alpha1.Inventory.
+ * Use `create(InventorySchema)` to create a new message.
+ */
+export const InventorySchema: GenMessage<Inventory> = /*@__PURE__*/
+  messageDesc(file_atrinik_play_v1alpha1_play, 43);
+
+/**
+ * @generated from message atrinik.play.v1alpha1.GroupWeight
+ */
+export type GroupWeight = Message<"atrinik.play.v1alpha1.GroupWeight"> & {
+  /**
+   * @generated from field: atrinik.play.v1alpha1.ItemGroup group = 1;
+   */
+  group: ItemGroup;
+
+  /**
+   * How many bags it has room for.
+   *
+   * @generated from field: uint32 bag_slots = 2;
+   */
+  bagSlots: number;
+
+  /**
+   * What is carried in this group and not worn, before and after the bags.
+   *
+   * @generated from field: uint32 grams = 3;
+   */
+  grams: number;
+
+  /**
+   * @generated from field: uint32 grams_with_bags = 4;
+   */
+  gramsWithBags: number;
+};
+
+/**
+ * Describes the message atrinik.play.v1alpha1.GroupWeight.
+ * Use `create(GroupWeightSchema)` to create a new message.
+ */
+export const GroupWeightSchema: GenMessage<GroupWeight> = /*@__PURE__*/
+  messageDesc(file_atrinik_play_v1alpha1_play, 44);
+
+/**
+ * @generated from message atrinik.play.v1alpha1.Money
+ */
+export type Money = Message<"atrinik.play.v1alpha1.Money"> & {
+  /**
+   * @generated from field: uint64 copper = 1;
+   */
+  copper: bigint;
+
+  /**
+   * @generated from field: uint32 grams = 2;
+   */
+  grams: number;
+};
+
+/**
+ * Describes the message atrinik.play.v1alpha1.Money.
+ * Use `create(MoneySchema)` to create a new message.
+ */
+export const MoneySchema: GenMessage<Money> = /*@__PURE__*/
+  messageDesc(file_atrinik_play_v1alpha1_play, 45);
+
+/**
+ * @generated from message atrinik.play.v1alpha1.Load
+ */
+export type Load = Message<"atrinik.play.v1alpha1.Load"> & {
+  /**
+   * All that counts: groups with bags, worn items, the bags themselves and money.
+   *
+   * @generated from field: uint32 grams = 1;
+   */
+  grams: number;
+
+  /**
+   * Above this the character gets slower.
+   *
+   * @generated from field: uint32 limit_grams = 2;
+   */
+  limitGrams: number;
+};
+
+/**
+ * Describes the message atrinik.play.v1alpha1.Load.
+ * Use `create(LoadSchema)` to create a new message.
+ */
+export const LoadSchema: GenMessage<Load> = /*@__PURE__*/
+  messageDesc(file_atrinik_play_v1alpha1_play, 46);
+
+/**
+ * What is in the one thing that the player has open, or what has changed there.
+ *
+ * @generated from message atrinik.play.v1alpha1.Contents
+ */
+export type Contents = Message<"atrinik.play.v1alpha1.Contents"> & {
+  /**
+   * Its number among the things.
+   *
+   * @generated from field: uint32 thing = 1;
+   */
+  thing: number;
+
+  /**
+   * As in Inventory.
+   *
+   * @generated from field: bool is_start = 2;
+   */
+  isStart: boolean;
+
+  /**
+   * @generated from field: bool has_more = 3;
+   */
+  hasMore: boolean;
+
+  /**
+   * @generated from field: repeated atrinik.play.v1alpha1.Item items = 4;
+   */
+  items: Item[];
+
+  /**
+   * @generated from field: repeated uint32 gone = 5;
+   */
+  gone: number[];
+};
+
+/**
+ * Describes the message atrinik.play.v1alpha1.Contents.
+ * Use `create(ContentsSchema)` to create a new message.
+ */
+export const ContentsSchema: GenMessage<Contents> = /*@__PURE__*/
+  messageDesc(file_atrinik_play_v1alpha1_play, 47);
+
+/**
+ * The thing is not open any more, and the numbers of its items have ended.
+ *
+ * @generated from message atrinik.play.v1alpha1.Closed
+ */
+export type Closed = Message<"atrinik.play.v1alpha1.Closed"> & {
+  /**
+   * @generated from field: uint32 thing = 1;
+   */
+  thing: number;
+};
+
+/**
+ * Describes the message atrinik.play.v1alpha1.Closed.
+ * Use `create(ClosedSchema)` to create a new message.
+ */
+export const ClosedSchema: GenMessage<Closed> = /*@__PURE__*/
+  messageDesc(file_atrinik_play_v1alpha1_play, 48);
+
+/**
+ * The request has worked. All changes that it made were sent before.
+ *
+ * @generated from message atrinik.play.v1alpha1.Done
+ */
+export type Done = Message<"atrinik.play.v1alpha1.Done"> & {
+  /**
+   * @generated from field: uint32 request = 1;
+   */
+  request: number;
+};
+
+/**
+ * Describes the message atrinik.play.v1alpha1.Done.
+ * Use `create(DoneSchema)` to create a new message.
+ */
+export const DoneSchema: GenMessage<Done> = /*@__PURE__*/
+  messageDesc(file_atrinik_play_v1alpha1_play, 49);
+
+/**
+ * Takes from the ground or out of the open thing.
+ *
+ * @generated from message atrinik.play.v1alpha1.Take
+ */
+export type Take = Message<"atrinik.play.v1alpha1.Take"> & {
+  /**
+   * @generated from field: uint32 request = 1;
+   */
+  request: number;
+
+  /**
+   * 0, or more than there are, takes them all. This is so in every request.
+   *
+   * @generated from field: uint32 count = 2;
+   */
+  count: number;
+
+  /**
+   * @generated from oneof atrinik.play.v1alpha1.Take.what
+   */
+  what: {
+    /**
+     * An item in sight.
+     *
+     * @generated from field: uint32 thing = 3;
+     */
+    value: number;
+    case: "thing";
+  } | {
+    /**
+     * An item in Contents.
+     *
+     * @generated from field: uint32 item = 4;
+     */
+    value: number;
+    case: "item";
+  } | { case: undefined; value?: undefined };
+};
+
+/**
+ * Describes the message atrinik.play.v1alpha1.Take.
+ * Use `create(TakeSchema)` to create a new message.
+ */
+export const TakeSchema: GenMessage<Take> = /*@__PURE__*/
+  messageDesc(file_atrinik_play_v1alpha1_play, 50);
+
+/**
+ * Takes as much out of the open thing as the player can carry.
+ *
+ * @generated from message atrinik.play.v1alpha1.TakeAll
+ */
+export type TakeAll = Message<"atrinik.play.v1alpha1.TakeAll"> & {
+  /**
+   * @generated from field: uint32 request = 1;
+   */
+  request: number;
+
+  /**
+   * @generated from field: uint32 thing = 2;
+   */
+  thing: number;
+};
+
+/**
+ * Describes the message atrinik.play.v1alpha1.TakeAll.
+ * Use `create(TakeAllSchema)` to create a new message.
+ */
+export const TakeAllSchema: GenMessage<TakeAll> = /*@__PURE__*/
+  messageDesc(file_atrinik_play_v1alpha1_play, 51);
+
+/**
+ * Lays something down where the player stands.
+ *
+ * @generated from message atrinik.play.v1alpha1.Drop
+ */
+export type Drop = Message<"atrinik.play.v1alpha1.Drop"> & {
+  /**
+   * @generated from field: uint32 request = 1;
+   */
+  request: number;
+
+  /**
+   * @generated from field: uint32 item = 2;
+   */
+  item: number;
+
+  /**
+   * @generated from field: uint32 count = 3;
+   */
+  count: number;
+};
+
+/**
+ * Describes the message atrinik.play.v1alpha1.Drop.
+ * Use `create(DropSchema)` to create a new message.
+ */
+export const DropSchema: GenMessage<Drop> = /*@__PURE__*/
+  messageDesc(file_atrinik_play_v1alpha1_play, 52);
+
+/**
+ * @generated from message atrinik.play.v1alpha1.DropMoney
+ */
+export type DropMoney = Message<"atrinik.play.v1alpha1.DropMoney"> & {
+  /**
+   * @generated from field: uint32 request = 1;
+   */
+  request: number;
+
+  /**
+   * @generated from field: uint64 copper = 2;
+   */
+  copper: bigint;
+};
+
+/**
+ * Describes the message atrinik.play.v1alpha1.DropMoney.
+ * Use `create(DropMoneySchema)` to create a new message.
+ */
+export const DropMoneySchema: GenMessage<DropMoney> = /*@__PURE__*/
+  messageDesc(file_atrinik_play_v1alpha1_play, 53);
+
+/**
+ * Puts something into the open thing.
+ *
+ * @generated from message atrinik.play.v1alpha1.Put
+ */
+export type Put = Message<"atrinik.play.v1alpha1.Put"> & {
+  /**
+   * @generated from field: uint32 request = 1;
+   */
+  request: number;
+
+  /**
+   * @generated from field: uint32 item = 2;
+   */
+  item: number;
+
+  /**
+   * @generated from field: uint32 count = 3;
+   */
+  count: number;
+};
+
+/**
+ * Describes the message atrinik.play.v1alpha1.Put.
+ * Use `create(PutSchema)` to create a new message.
+ */
+export const PutSchema: GenMessage<Put> = /*@__PURE__*/
+  messageDesc(file_atrinik_play_v1alpha1_play, 54);
+
+/**
+ * Puts an item on. Whatever is in its place comes off.
+ *
+ * @generated from message atrinik.play.v1alpha1.Wear
+ */
+export type Wear = Message<"atrinik.play.v1alpha1.Wear"> & {
+  /**
+   * @generated from field: uint32 request = 1;
+   */
+  request: number;
+
+  /**
+   * @generated from field: uint32 item = 2;
+   */
+  item: number;
+
+  /**
+   * Which of several places, or 0.
+   *
+   * @generated from field: atrinik.play.v1alpha1.Slot slot = 3;
+   */
+  slot: Slot;
+};
+
+/**
+ * Describes the message atrinik.play.v1alpha1.Wear.
+ * Use `create(WearSchema)` to create a new message.
+ */
+export const WearSchema: GenMessage<Wear> = /*@__PURE__*/
+  messageDesc(file_atrinik_play_v1alpha1_play, 55);
+
+/**
+ * Takes an item off, or a bag out of its slot.
+ *
+ * @generated from message atrinik.play.v1alpha1.TakeOff
+ */
+export type TakeOff = Message<"atrinik.play.v1alpha1.TakeOff"> & {
+  /**
+   * @generated from field: uint32 request = 1;
+   */
+  request: number;
+
+  /**
+   * @generated from field: uint32 item = 2;
+   */
+  item: number;
+};
+
+/**
+ * Describes the message atrinik.play.v1alpha1.TakeOff.
+ * Use `create(TakeOffSchema)` to create a new message.
+ */
+export const TakeOffSchema: GenMessage<TakeOff> = /*@__PURE__*/
+  messageDesc(file_atrinik_play_v1alpha1_play, 56);
+
+/**
+ * Puts a bag into a free slot of a group.
+ *
+ * @generated from message atrinik.play.v1alpha1.UseBag
+ */
+export type UseBag = Message<"atrinik.play.v1alpha1.UseBag"> & {
+  /**
+   * @generated from field: uint32 request = 1;
+   */
+  request: number;
+
+  /**
+   * @generated from field: uint32 item = 2;
+   */
+  item: number;
+
+  /**
+   * @generated from field: atrinik.play.v1alpha1.ItemGroup group = 3;
+   */
+  group: ItemGroup;
+};
+
+/**
+ * Describes the message atrinik.play.v1alpha1.UseBag.
+ * Use `create(UseBagSchema)` to create a new message.
+ */
+export const UseBagSchema: GenMessage<UseBag> = /*@__PURE__*/
+  messageDesc(file_atrinik_play_v1alpha1_play, 57);
+
+/**
+ * @generated from message atrinik.play.v1alpha1.UseItem
+ */
+export type UseItem = Message<"atrinik.play.v1alpha1.UseItem"> & {
+  /**
+   * @generated from field: uint32 request = 1;
+   */
+  request: number;
+
+  /**
+   * @generated from field: uint32 item = 2;
+   */
+  item: number;
+
+  /**
+   * What to use it on. Without it, the item is used by itself.
+   *
+   * @generated from oneof atrinik.play.v1alpha1.UseItem.on
+   */
+  on: {
+    /**
+     * @generated from field: uint32 on_item = 3;
+     */
+    value: number;
+    case: "onItem";
+  } | {
+    /**
+     * @generated from field: uint32 on_thing = 4;
+     */
+    value: number;
+    case: "onThing";
+  } | {
+    /**
+     * @generated from field: atrinik.play.v1alpha1.TilePlace on_tile = 5;
+     */
+    value: TilePlace;
+    case: "onTile";
+  } | { case: undefined; value?: undefined };
+};
+
+/**
+ * Describes the message atrinik.play.v1alpha1.UseItem.
+ * Use `create(UseItemSchema)` to create a new message.
+ */
+export const UseItemSchema: GenMessage<UseItem> = /*@__PURE__*/
+  messageDesc(file_atrinik_play_v1alpha1_play, 58);
+
+/**
+ * A tile on the plane of the last Arrived.
+ *
+ * @generated from message atrinik.play.v1alpha1.TilePlace
+ */
+export type TilePlace = Message<"atrinik.play.v1alpha1.TilePlace"> & {
+  /**
+   * @generated from field: sint32 level = 1;
+   */
+  level: number;
+
+  /**
+   * In whole tiles.
+   *
+   * @generated from field: sint32 x = 2;
+   */
+  x: number;
+
+  /**
+   * @generated from field: sint32 y = 3;
+   */
+  y: number;
+};
+
+/**
+ * Describes the message atrinik.play.v1alpha1.TilePlace.
+ * Use `create(TilePlaceSchema)` to create a new message.
+ */
+export const TilePlaceSchema: GenMessage<TilePlace> = /*@__PURE__*/
+  messageDesc(file_atrinik_play_v1alpha1_play, 59);
+
+/**
+ * Asks for all that the player can know about an item that is carried or in the
+ * open thing. The answer is ItemDetails or Refused.
+ *
+ * @generated from message atrinik.play.v1alpha1.Examine
+ */
+export type Examine = Message<"atrinik.play.v1alpha1.Examine"> & {
+  /**
+   * @generated from field: uint32 request = 1;
+   */
+  request: number;
+
+  /**
+   * @generated from field: uint32 item = 2;
+   */
+  item: number;
+};
+
+/**
+ * Describes the message atrinik.play.v1alpha1.Examine.
+ * Use `create(ExamineSchema)` to create a new message.
+ */
+export const ExamineSchema: GenMessage<Examine> = /*@__PURE__*/
+  messageDesc(file_atrinik_play_v1alpha1_play, 60);
+
+/**
+ * @generated from message atrinik.play.v1alpha1.ItemDetails
+ */
+export type ItemDetails = Message<"atrinik.play.v1alpha1.ItemDetails"> & {
+  /**
+   * @generated from field: uint32 request = 1;
+   */
+  request: number;
+
+  /**
+   * @generated from field: uint32 item = 2;
+   */
+  item: number;
+
+  /**
+   * From the world.
+   *
+   * @generated from field: string description = 3;
+   */
+  description: string;
+
+  /**
+   * What one is worth in copper. If the item is not identified, that of its plain
+   * kind.
+   *
+   * @generated from field: uint64 copper = 4;
+   */
+  copper: bigint;
+
+  /**
+   * In the order in which to show them.
+   *
+   * @generated from field: repeated atrinik.play.v1alpha1.Fact facts = 5;
+   */
+  facts: Fact[];
+};
+
+/**
+ * Describes the message atrinik.play.v1alpha1.ItemDetails.
+ * Use `create(ItemDetailsSchema)` to create a new message.
+ */
+export const ItemDetailsSchema: GenMessage<ItemDetails> = /*@__PURE__*/
+  messageDesc(file_atrinik_play_v1alpha1_play, 61);
+
+/**
+ * @generated from message atrinik.play.v1alpha1.Fact
+ */
+export type Fact = Message<"atrinik.play.v1alpha1.Fact"> & {
+  /**
+   * Such as "protection.fire", from the world.
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * @generated from oneof atrinik.play.v1alpha1.Fact.value
+   */
+  value: {
+    /**
+     * In thousandths.
+     *
+     * @generated from field: sint32 number = 2;
+     */
+    value: number;
+    case: "number";
+  } | {
+    /**
+     * @generated from field: string text = 3;
+     */
+    value: string;
+    case: "text";
+  } | { case: undefined; value?: undefined };
+};
+
+/**
+ * Describes the message atrinik.play.v1alpha1.Fact.
+ * Use `create(FactSchema)` to create a new message.
+ */
+export const FactSchema: GenMessage<Fact> = /*@__PURE__*/
+  messageDesc(file_atrinik_play_v1alpha1_play, 62);
+
+/**
+ * Opens a chest, a corpse, or the items on a tile. What was open closes.
+ *
+ * @generated from message atrinik.play.v1alpha1.Open
+ */
+export type Open = Message<"atrinik.play.v1alpha1.Open"> & {
+  /**
+   * @generated from field: uint32 request = 1;
+   */
+  request: number;
+
+  /**
+   * Its number among the things.
+   *
+   * @generated from field: uint32 thing = 2;
+   */
+  thing: number;
+};
+
+/**
+ * Describes the message atrinik.play.v1alpha1.Open.
+ * Use `create(OpenSchema)` to create a new message.
+ */
+export const OpenSchema: GenMessage<Open> = /*@__PURE__*/
+  messageDesc(file_atrinik_play_v1alpha1_play, 63);
+
+/**
+ * Closes it again. There is no answer.
+ *
+ * @generated from message atrinik.play.v1alpha1.Close
+ */
+export type Close = Message<"atrinik.play.v1alpha1.Close"> & {
+  /**
+   * @generated from field: uint32 thing = 1;
+   */
+  thing: number;
+};
+
+/**
+ * Describes the message atrinik.play.v1alpha1.Close.
+ * Use `create(CloseSchema)` to create a new message.
+ */
+export const CloseSchema: GenMessage<Close> = /*@__PURE__*/
+  messageDesc(file_atrinik_play_v1alpha1_play, 64);
+
+/**
+ * What a book or scroll says that the player reads. Done follows.
+ *
+ * @generated from message atrinik.play.v1alpha1.Reading
+ */
+export type Reading = Message<"atrinik.play.v1alpha1.Reading"> & {
+  /**
+   * @generated from field: uint32 request = 1;
+   */
+  request: number;
+
+  /**
+   * @generated from field: string title = 2;
+   */
+  title: string;
+
+  /**
+   * @generated from field: string text = 3;
+   */
+  text: string;
+};
+
+/**
+ * Describes the message atrinik.play.v1alpha1.Reading.
+ * Use `create(ReadingSchema)` to create a new message.
+ */
+export const ReadingSchema: GenMessage<Reading> = /*@__PURE__*/
+  messageDesc(file_atrinik_play_v1alpha1_play, 65);
+
+/**
  * Something that not every browser or server knows. Whatever both sides must
  * know to understand a message gets a number here. A number is never reused.
  *
@@ -1866,6 +3051,13 @@ export const Feature = {
    * @generated from enum value: FEATURE_CHARACTERS = 4;
    */
   CHARACTERS: 4,
+
+  /**
+   * Items: carried, worn, on the ground, in chests and corpses.
+   *
+   * @generated from enum value: FEATURE_ITEMS = 5;
+   */
+  ITEMS: 5,
 } as const;
 
 /**
@@ -1881,4 +3073,261 @@ export type Feature = (typeof Feature)[keyof typeof Feature] | UnknownEnum;
  */
 export const FeatureSchema: GenEnum<Feature> = /*@__PURE__*/
   enumDesc(file_atrinik_play_v1alpha1_play, 0);
+
+/**
+ * What an item is used as. The inventory shows a part for each.
+ *
+ * @generated from enum atrinik.play.v1alpha1.ItemGroup
+ */
+export const ItemGroup = {
+  /**
+   * @generated from enum value: ITEM_GROUP_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED: 0,
+
+  /**
+   * @generated from enum value: ITEM_GROUP_WEAPONS = 1;
+   */
+  WEAPONS: 1,
+
+  /**
+   * @generated from enum value: ITEM_GROUP_CLOTHING = 2;
+   */
+  CLOTHING: 2,
+
+  /**
+   * @generated from enum value: ITEM_GROUP_JEWELLERY = 3;
+   */
+  JEWELLERY: 3,
+
+  /**
+   * @generated from enum value: ITEM_GROUP_MAGIC = 4;
+   */
+  MAGIC: 4,
+
+  /**
+   * @generated from enum value: ITEM_GROUP_POTIONS = 5;
+   */
+  POTIONS: 5,
+
+  /**
+   * @generated from enum value: ITEM_GROUP_FOOD = 6;
+   */
+  FOOD: 6,
+
+  /**
+   * @generated from enum value: ITEM_GROUP_VALUABLES = 7;
+   */
+  VALUABLES: 7,
+
+  /**
+   * @generated from enum value: ITEM_GROUP_BOOKS = 8;
+   */
+  BOOKS: 8,
+
+  /**
+   * @generated from enum value: ITEM_GROUP_TOOLS = 9;
+   */
+  TOOLS: 9,
+
+  /**
+   * Materials and other things.
+   *
+   * @generated from enum value: ITEM_GROUP_MATERIALS = 10;
+   */
+  MATERIALS: 10,
+
+  /**
+   * Keys and quest items, which weigh nothing.
+   *
+   * @generated from enum value: ITEM_GROUP_KEYS = 11;
+   */
+  KEYS: 11,
+} as const;
+
+/**
+ * What an item is used as. The inventory shows a part for each.
+ *
+ * @generated from enum atrinik.play.v1alpha1.ItemGroup
+ */
+export type ItemGroup = (typeof ItemGroup)[keyof typeof ItemGroup] | UnknownEnum;
+
+/**
+ * Describes the enum atrinik.play.v1alpha1.ItemGroup.
+ */
+export const ItemGroupSchema: GenEnum<ItemGroup> = /*@__PURE__*/
+  enumDesc(file_atrinik_play_v1alpha1_play, 1);
+
+/**
+ * Where an item is worn. A place holds one, except that for talismans.
+ *
+ * @generated from enum atrinik.play.v1alpha1.Slot
+ */
+export const Slot = {
+  /**
+   * @generated from enum value: SLOT_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED: 0,
+
+  /**
+   * @generated from enum value: SLOT_WEAPON = 1;
+   */
+  WEAPON: 1,
+
+  /**
+   * @generated from enum value: SLOT_SHIELD = 2;
+   */
+  SHIELD: 2,
+
+  /**
+   * Bows, wands, rods and what is thrown.
+   *
+   * @generated from enum value: SLOT_RANGED = 3;
+   */
+  RANGED: 3,
+
+  /**
+   * @generated from enum value: SLOT_AMMUNITION = 4;
+   */
+  AMMUNITION: 4,
+
+  /**
+   * @generated from enum value: SLOT_HEAD = 5;
+   */
+  HEAD: 5,
+
+  /**
+   * @generated from enum value: SLOT_BODY = 6;
+   */
+  BODY: 6,
+
+  /**
+   * @generated from enum value: SLOT_CLOAK = 7;
+   */
+  CLOAK: 7,
+
+  /**
+   * @generated from enum value: SLOT_BRACERS = 8;
+   */
+  BRACERS: 8,
+
+  /**
+   * @generated from enum value: SLOT_HANDS = 9;
+   */
+  HANDS: 9,
+
+  /**
+   * @generated from enum value: SLOT_BELT = 10;
+   */
+  BELT: 10,
+
+  /**
+   * @generated from enum value: SLOT_LEGS = 11;
+   */
+  LEGS: 11,
+
+  /**
+   * @generated from enum value: SLOT_FEET = 12;
+   */
+  FEET: 12,
+
+  /**
+   * @generated from enum value: SLOT_NECK = 13;
+   */
+  NECK: 13,
+
+  /**
+   * @generated from enum value: SLOT_RIGHT_RING = 14;
+   */
+  RIGHT_RING: 14,
+
+  /**
+   * @generated from enum value: SLOT_LEFT_RING = 15;
+   */
+  LEFT_RING: 15,
+
+  /**
+   * @generated from enum value: SLOT_LIGHT = 16;
+   */
+  LIGHT: 16,
+
+  /**
+   * @generated from enum value: SLOT_TOOL = 17;
+   */
+  TOOL: 17,
+
+  /**
+   * @generated from enum value: SLOT_TALISMAN = 18;
+   */
+  TALISMAN: 18,
+} as const;
+
+/**
+ * Where an item is worn. A place holds one, except that for talismans.
+ *
+ * @generated from enum atrinik.play.v1alpha1.Slot
+ */
+export type Slot = (typeof Slot)[keyof typeof Slot] | UnknownEnum;
+
+/**
+ * Describes the enum atrinik.play.v1alpha1.Slot.
+ */
+export const SlotSchema: GenEnum<Slot> = /*@__PURE__*/
+  enumDesc(file_atrinik_play_v1alpha1_play, 2);
+
+/**
+ * What UseItem does with an item, for the word on the button.
+ *
+ * @generated from enum atrinik.play.v1alpha1.ItemUse
+ */
+export const ItemUse = {
+  /**
+   * UseItem does nothing with it by itself.
+   *
+   * @generated from enum value: ITEM_USE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED: 0,
+
+  /**
+   * @generated from enum value: ITEM_USE_EAT = 1;
+   */
+  EAT: 1,
+
+  /**
+   * @generated from enum value: ITEM_USE_DRINK = 2;
+   */
+  DRINK: 2,
+
+  /**
+   * @generated from enum value: ITEM_USE_READ = 3;
+   */
+  READ: 3,
+
+  /**
+   * Also puts it out again.
+   *
+   * @generated from enum value: ITEM_USE_LIGHT = 4;
+   */
+  LIGHT: 4,
+
+  /**
+   * Anything else.
+   *
+   * @generated from enum value: ITEM_USE_OTHER = 5;
+   */
+  OTHER: 5,
+} as const;
+
+/**
+ * What UseItem does with an item, for the word on the button.
+ *
+ * @generated from enum atrinik.play.v1alpha1.ItemUse
+ */
+export type ItemUse = (typeof ItemUse)[keyof typeof ItemUse] | UnknownEnum;
+
+/**
+ * Describes the enum atrinik.play.v1alpha1.ItemUse.
+ */
+export const ItemUseSchema: GenEnum<ItemUse> = /*@__PURE__*/
+  enumDesc(file_atrinik_play_v1alpha1_play, 3);
 
