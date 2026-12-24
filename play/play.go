@@ -25,6 +25,7 @@ const (
 	MaximumFeatures      = 64
 	MaximumNameBytes     = 64
 	MaximumPasswordBytes = 256
+	MaximumInviteBytes   = 64
 	TokenBytes           = 32
 	MaximumSeconds       = 3600
 
@@ -200,6 +201,30 @@ func checkClient(message *playv1alpha1.ClientMessage) error {
 		return checkUseExit(kind.UseExit)
 	case *playv1alpha1.ClientMessage_Corrections:
 		return checkCorrections(kind.Corrections)
+	case *playv1alpha1.ClientMessage_Register:
+		return first(
+			checkRange("invite bytes", len(kind.Register.GetInvite()), 1, MaximumInviteBytes),
+			checkRange("name bytes", len(kind.Register.GetName()), 1, MaximumNameBytes),
+			checkRange("password bytes", len(kind.Register.GetPassword()), 1, MaximumPasswordBytes),
+		)
+	case *playv1alpha1.ClientMessage_MakeCharacter:
+		return first(
+			checkNumber("request", kind.MakeCharacter.GetRequest()),
+			checkRange("name bytes", len(kind.MakeCharacter.GetName()), 1, MaximumNameBytes),
+			checkNumber("look", kind.MakeCharacter.GetLook()),
+		)
+	case *playv1alpha1.ClientMessage_NameCharacter:
+		return first(
+			checkNumber("request", kind.NameCharacter.GetRequest()),
+			checkNumber("character", kind.NameCharacter.GetCharacter()),
+			checkRange("name bytes", len(kind.NameCharacter.GetName()), 1, MaximumNameBytes),
+		)
+	case *playv1alpha1.ClientMessage_Enter:
+		return first(checkNumber("request", kind.Enter.GetRequest()), checkNumber("character", kind.Enter.GetCharacter()))
+	case *playv1alpha1.ClientMessage_Leave:
+		return checkNumber("request", kind.Leave.GetRequest())
+	case *playv1alpha1.ClientMessage_Stay:
+		return checkNumber("request", kind.Stay.GetRequest())
 	}
 	return nil
 }
@@ -238,6 +263,18 @@ func checkServer(message *playv1alpha1.ServerMessage) error {
 		return checkSight(kind.Sight)
 	case *playv1alpha1.ServerMessage_Positions:
 		return checkPositions(kind.Positions)
+	case *playv1alpha1.ServerMessage_Characters:
+		return checkCharacters(kind.Characters)
+	case *playv1alpha1.ServerMessage_Refused:
+		return first(
+			checkNumber("request", kind.Refused.GetRequest()),
+			checkRange("retry_seconds", int(kind.Refused.GetRetrySeconds()), 0, MaximumSeconds),
+		)
+	case *playv1alpha1.ServerMessage_Leaving:
+		return first(
+			checkNumber("request", kind.Leaving.GetRequest()),
+			checkRange("seconds", int(kind.Leaving.GetSeconds()), 1, MaximumSeconds),
+		)
 	}
 	return nil
 }

@@ -8,10 +8,12 @@ import { create, fromBinary, toBinary } from '@bufbuild/protobuf';
 import type { DescMessage, MessageInitShape, MessageShape } from '@bufbuild/protobuf';
 import { ClientMessageSchema, ServerMessageSchema } from './gen/atrinik/play/v1alpha1/play_pb.ts';
 import type { ClientMessage, Feature, ServerMessage } from './gen/atrinik/play/v1alpha1/play_pb.ts';
-import { PlayMessageError, checkRange, checkText } from './check.ts';
+import { checkCharacters } from './characters.ts';
+import { PlayMessageError, checkNumber, checkRange, checkText } from './check.ts';
 import { MAXIMUM_LATEST_BYTES, checkArrived, checkCorrections, checkPieces, checkPlace, checkPositions, checkSight, checkSteps, checkUseExit } from './world.ts';
 
 export * from './gen/atrinik/play/v1alpha1/play_pb.ts';
+export { MAXIMUM_CHARACTERS, MAXIMUM_CHARACTER_NAME_BYTES, MAXIMUM_LOOKS, isCharacterName } from './characters.ts';
 export { PlayMessageError } from './check.ts';
 export type { PlayMessageProblem } from './check.ts';
 export {
@@ -40,6 +42,7 @@ export const MAXIMUM_SERVER_MESSAGE_BYTES = 64 << 10;
 export const MAXIMUM_FEATURES = 64;
 export const MAXIMUM_NAME_BYTES = 64;
 export const MAXIMUM_PASSWORD_BYTES = 256;
+export const MAXIMUM_INVITE_BYTES = 64;
 export const TOKEN_BYTES = 32;
 export const MAXIMUM_SECONDS = 3600;
 
@@ -132,6 +135,24 @@ function checkClient({ message }: ClientMessage): void {
       return checkUseExit(message.value);
     case 'corrections':
       return checkCorrections(message.value);
+    case 'register':
+      checkText('invite', message.value.invite, 1, MAXIMUM_INVITE_BYTES);
+      checkText('name', message.value.name, 1, MAXIMUM_NAME_BYTES);
+      return checkText('password', message.value.password, 1, MAXIMUM_PASSWORD_BYTES);
+    case 'makeCharacter':
+      checkNumber('request', message.value.request);
+      checkText('name', message.value.name, 1, MAXIMUM_NAME_BYTES);
+      return checkNumber('look', message.value.look);
+    case 'nameCharacter':
+      checkNumber('request', message.value.request);
+      checkNumber('character', message.value.character);
+      return checkText('name', message.value.name, 1, MAXIMUM_NAME_BYTES);
+    case 'enter':
+      checkNumber('request', message.value.request);
+      return checkNumber('character', message.value.character);
+    case 'leave':
+    case 'stay':
+      return checkNumber('request', message.value.request);
   }
 }
 
@@ -161,6 +182,14 @@ function checkServer({ message }: ServerMessage): void {
       return checkSight(message.value);
     case 'positions':
       return checkPositions(message.value);
+    case 'characters':
+      return checkCharacters(message.value);
+    case 'refused':
+      checkNumber('request', message.value.request);
+      return checkRange('retry_seconds', message.value.retrySeconds, 0, MAXIMUM_SECONDS);
+    case 'leaving':
+      checkNumber('request', message.value.request);
+      return checkRange('seconds', message.value.seconds, 1, MAXIMUM_SECONDS);
   }
 }
 

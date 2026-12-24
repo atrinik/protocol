@@ -16,7 +16,7 @@ import type { Message, UnknownEnum } from "@bufbuild/protobuf";
  * Describes the file atrinik/play/v1alpha1/play.proto.
  */
 export const file_atrinik_play_v1alpha1_play: GenFile = /*@__PURE__*/
-  fileDesc("CiBhdHJpbmlrL3BsYXkvdjFhbHBoYTEvcGxheS5wcm90bxIVYXRyaW5pay5wbGF5LnYxYWxwaGExIrwDCg1DbGllbnRNZXNzYWdlEjMKBWhlbGxvGAEgASgLMiIuYXRyaW5pay5wbGF5LnYxYWxwaGExLkNsaWVudEhlbGxvSAASLQoFbG9naW4YAiABKAsyHC5hdHJpbmlrLnBsYXkudjFhbHBoYTEuTG9naW5IABIvCgZyZXN1bWUYAyABKAsyHS5hdHJpbmlrLnBsYXkudjFhbHBoYTEuUmVzdW1lSAASPgoOdG9rZW5fcmVjZWl2ZWQYBCABKAsyJC5hdHJpbmlrLnBsYXkudjFhbHBoYTEuVG9rZW5SZWNlaXZlZEgAEi0KBWFsaXZlGAUgASgLMhwuYXRyaW5pay5wbGF5LnYxYWxwaGExLkFsaXZlSAASLQoFc3RlcHMYBiABKAsyHC5hdHJpbmlrLnBsYXkudjFhbHBoYTEuU3RlcHNIABIyCgh1c2VfZXhpdBgHIAEoCzIeLmF0cmluaWsucGxheS52MWFscGhhMS5Vc2VFeGl0SAASOQoLY29ycmVjdGlvbnMYCCABKAsyIi5hdHJpbmlrLnBsYXkudjFhbHBoYTEuQ29ycmVjdGlvbnNIAEIJCgdtZXNzYWdlIqkECg1TZXJ2ZXJNZXNzYWdlEjMKBWhlbGxvGAEgASgLMiIuYXRyaW5pay5wbGF5LnYxYWxwaGExLlNlcnZlckhlbGxvSAASNAoJbG9nZ2VkX2luGAIgASgLMh8uYXRyaW5pay5wbGF5LnYxYWxwaGExLkxvZ2dlZEluSAASPAoNbG9naW5fcmVmdXNlZBgDIAEoCzIjLmF0cmluaWsucGxheS52MWFscGhhMS5Mb2dpblJlZnVzZWRIABI4CgthbGl2ZV9jaGVjaxgEIAEoCzIhLmF0cmluaWsucGxheS52MWFscGhhMS5BbGl2ZUNoZWNrSAASMQoHZ29vZGJ5ZRgFIAEoCzIeLmF0cmluaWsucGxheS52MWFscGhhMS5Hb29kYnllSAASMQoHYXJyaXZlZBgGIAEoCzIeLmF0cmluaWsucGxheS52MWFscGhhMS5BcnJpdmVkSAASLQoFcGxhY2UYByABKAsyHC5hdHJpbmlrLnBsYXkudjFhbHBoYTEuUGxhY2VIABIvCgZwaWVjZXMYCCABKAsyHS5hdHJpbmlrLnBsYXkudjFhbHBoYTEuUGllY2VzSAASLQoFc2lnaHQYCSABKAsyHC5hdHJpbmlrLnBsYXkudjFhbHBoYTEuU2lnaHRIABI1Cglwb3NpdGlvbnMYCiABKAsyIC5hdHJpbmlrLnBsYXkudjFhbHBoYTEuUG9zaXRpb25zSABCCQoHbWVzc2FnZSI/CgtDbGllbnRIZWxsbxIwCghmZWF0dXJlcxgBIAMoDjIeLmF0cmluaWsucGxheS52MWFscGhhMS5GZWF0dXJlIm4KC1NlcnZlckhlbGxvEjAKCGZlYXR1cmVzGAEgAygOMh4uYXRyaW5pay5wbGF5LnYxYWxwaGExLkZlYXR1cmUSLQoGbGltaXRzGAIgASgLMh0uYXRyaW5pay5wbGF5LnYxYWxwaGExLkxpbWl0cyJrCgZMaW1pdHMSGQoRbWF4X21lc3NhZ2VfYnl0ZXMYASABKA0SFQoNbG9naW5fc2Vjb25kcxgCIAEoDRIXCg9zaWxlbmNlX3NlY29uZHMYAyABKA0SFgoOcmVzdW1lX3NlY29uZHMYBCABKA0iJwoFTG9naW4SDAoEbmFtZRgBIAEoCRIQCghwYXNzd29yZBgCIAEoCSIXCgZSZXN1bWUSDQoFdG9rZW4YASABKAwiGQoITG9nZ2VkSW4SDQoFdG9rZW4YASABKAwiDwoNVG9rZW5SZWNlaXZlZCLcAQoMTG9naW5SZWZ1c2VkEjoKBnJlYXNvbhgBIAEoDjIqLmF0cmluaWsucGxheS52MWFscGhhMS5Mb2dpblJlZnVzZWQuUmVhc29uEhUKDXJldHJ5X3NlY29uZHMYAiABKA0ieQoGUmVhc29uEhYKElJFQVNPTl9VTlNQRUNJRklFRBAAEiEKHVJFQVNPTl9XUk9OR19OQU1FX09SX1BBU1NXT1JEEAESHAoYUkVBU09OX1RPT19NQU5ZX0FUVEVNUFRTEAISFgoSUkVBU09OX1RPS0VOX0VOREVEEAMiHAoKQWxpdmVDaGVjaxIOCgZudW1iZXIYASABKA0iFwoFQWxpdmUSDgoGbnVtYmVyGAEgASgNItICCgdHb29kYnllEjUKBnJlYXNvbhgBIAEoDjIlLmF0cmluaWsucGxheS52MWFscGhhMS5Hb29kYnllLlJlYXNvbhI4ChBtaXNzaW5nX2ZlYXR1cmVzGAIgAygOMh4uYXRyaW5pay5wbGF5LnYxYWxwaGExLkZlYXR1cmUi1QEKBlJlYXNvbhIWChJSRUFTT05fVU5TUEVDSUZJRUQQABIaChZSRUFTT05fRkVBVFVSRV9NSVNTSU5HEAESFQoRUkVBU09OX1RBS0VOX09WRVIQAhIYChRSRUFTT05fU0hVVFRJTkdfRE9XThADEhYKElJFQVNPTl9TRVJWRVJfRlVMTBAEEhgKFFJFQVNPTl9MT0dJTl9USU1FT1VUEAUSFgoSUkVBU09OX0JBRF9NRVNTQUdFEAYSHAoYUkVBU09OX1RPT19NQU5ZX01FU1NBR0VTEAciRQoIUG9zaXRpb24SDQoFbGV2ZWwYASABKBESCQoBeBgCIAEoERIJCgF5GAMgASgREhQKDGFib3ZlX2dyb3VuZBgEIAEoESK4AQoHQXJyaXZlZBIMCgR0aWNrGAEgASgNEg8KB2Fycml2YWwYAiABKA0SDQoFcGxhbmUYAyABKAkSEwoLY2h1bmtfdGlsZXMYBCABKA0SDgoGb3duX2lkGAUgASgNEikKBHNlbGYYBiABKAsyGy5hdHJpbmlrLnBsYXkudjFhbHBoYTEuU2VsZhIvCgd3YWxraW5nGAcgASgLMh4uYXRyaW5pay5wbGF5LnYxYWxwaGExLldhbGtpbmciTAoEU2VsZhIRCglsYXN0X3N0ZXAYASABKA0SMQoIcG9zaXRpb24YAiABKAsyHy5hdHJpbmlrLnBsYXkudjFhbHBoYTEuUG9zaXRpb24iUQoHV2Fsa2luZxIOCgZyYWRpdXMYASABKAESDQoFc3BlZWQYAiABKAESEQoJbWF4X2NsaW1iGAMgASgNEhQKDHRoaW5nX3JhZGl1cxgEIAEoDSIkCgVQbGFjZRIMCgRuYW1lGAEgASgJEg0KBW11c2ljGAIgASgJIjYKBlBpZWNlcxIsCgZjaHVua3MYASADKAsyHC5hdHJpbmlrLnBsYXkudjFhbHBoYTEuQ2h1bmsiOwoFQ2h1bmsSDQoFbGV2ZWwYASABKBESCQoBeBgCIAEoERIJCgF5GAMgASgREg0KBW5hbWVzGAQgAygMIqoBCgVTaWdodBIMCgR0aWNrGAEgASgNEiwKBnRoaW5ncxgCIAMoCzIcLmF0cmluaWsucGxheS52MWFscGhhMS5UaGluZxIrCgVtb3ZlZBgDIAMoCzIcLmF0cmluaWsucGxheS52MWFscGhhMS5Nb3ZlZBIMCgRnb25lGAQgAygNEioKBXRpbGVzGAUgAygLMhsuYXRyaW5pay5wbGF5LnYxYWxwaGExLlRpbGUi/gIKBVRoaW5nEgoKAmlkGAEgASgNEi8KBGtpbmQYAiABKA4yIS5hdHJpbmlrLnBsYXkudjFhbHBoYTEuVGhpbmcuS2luZBIxCghwb3NpdGlvbhgDIAEoCzIfLmF0cmluaWsucGxheS52MWFscGhhMS5Qb3NpdGlvbhIOCgZmYWNpbmcYBCABKA0SDQoFaW1hZ2UYBSABKAkSEQoJYW5pbWF0aW9uGAYgASgJEgwKBG5hbWUYByABKAkSLwoEYm9keRgIIAEoDjIhLmF0cmluaWsucGxheS52MWFscGhhMS5UaGluZy5Cb2R5EhMKC3N0b3BzX3NpZ2h0GAkgASgIIkAKBEtpbmQSFAoQS0lORF9VTlNQRUNJRklFRBAAEg8KC0tJTkRfUExBWUVSEAESEQoNS0lORF9DUkVBVFVSRRACIj0KBEJvZHkSFAoQQk9EWV9VTlNQRUNJRklFRBAAEg8KC0JPRFlfU1FVQVJFEAESDgoKQk9EWV9ST1VORBACIlYKBU1vdmVkEgoKAmlkGAEgASgNEjEKCHBvc2l0aW9uGAIgASgLMh8uYXRyaW5pay5wbGF5LnYxYWxwaGExLlBvc2l0aW9uEg4KBmZhY2luZxgDIAEoDSLOAQoEVGlsZRINCgVsZXZlbBgBIAEoERIJCgF4GAIgASgREgkKAXkYAyABKBESLgoEZG9vchgEIAEoDjIgLmF0cmluaWsucGxheS52MWFscGhhMS5UaWxlLkRvb3ISDwoHYmxvY2tlZBgFIAEoCBINCgVpbWFnZRgGIAEoCRITCgt0YWtlc19hbG9uZxgHIAEoCCI8CgREb29yEhQKEERPT1JfVU5TUEVDSUZJRUQQABIPCgtET09SX0NMT1NFRBABEg0KCURPT1JfT1BFThACIpIBCglQb3NpdGlvbnMSDAoEdGljaxgBIAEoDRIPCgdhcnJpdmFsGAIgASgNEikKBHNlbGYYAyABKAsyGy5hdHJpbmlrLnBsYXkudjFhbHBoYTEuU2VsZhIrCgVtb3ZlZBgEIAMoCzIcLmF0cmluaWsucGxheS52MWFscGhhMS5Nb3ZlZBIOCgZzaWdodHMYBSABKA0iQQoFU3RlcHMSDAoEbGFzdBgBIAEoDRIqCgVzdGVwcxgCIAMoCzIbLmF0cmluaWsucGxheS52MWFscGhhMS5TdGVwIhwKBFN0ZXASCQoBeBgBIAEoERIJCgF5GAIgASgRIj8KB1VzZUV4aXQSDwoHYXJyaXZhbBgBIAEoDRINCgVsZXZlbBgCIAEoERIJCgF4GAMgASgREgkKAXkYBCABKBEiRwoLQ29ycmVjdGlvbnMSDAoEdGlueRgBIAEoDRINCgVzbWFsbBgCIAEoDRINCgVsYXJnZRgDIAEoDRIMCgRodWdlGAQgASgNKmMKB0ZlYXR1cmUSFwoTRkVBVFVSRV9VTlNQRUNJRklFRBAAEhEKDUZFQVRVUkVfV09STEQQARITCg9GRUFUVVJFX1dBTEtJTkcQAhIXChNGRUFUVVJFX0NPUlJFQ1RJT05TEANCR1pFZ2l0aHViLmNvbS9hdHJpbmlrL3Byb3RvY29sL2dlbi9nby9hdHJpbmlrL3BsYXkvdjFhbHBoYTE7cGxheXYxYWxwaGExYgZwcm90bzM");
+  fileDesc("CiBhdHJpbmlrL3BsYXkvdjFhbHBoYTEvcGxheS5wcm90bxIVYXRyaW5pay5wbGF5LnYxYWxwaGExIo4GCg1DbGllbnRNZXNzYWdlEjMKBWhlbGxvGAEgASgLMiIuYXRyaW5pay5wbGF5LnYxYWxwaGExLkNsaWVudEhlbGxvSAASLQoFbG9naW4YAiABKAsyHC5hdHJpbmlrLnBsYXkudjFhbHBoYTEuTG9naW5IABIvCgZyZXN1bWUYAyABKAsyHS5hdHJpbmlrLnBsYXkudjFhbHBoYTEuUmVzdW1lSAASPgoOdG9rZW5fcmVjZWl2ZWQYBCABKAsyJC5hdHJpbmlrLnBsYXkudjFhbHBoYTEuVG9rZW5SZWNlaXZlZEgAEi0KBWFsaXZlGAUgASgLMhwuYXRyaW5pay5wbGF5LnYxYWxwaGExLkFsaXZlSAASLQoFc3RlcHMYBiABKAsyHC5hdHJpbmlrLnBsYXkudjFhbHBoYTEuU3RlcHNIABIyCgh1c2VfZXhpdBgHIAEoCzIeLmF0cmluaWsucGxheS52MWFscGhhMS5Vc2VFeGl0SAASOQoLY29ycmVjdGlvbnMYCCABKAsyIi5hdHJpbmlrLnBsYXkudjFhbHBoYTEuQ29ycmVjdGlvbnNIABIzCghyZWdpc3RlchgJIAEoCzIfLmF0cmluaWsucGxheS52MWFscGhhMS5SZWdpc3RlckgAEj4KDm1ha2VfY2hhcmFjdGVyGAogASgLMiQuYXRyaW5pay5wbGF5LnYxYWxwaGExLk1ha2VDaGFyYWN0ZXJIABI+Cg5uYW1lX2NoYXJhY3RlchgLIAEoCzIkLmF0cmluaWsucGxheS52MWFscGhhMS5OYW1lQ2hhcmFjdGVySAASLQoFZW50ZXIYDCABKAsyHC5hdHJpbmlrLnBsYXkudjFhbHBoYTEuRW50ZXJIABItCgVsZWF2ZRgNIAEoCzIcLmF0cmluaWsucGxheS52MWFscGhhMS5MZWF2ZUgAEisKBHN0YXkYDiABKAsyGy5hdHJpbmlrLnBsYXkudjFhbHBoYTEuU3RheUgAQgkKB21lc3NhZ2VKBAgQECBKBAggEDBKBAgwEEAiiwYKDVNlcnZlck1lc3NhZ2USMwoFaGVsbG8YASABKAsyIi5hdHJpbmlrLnBsYXkudjFhbHBoYTEuU2VydmVySGVsbG9IABI0Cglsb2dnZWRfaW4YAiABKAsyHy5hdHJpbmlrLnBsYXkudjFhbHBoYTEuTG9nZ2VkSW5IABI8Cg1sb2dpbl9yZWZ1c2VkGAMgASgLMiMuYXRyaW5pay5wbGF5LnYxYWxwaGExLkxvZ2luUmVmdXNlZEgAEjgKC2FsaXZlX2NoZWNrGAQgASgLMiEuYXRyaW5pay5wbGF5LnYxYWxwaGExLkFsaXZlQ2hlY2tIABIxCgdnb29kYnllGAUgASgLMh4uYXRyaW5pay5wbGF5LnYxYWxwaGExLkdvb2RieWVIABIxCgdhcnJpdmVkGAYgASgLMh4uYXRyaW5pay5wbGF5LnYxYWxwaGExLkFycml2ZWRIABItCgVwbGFjZRgHIAEoCzIcLmF0cmluaWsucGxheS52MWFscGhhMS5QbGFjZUgAEi8KBnBpZWNlcxgIIAEoCzIdLmF0cmluaWsucGxheS52MWFscGhhMS5QaWVjZXNIABItCgVzaWdodBgJIAEoCzIcLmF0cmluaWsucGxheS52MWFscGhhMS5TaWdodEgAEjUKCXBvc2l0aW9ucxgKIAEoCzIgLmF0cmluaWsucGxheS52MWFscGhhMS5Qb3NpdGlvbnNIABI3CgpjaGFyYWN0ZXJzGAsgASgLMiEuYXRyaW5pay5wbGF5LnYxYWxwaGExLkNoYXJhY3RlcnNIABIxCgdyZWZ1c2VkGAwgASgLMh4uYXRyaW5pay5wbGF5LnYxYWxwaGExLlJlZnVzZWRIABIxCgdsZWF2aW5nGA0gASgLMh4uYXRyaW5pay5wbGF5LnYxYWxwaGExLkxlYXZpbmdIABIvCgZzYXZpbmcYDiABKAsyHS5hdHJpbmlrLnBsYXkudjFhbHBoYTEuU2F2aW5nSABCCQoHbWVzc2FnZUoECBAQIEoECCAQMEoECDAQQCI/CgtDbGllbnRIZWxsbxIwCghmZWF0dXJlcxgBIAMoDjIeLmF0cmluaWsucGxheS52MWFscGhhMS5GZWF0dXJlIm4KC1NlcnZlckhlbGxvEjAKCGZlYXR1cmVzGAEgAygOMh4uYXRyaW5pay5wbGF5LnYxYWxwaGExLkZlYXR1cmUSLQoGbGltaXRzGAIgASgLMh0uYXRyaW5pay5wbGF5LnYxYWxwaGExLkxpbWl0cyJrCgZMaW1pdHMSGQoRbWF4X21lc3NhZ2VfYnl0ZXMYASABKA0SFQoNbG9naW5fc2Vjb25kcxgCIAEoDRIXCg9zaWxlbmNlX3NlY29uZHMYAyABKA0SFgoOcmVzdW1lX3NlY29uZHMYBCABKA0iJwoFTG9naW4SDAoEbmFtZRgBIAEoCRIQCghwYXNzd29yZBgCIAEoCSI6CghSZWdpc3RlchIOCgZpbnZpdGUYASABKAkSDAoEbmFtZRgCIAEoCRIQCghwYXNzd29yZBgDIAEoCSIXCgZSZXN1bWUSDQoFdG9rZW4YASABKAwiGQoITG9nZ2VkSW4SDQoFdG9rZW4YASABKAwiDwoNVG9rZW5SZWNlaXZlZCLjAgoMTG9naW5SZWZ1c2VkEjoKBnJlYXNvbhgBIAEoDjIqLmF0cmluaWsucGxheS52MWFscGhhMS5Mb2dpblJlZnVzZWQuUmVhc29uEhUKDXJldHJ5X3NlY29uZHMYAiABKA0i/wEKBlJlYXNvbhIWChJSRUFTT05fVU5TUEVDSUZJRUQQABIhCh1SRUFTT05fV1JPTkdfTkFNRV9PUl9QQVNTV09SRBABEhwKGFJFQVNPTl9UT09fTUFOWV9BVFRFTVBUUxACEhYKElJFQVNPTl9UT0tFTl9FTkRFRBADEhcKE1JFQVNPTl9XUk9OR19JTlZJVEUQBBIVChFSRUFTT05fTkFNRV9UQUtFThAFEhsKF1JFQVNPTl9OQU1FX05PVF9BTExPV0VEEAYSHwobUkVBU09OX1BBU1NXT1JEX05PVF9BTExPV0VEEAcSFgoSUkVBU09OX0NBTk5PVF9TQVZFEAgiHAoKQWxpdmVDaGVjaxIOCgZudW1iZXIYASABKA0iFwoFQWxpdmUSDgoGbnVtYmVyGAEgASgNItICCgdHb29kYnllEjUKBnJlYXNvbhgBIAEoDjIlLmF0cmluaWsucGxheS52MWFscGhhMS5Hb29kYnllLlJlYXNvbhI4ChBtaXNzaW5nX2ZlYXR1cmVzGAIgAygOMh4uYXRyaW5pay5wbGF5LnYxYWxwaGExLkZlYXR1cmUi1QEKBlJlYXNvbhIWChJSRUFTT05fVU5TUEVDSUZJRUQQABIaChZSRUFTT05fRkVBVFVSRV9NSVNTSU5HEAESFQoRUkVBU09OX1RBS0VOX09WRVIQAhIYChRSRUFTT05fU0hVVFRJTkdfRE9XThADEhYKElJFQVNPTl9TRVJWRVJfRlVMTBAEEhgKFFJFQVNPTl9MT0dJTl9USU1FT1VUEAUSFgoSUkVBU09OX0JBRF9NRVNTQUdFEAYSHAoYUkVBU09OX1RPT19NQU5ZX01FU1NBR0VTEAcifwoKQ2hhcmFjdGVycxIPCgdyZXF1ZXN0GAEgASgNEjQKCmNoYXJhY3RlcnMYAiADKAsyIC5hdHJpbmlrLnBsYXkudjFhbHBoYTEuQ2hhcmFjdGVyEioKBWxvb2tzGAMgAygLMhsuYXRyaW5pay5wbGF5LnYxYWxwaGExLkxvb2sihAEKCUNoYXJhY3RlchIOCgZudW1iZXIYASABKA0SDAoEbmFtZRgCIAEoCRIpCgRsb29rGAMgASgLMhsuYXRyaW5pay5wbGF5LnYxYWxwaGExLkxvb2sSDQoFbGV2ZWwYBCABKA0SDQoFcGxhY2UYBSABKAkSEAoIaW5fd29ybGQYBiABKAgiwAEKBExvb2sSDgoGbnVtYmVyGAEgASgNEgwKBHJhY2UYAiABKAkSMgoGZ2VuZGVyGAMgASgOMiIuYXRyaW5pay5wbGF5LnYxYWxwaGExLkxvb2suR2VuZGVyEg0KBWltYWdlGAQgASgJEhEKCWFuaW1hdGlvbhgFIAEoCSJECgZHZW5kZXISFgoSR0VOREVSX1VOU1BFQ0lGSUVEEAASDwoLR0VOREVSX01BTEUQARIRCg1HRU5ERVJfRkVNQUxFEAIiPAoNTWFrZUNoYXJhY3RlchIPCgdyZXF1ZXN0GAEgASgNEgwKBG5hbWUYAiABKAkSDAoEbG9vaxgDIAEoDSJBCg1OYW1lQ2hhcmFjdGVyEg8KB3JlcXVlc3QYASABKA0SEQoJY2hhcmFjdGVyGAIgASgNEgwKBG5hbWUYAyABKAkiKwoFRW50ZXISDwoHcmVxdWVzdBgBIAEoDRIRCgljaGFyYWN0ZXIYAiABKA0iGAoFTGVhdmUSDwoHcmVxdWVzdBgBIAEoDSIrCgdMZWF2aW5nEg8KB3JlcXVlc3QYASABKA0SDwoHc2Vjb25kcxgCIAEoDSIXCgRTdGF5Eg8KB3JlcXVlc3QYASABKA0i0wIKB1JlZnVzZWQSDwoHcmVxdWVzdBgBIAEoDRI1CgZyZWFzb24YAiABKA4yJS5hdHJpbmlrLnBsYXkudjFhbHBoYTEuUmVmdXNlZC5SZWFzb24SFQoNcmV0cnlfc2Vjb25kcxgDIAEoDSLoAQoGUmVhc29uEhYKElJFQVNPTl9VTlNQRUNJRklFRBAAEhwKGFJFQVNPTl9UT09fTUFOWV9BVFRFTVBUUxABEhYKElJFQVNPTl9DQU5OT1RfU0FWRRACEhEKDVJFQVNPTl9TVEFZRUQQAxIVChFSRUFTT05fTkFNRV9UQUtFThAKEhsKF1JFQVNPTl9OQU1FX05PVF9BTExPV0VEEAsSFwoTUkVBU09OX05BTUVfTUlTU0lORxAMEh4KGlJFQVNPTl9UT09fTUFOWV9DSEFSQUNURVJTEA0iBAgUECciBAgoEDsiBAg8EE8iGQoGU2F2aW5nEg8KB2ZhaWxpbmcYASABKAgiRQoIUG9zaXRpb24SDQoFbGV2ZWwYASABKBESCQoBeBgCIAEoERIJCgF5GAMgASgREhQKDGFib3ZlX2dyb3VuZBgEIAEoESK4AQoHQXJyaXZlZBIMCgR0aWNrGAEgASgNEg8KB2Fycml2YWwYAiABKA0SDQoFcGxhbmUYAyABKAkSEwoLY2h1bmtfdGlsZXMYBCABKA0SDgoGb3duX2lkGAUgASgNEikKBHNlbGYYBiABKAsyGy5hdHJpbmlrLnBsYXkudjFhbHBoYTEuU2VsZhIvCgd3YWxraW5nGAcgASgLMh4uYXRyaW5pay5wbGF5LnYxYWxwaGExLldhbGtpbmciTAoEU2VsZhIRCglsYXN0X3N0ZXAYASABKA0SMQoIcG9zaXRpb24YAiABKAsyHy5hdHJpbmlrLnBsYXkudjFhbHBoYTEuUG9zaXRpb24iUQoHV2Fsa2luZxIOCgZyYWRpdXMYASABKAESDQoFc3BlZWQYAiABKAESEQoJbWF4X2NsaW1iGAMgASgNEhQKDHRoaW5nX3JhZGl1cxgEIAEoDSIkCgVQbGFjZRIMCgRuYW1lGAEgASgJEg0KBW11c2ljGAIgASgJIjYKBlBpZWNlcxIsCgZjaHVua3MYASADKAsyHC5hdHJpbmlrLnBsYXkudjFhbHBoYTEuQ2h1bmsiOwoFQ2h1bmsSDQoFbGV2ZWwYASABKBESCQoBeBgCIAEoERIJCgF5GAMgASgREg0KBW5hbWVzGAQgAygMIrwBCgVTaWdodBIMCgR0aWNrGAEgASgNEiwKBnRoaW5ncxgCIAMoCzIcLmF0cmluaWsucGxheS52MWFscGhhMS5UaGluZxIrCgVtb3ZlZBgDIAMoCzIcLmF0cmluaWsucGxheS52MWFscGhhMS5Nb3ZlZBIMCgRnb25lGAQgAygNEioKBXRpbGVzGAUgAygLMhsuYXRyaW5pay5wbGF5LnYxYWxwaGExLlRpbGVKBAgGEAhKBAgIEApKBAgKEAwiogMKBVRoaW5nEgoKAmlkGAEgASgNEi8KBGtpbmQYAiABKA4yIS5hdHJpbmlrLnBsYXkudjFhbHBoYTEuVGhpbmcuS2luZBIxCghwb3NpdGlvbhgDIAEoCzIfLmF0cmluaWsucGxheS52MWFscGhhMS5Qb3NpdGlvbhIOCgZmYWNpbmcYBCABKA0SDQoFaW1hZ2UYBSABKAkSEQoJYW5pbWF0aW9uGAYgASgJEgwKBG5hbWUYByABKAkSLwoEYm9keRgIIAEoDjIhLmF0cmluaWsucGxheS52MWFscGhhMS5UaGluZy5Cb2R5EhMKC3N0b3BzX3NpZ2h0GAkgASgIIlIKBEtpbmQSFAoQS0lORF9VTlNQRUNJRklFRBAAEg8KC0tJTkRfUExBWUVSEAESEQoNS0lORF9DUkVBVFVSRRACIgQIAxAFIgQIBhAIIgQICRALIj0KBEJvZHkSFAoQQk9EWV9VTlNQRUNJRklFRBAAEg8KC0JPRFlfU1FVQVJFEAESDgoKQk9EWV9ST1VORBACSgQIChANSgQIDRAQSgQIEBATIlYKBU1vdmVkEgoKAmlkGAEgASgNEjEKCHBvc2l0aW9uGAIgASgLMh8uYXRyaW5pay5wbGF5LnYxYWxwaGExLlBvc2l0aW9uEg4KBmZhY2luZxgDIAEoDSLOAQoEVGlsZRINCgVsZXZlbBgBIAEoERIJCgF4GAIgASgREgkKAXkYAyABKBESLgoEZG9vchgEIAEoDjIgLmF0cmluaWsucGxheS52MWFscGhhMS5UaWxlLkRvb3ISDwoHYmxvY2tlZBgFIAEoCBINCgVpbWFnZRgGIAEoCRITCgt0YWtlc19hbG9uZxgHIAEoCCI8CgREb29yEhQKEERPT1JfVU5TUEVDSUZJRUQQABIPCgtET09SX0NMT1NFRBABEg0KCURPT1JfT1BFThACIpIBCglQb3NpdGlvbnMSDAoEdGljaxgBIAEoDRIPCgdhcnJpdmFsGAIgASgNEikKBHNlbGYYAyABKAsyGy5hdHJpbmlrLnBsYXkudjFhbHBoYTEuU2VsZhIrCgVtb3ZlZBgEIAMoCzIcLmF0cmluaWsucGxheS52MWFscGhhMS5Nb3ZlZBIOCgZzaWdodHMYBSABKA0iQQoFU3RlcHMSDAoEbGFzdBgBIAEoDRIqCgVzdGVwcxgCIAMoCzIbLmF0cmluaWsucGxheS52MWFscGhhMS5TdGVwIhwKBFN0ZXASCQoBeBgBIAEoERIJCgF5GAIgASgRIj8KB1VzZUV4aXQSDwoHYXJyaXZhbBgBIAEoDRINCgVsZXZlbBgCIAEoERIJCgF4GAMgASgREgkKAXkYBCABKBEiRwoLQ29ycmVjdGlvbnMSDAoEdGlueRgBIAEoDRINCgVzbWFsbBgCIAEoDRINCgVsYXJnZRgDIAEoDRIMCgRodWdlGAQgASgNKo0BCgdGZWF0dXJlEhcKE0ZFQVRVUkVfVU5TUEVDSUZJRUQQABIRCg1GRUFUVVJFX1dPUkxEEAESEwoPRkVBVFVSRV9XQUxLSU5HEAISFwoTRkVBVFVSRV9DT1JSRUNUSU9OUxADEhYKEkZFQVRVUkVfQ0hBUkFDVEVSUxAEIgQIBRAHIgQICBAKIgQICxANQkdaRWdpdGh1Yi5jb20vYXRyaW5pay9wcm90b2NvbC9nZW4vZ28vYXRyaW5pay9wbGF5L3YxYWxwaGExO3BsYXl2MWFscGhhMWIGcHJvdG8z");
 
 /**
  * Everything a browser sends. A message without a known member is ignored.
@@ -75,6 +75,42 @@ export type ClientMessage = Message<"atrinik.play.v1alpha1.ClientMessage"> & {
      */
     value: Corrections;
     case: "corrections";
+  } | {
+    /**
+     * @generated from field: atrinik.play.v1alpha1.Register register = 9;
+     */
+    value: Register;
+    case: "register";
+  } | {
+    /**
+     * @generated from field: atrinik.play.v1alpha1.MakeCharacter make_character = 10;
+     */
+    value: MakeCharacter;
+    case: "makeCharacter";
+  } | {
+    /**
+     * @generated from field: atrinik.play.v1alpha1.NameCharacter name_character = 11;
+     */
+    value: NameCharacter;
+    case: "nameCharacter";
+  } | {
+    /**
+     * @generated from field: atrinik.play.v1alpha1.Enter enter = 12;
+     */
+    value: Enter;
+    case: "enter";
+  } | {
+    /**
+     * @generated from field: atrinik.play.v1alpha1.Leave leave = 13;
+     */
+    value: Leave;
+    case: "leave";
+  } | {
+    /**
+     * @generated from field: atrinik.play.v1alpha1.Stay stay = 14;
+     */
+    value: Stay;
+    case: "stay";
   } | { case: undefined; value?: undefined };
 };
 
@@ -154,6 +190,30 @@ export type ServerMessage = Message<"atrinik.play.v1alpha1.ServerMessage"> & {
      */
     value: Positions;
     case: "positions";
+  } | {
+    /**
+     * @generated from field: atrinik.play.v1alpha1.Characters characters = 11;
+     */
+    value: Characters;
+    case: "characters";
+  } | {
+    /**
+     * @generated from field: atrinik.play.v1alpha1.Refused refused = 12;
+     */
+    value: Refused;
+    case: "refused";
+  } | {
+    /**
+     * @generated from field: atrinik.play.v1alpha1.Leaving leaving = 13;
+     */
+    value: Leaving;
+    case: "leaving";
+  } | {
+    /**
+     * @generated from field: atrinik.play.v1alpha1.Saving saving = 14;
+     */
+    value: Saving;
+    case: "saving";
   } | { case: undefined; value?: undefined };
 };
 
@@ -238,7 +298,8 @@ export type Limits = Message<"atrinik.play.v1alpha1.Limits"> & {
   silenceSeconds: number;
 
   /**
-   * How long the character stays in the world after the connection broke.
+   * How long the character stays in the world after the connection broke, and how
+   * long the token works.
    *
    * @generated from field: uint32 resume_seconds = 4;
    */
@@ -257,6 +318,8 @@ export const LimitsSchema: GenMessage<Limits> = /*@__PURE__*/
  */
 export type Login = Message<"atrinik.play.v1alpha1.Login"> & {
   /**
+   * The login name, which no other player gets to know.
+   *
    * @generated from field: string name = 1;
    */
   name: string;
@@ -275,6 +338,39 @@ export const LoginSchema: GenMessage<Login> = /*@__PURE__*/
   messageDesc(file_atrinik_play_v1alpha1_play, 5);
 
 /**
+ * Makes an account and logs in to it.
+ *
+ * @generated from message atrinik.play.v1alpha1.Register
+ */
+export type Register = Message<"atrinik.play.v1alpha1.Register"> & {
+  /**
+   * The code from whoever runs the server. It is a secret, like a password.
+   *
+   * @generated from field: string invite = 1;
+   */
+  invite: string;
+
+  /**
+   * The login name.
+   *
+   * @generated from field: string name = 2;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string password = 3;
+   */
+  password: string;
+};
+
+/**
+ * Describes the message atrinik.play.v1alpha1.Register.
+ * Use `create(RegisterSchema)` to create a new message.
+ */
+export const RegisterSchema: GenMessage<Register> = /*@__PURE__*/
+  messageDesc(file_atrinik_play_v1alpha1_play, 6);
+
+/**
  * Comes back after the connection broke, instead of logging in again.
  *
  * @generated from message atrinik.play.v1alpha1.Resume
@@ -291,10 +387,10 @@ export type Resume = Message<"atrinik.play.v1alpha1.Resume"> & {
  * Use `create(ResumeSchema)` to create a new message.
  */
 export const ResumeSchema: GenMessage<Resume> = /*@__PURE__*/
-  messageDesc(file_atrinik_play_v1alpha1_play, 6);
+  messageDesc(file_atrinik_play_v1alpha1_play, 7);
 
 /**
- * The answer to Login and to Resume when they succeed.
+ * The answer to Login, Register and Resume when they succeed.
  *
  * @generated from message atrinik.play.v1alpha1.LoggedIn
  */
@@ -312,7 +408,7 @@ export type LoggedIn = Message<"atrinik.play.v1alpha1.LoggedIn"> & {
  * Use `create(LoggedInSchema)` to create a new message.
  */
 export const LoggedInSchema: GenMessage<LoggedIn> = /*@__PURE__*/
-  messageDesc(file_atrinik_play_v1alpha1_play, 7);
+  messageDesc(file_atrinik_play_v1alpha1_play, 8);
 
 /**
  * The browser has the token of the last LoggedIn. Older tokens end now.
@@ -327,10 +423,11 @@ export type TokenReceived = Message<"atrinik.play.v1alpha1.TokenReceived"> & {
  * Use `create(TokenReceivedSchema)` to create a new message.
  */
 export const TokenReceivedSchema: GenMessage<TokenReceived> = /*@__PURE__*/
-  messageDesc(file_atrinik_play_v1alpha1_play, 8);
+  messageDesc(file_atrinik_play_v1alpha1_play, 9);
 
 /**
- * The answer to Login and to Resume when they fail. The connection stays open.
+ * The answer to Login, Register and Resume when they fail. The connection stays
+ * open.
  *
  * @generated from message atrinik.play.v1alpha1.LoginRefused
  */
@@ -353,7 +450,7 @@ export type LoginRefused = Message<"atrinik.play.v1alpha1.LoginRefused"> & {
  * Use `create(LoginRefusedSchema)` to create a new message.
  */
 export const LoginRefusedSchema: GenMessage<LoginRefused> = /*@__PURE__*/
-  messageDesc(file_atrinik_play_v1alpha1_play, 9);
+  messageDesc(file_atrinik_play_v1alpha1_play, 10);
 
 /**
  * @generated from enum atrinik.play.v1alpha1.LoginRefused.Reason
@@ -382,6 +479,43 @@ export const LoginRefused_Reason = {
    * @generated from enum value: REASON_TOKEN_ENDED = 3;
    */
   TOKEN_ENDED: 3,
+
+  /**
+   * The rest only answers Register.
+   * The code is unknown, too old or used up. The server does not say which, and
+   * has not looked at the name.
+   *
+   * @generated from enum value: REASON_WRONG_INVITE = 4;
+   */
+  WRONG_INVITE: 4,
+
+  /**
+   * Another account has this login name.
+   *
+   * @generated from enum value: REASON_NAME_TAKEN = 5;
+   */
+  NAME_TAKEN: 5,
+
+  /**
+   * No account can have this login name.
+   *
+   * @generated from enum value: REASON_NAME_NOT_ALLOWED = 6;
+   */
+  NAME_NOT_ALLOWED: 6,
+
+  /**
+   * For example, it is too short.
+   *
+   * @generated from enum value: REASON_PASSWORD_NOT_ALLOWED = 7;
+   */
+  PASSWORD_NOT_ALLOWED: 7,
+
+  /**
+   * The server cannot save at the moment.
+   *
+   * @generated from enum value: REASON_CANNOT_SAVE = 8;
+   */
+  CANNOT_SAVE: 8,
 } as const;
 
 /**
@@ -393,7 +527,7 @@ export type LoginRefused_Reason = (typeof LoginRefused_Reason)[keyof typeof Logi
  * Describes the enum atrinik.play.v1alpha1.LoginRefused.Reason.
  */
 export const LoginRefused_ReasonSchema: GenEnum<LoginRefused_Reason> = /*@__PURE__*/
-  enumDesc(file_atrinik_play_v1alpha1_play, 9, 0);
+  enumDesc(file_atrinik_play_v1alpha1_play, 10, 0);
 
 /**
  * The server asks whether the browser is still there.
@@ -412,7 +546,7 @@ export type AliveCheck = Message<"atrinik.play.v1alpha1.AliveCheck"> & {
  * Use `create(AliveCheckSchema)` to create a new message.
  */
 export const AliveCheckSchema: GenMessage<AliveCheck> = /*@__PURE__*/
-  messageDesc(file_atrinik_play_v1alpha1_play, 10);
+  messageDesc(file_atrinik_play_v1alpha1_play, 11);
 
 /**
  * The answer to AliveCheck, with the same number.
@@ -431,7 +565,7 @@ export type Alive = Message<"atrinik.play.v1alpha1.Alive"> & {
  * Use `create(AliveSchema)` to create a new message.
  */
 export const AliveSchema: GenMessage<Alive> = /*@__PURE__*/
-  messageDesc(file_atrinik_play_v1alpha1_play, 11);
+  messageDesc(file_atrinik_play_v1alpha1_play, 12);
 
 /**
  * The last message before the server ends the connection.
@@ -457,7 +591,7 @@ export type Goodbye = Message<"atrinik.play.v1alpha1.Goodbye"> & {
  * Use `create(GoodbyeSchema)` to create a new message.
  */
 export const GoodbyeSchema: GenMessage<Goodbye> = /*@__PURE__*/
-  messageDesc(file_atrinik_play_v1alpha1_play, 12);
+  messageDesc(file_atrinik_play_v1alpha1_play, 13);
 
 /**
  * @generated from enum atrinik.play.v1alpha1.Goodbye.Reason
@@ -476,7 +610,7 @@ export const Goodbye_Reason = {
   FEATURE_MISSING: 1,
 
   /**
-   * Someone logged in with the same character, or came back elsewhere.
+   * Someone logged in to the same account, or came back elsewhere.
    *
    * @generated from enum value: REASON_TAKEN_OVER = 2;
    */
@@ -521,7 +655,449 @@ export type Goodbye_Reason = (typeof Goodbye_Reason)[keyof typeof Goodbye_Reason
  * Describes the enum atrinik.play.v1alpha1.Goodbye.Reason.
  */
 export const Goodbye_ReasonSchema: GenEnum<Goodbye_Reason> = /*@__PURE__*/
-  enumDesc(file_atrinik_play_v1alpha1_play, 12, 0);
+  enumDesc(file_atrinik_play_v1alpha1_play, 13, 0);
+
+/**
+ * The player is at the list of characters now, and in no world. This is the whole
+ * list and replaces the one before.
+ *
+ * @generated from message atrinik.play.v1alpha1.Characters
+ */
+export type Characters = Message<"atrinik.play.v1alpha1.Characters"> & {
+  /**
+   * The MakeCharacter, NameCharacter or Leave that this answers, or 0.
+   *
+   * @generated from field: uint32 request = 1;
+   */
+  request: number;
+
+  /**
+   * @generated from field: repeated atrinik.play.v1alpha1.Character characters = 2;
+   */
+  characters: Character[];
+
+  /**
+   * What a new character can look like.
+   *
+   * @generated from field: repeated atrinik.play.v1alpha1.Look looks = 3;
+   */
+  looks: Look[];
+};
+
+/**
+ * Describes the message atrinik.play.v1alpha1.Characters.
+ * Use `create(CharactersSchema)` to create a new message.
+ */
+export const CharactersSchema: GenMessage<Characters> = /*@__PURE__*/
+  messageDesc(file_atrinik_play_v1alpha1_play, 14);
+
+/**
+ * One of the player's own characters.
+ *
+ * @generated from message atrinik.play.v1alpha1.Character
+ */
+export type Character = Message<"atrinik.play.v1alpha1.Character"> & {
+  /**
+   * Given out for this connection. It names the same character in every list.
+   *
+   * @generated from field: uint32 number = 1;
+   */
+  number: number;
+
+  /**
+   * Without a name it needs one before it can enter.
+   *
+   * @generated from field: string name = 2;
+   */
+  name: string;
+
+  /**
+   * @generated from field: atrinik.play.v1alpha1.Look look = 3;
+   */
+  look?: Look | undefined;
+
+  /**
+   * 0 if there is nothing to say.
+   *
+   * @generated from field: uint32 level = 4;
+   */
+  level: number;
+
+  /**
+   * The name of the place where it is.
+   *
+   * @generated from field: string place = 5;
+   */
+  place: string;
+
+  /**
+   * It is still in the world. Whoever enters with it goes on where it stands.
+   *
+   * @generated from field: bool in_world = 6;
+   */
+  inWorld: boolean;
+};
+
+/**
+ * Describes the message atrinik.play.v1alpha1.Character.
+ * Use `create(CharacterSchema)` to create a new message.
+ */
+export const CharacterSchema: GenMessage<Character> = /*@__PURE__*/
+  messageDesc(file_atrinik_play_v1alpha1_play, 15);
+
+/**
+ * @generated from message atrinik.play.v1alpha1.Look
+ */
+export type Look = Message<"atrinik.play.v1alpha1.Look"> & {
+  /**
+   * For MakeCharacter, on this connection. The look of a character has none.
+   *
+   * @generated from field: uint32 number = 1;
+   */
+  number: number;
+
+  /**
+   * Such as "human", as the world calls it.
+   *
+   * @generated from field: string race = 2;
+   */
+  race: string;
+
+  /**
+   * @generated from field: atrinik.play.v1alpha1.Look.Gender gender = 3;
+   */
+  gender: Look_Gender;
+
+  /**
+   * The names of its picture and of its animation in the art.
+   *
+   * @generated from field: string image = 4;
+   */
+  image: string;
+
+  /**
+   * @generated from field: string animation = 5;
+   */
+  animation: string;
+};
+
+/**
+ * Describes the message atrinik.play.v1alpha1.Look.
+ * Use `create(LookSchema)` to create a new message.
+ */
+export const LookSchema: GenMessage<Look> = /*@__PURE__*/
+  messageDesc(file_atrinik_play_v1alpha1_play, 16);
+
+/**
+ * @generated from enum atrinik.play.v1alpha1.Look.Gender
+ */
+export const Look_Gender = {
+  /**
+   * @generated from enum value: GENDER_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED: 0,
+
+  /**
+   * @generated from enum value: GENDER_MALE = 1;
+   */
+  MALE: 1,
+
+  /**
+   * @generated from enum value: GENDER_FEMALE = 2;
+   */
+  FEMALE: 2,
+} as const;
+
+/**
+ * @generated from enum atrinik.play.v1alpha1.Look.Gender
+ */
+export type Look_Gender = (typeof Look_Gender)[keyof typeof Look_Gender] | UnknownEnum;
+
+/**
+ * Describes the enum atrinik.play.v1alpha1.Look.Gender.
+ */
+export const Look_GenderSchema: GenEnum<Look_Gender> = /*@__PURE__*/
+  enumDesc(file_atrinik_play_v1alpha1_play, 16, 0);
+
+/**
+ * Makes a character. The answer is Characters or Refused.
+ *
+ * @generated from message atrinik.play.v1alpha1.MakeCharacter
+ */
+export type MakeCharacter = Message<"atrinik.play.v1alpha1.MakeCharacter"> & {
+  /**
+   * Counts the browser's requests on this connection, from 1.
+   *
+   * @generated from field: uint32 request = 1;
+   */
+  request: number;
+
+  /**
+   * @generated from field: string name = 2;
+   */
+  name: string;
+
+  /**
+   * The number of a look in Characters.looks.
+   *
+   * @generated from field: uint32 look = 3;
+   */
+  look: number;
+};
+
+/**
+ * Describes the message atrinik.play.v1alpha1.MakeCharacter.
+ * Use `create(MakeCharacterSchema)` to create a new message.
+ */
+export const MakeCharacterSchema: GenMessage<MakeCharacter> = /*@__PURE__*/
+  messageDesc(file_atrinik_play_v1alpha1_play, 17);
+
+/**
+ * Gives a name to a character that has none. The answer is Characters or Refused.
+ *
+ * @generated from message atrinik.play.v1alpha1.NameCharacter
+ */
+export type NameCharacter = Message<"atrinik.play.v1alpha1.NameCharacter"> & {
+  /**
+   * @generated from field: uint32 request = 1;
+   */
+  request: number;
+
+  /**
+   * Its number in the list.
+   *
+   * @generated from field: uint32 character = 2;
+   */
+  character: number;
+
+  /**
+   * @generated from field: string name = 3;
+   */
+  name: string;
+};
+
+/**
+ * Describes the message atrinik.play.v1alpha1.NameCharacter.
+ * Use `create(NameCharacterSchema)` to create a new message.
+ */
+export const NameCharacterSchema: GenMessage<NameCharacter> = /*@__PURE__*/
+  messageDesc(file_atrinik_play_v1alpha1_play, 18);
+
+/**
+ * Goes into the world with a character. The answer is Arrived or Refused, perhaps
+ * after Leaving.
+ *
+ * @generated from message atrinik.play.v1alpha1.Enter
+ */
+export type Enter = Message<"atrinik.play.v1alpha1.Enter"> & {
+  /**
+   * @generated from field: uint32 request = 1;
+   */
+  request: number;
+
+  /**
+   * Its number in the list.
+   *
+   * @generated from field: uint32 character = 2;
+   */
+  character: number;
+};
+
+/**
+ * Describes the message atrinik.play.v1alpha1.Enter.
+ * Use `create(EnterSchema)` to create a new message.
+ */
+export const EnterSchema: GenMessage<Enter> = /*@__PURE__*/
+  messageDesc(file_atrinik_play_v1alpha1_play, 19);
+
+/**
+ * Goes from the world back to the list. The answer is Characters or Refused,
+ * perhaps after Leaving.
+ *
+ * @generated from message atrinik.play.v1alpha1.Leave
+ */
+export type Leave = Message<"atrinik.play.v1alpha1.Leave"> & {
+  /**
+   * @generated from field: uint32 request = 1;
+   */
+  request: number;
+};
+
+/**
+ * Describes the message atrinik.play.v1alpha1.Leave.
+ * Use `create(LeaveSchema)` to create a new message.
+ */
+export const LeaveSchema: GenMessage<Leave> = /*@__PURE__*/
+  messageDesc(file_atrinik_play_v1alpha1_play, 20);
+
+/**
+ * The character in the world needs this long to leave. Until then it can still be
+ * hit.
+ *
+ * @generated from message atrinik.play.v1alpha1.Leaving
+ */
+export type Leaving = Message<"atrinik.play.v1alpha1.Leaving"> & {
+  /**
+   * The Leave, or the Enter with another character, that waits for this.
+   *
+   * @generated from field: uint32 request = 1;
+   */
+  request: number;
+
+  /**
+   * @generated from field: uint32 seconds = 2;
+   */
+  seconds: number;
+};
+
+/**
+ * Describes the message atrinik.play.v1alpha1.Leaving.
+ * Use `create(LeavingSchema)` to create a new message.
+ */
+export const LeavingSchema: GenMessage<Leaving> = /*@__PURE__*/
+  messageDesc(file_atrinik_play_v1alpha1_play, 21);
+
+/**
+ * Ends the waiting that Leaving has announced.
+ *
+ * @generated from message atrinik.play.v1alpha1.Stay
+ */
+export type Stay = Message<"atrinik.play.v1alpha1.Stay"> & {
+  /**
+   * The number in Leaving.
+   *
+   * @generated from field: uint32 request = 1;
+   */
+  request: number;
+};
+
+/**
+ * Describes the message atrinik.play.v1alpha1.Stay.
+ * Use `create(StaySchema)` to create a new message.
+ */
+export const StaySchema: GenMessage<Stay> = /*@__PURE__*/
+  messageDesc(file_atrinik_play_v1alpha1_play, 22);
+
+/**
+ * What the player asked for does not happen. Every kind of request with a number
+ * can get this answer.
+ *
+ * @generated from message atrinik.play.v1alpha1.Refused
+ */
+export type Refused = Message<"atrinik.play.v1alpha1.Refused"> & {
+  /**
+   * @generated from field: uint32 request = 1;
+   */
+  request: number;
+
+  /**
+   * @generated from field: atrinik.play.v1alpha1.Refused.Reason reason = 2;
+   */
+  reason: Refused_Reason;
+
+  /**
+   * With REASON_TOO_MANY_ATTEMPTS: how long to wait. Otherwise 0.
+   *
+   * @generated from field: uint32 retry_seconds = 3;
+   */
+  retrySeconds: number;
+};
+
+/**
+ * Describes the message atrinik.play.v1alpha1.Refused.
+ * Use `create(RefusedSchema)` to create a new message.
+ */
+export const RefusedSchema: GenMessage<Refused> = /*@__PURE__*/
+  messageDesc(file_atrinik_play_v1alpha1_play, 23);
+
+/**
+ * @generated from enum atrinik.play.v1alpha1.Refused.Reason
+ */
+export const Refused_Reason = {
+  /**
+   * @generated from enum value: REASON_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED: 0,
+
+  /**
+   * @generated from enum value: REASON_TOO_MANY_ATTEMPTS = 1;
+   */
+  TOO_MANY_ATTEMPTS: 1,
+
+  /**
+   * The server cannot save at the moment.
+   *
+   * @generated from enum value: REASON_CANNOT_SAVE = 2;
+   */
+  CANNOT_SAVE: 2,
+
+  /**
+   * The player has sent Stay.
+   *
+   * @generated from enum value: REASON_STAYED = 3;
+   */
+  STAYED: 3,
+
+  /**
+   * Another character has this name.
+   *
+   * @generated from enum value: REASON_NAME_TAKEN = 10;
+   */
+  NAME_TAKEN: 10,
+
+  /**
+   * No character can have this name.
+   *
+   * @generated from enum value: REASON_NAME_NOT_ALLOWED = 11;
+   */
+  NAME_NOT_ALLOWED: 11,
+
+  /**
+   * The character needs a name first.
+   *
+   * @generated from enum value: REASON_NAME_MISSING = 12;
+   */
+  NAME_MISSING: 12,
+
+  /**
+   * The account has as many characters as it can have.
+   *
+   * @generated from enum value: REASON_TOO_MANY_CHARACTERS = 13;
+   */
+  TOO_MANY_CHARACTERS: 13,
+} as const;
+
+/**
+ * @generated from enum atrinik.play.v1alpha1.Refused.Reason
+ */
+export type Refused_Reason = (typeof Refused_Reason)[keyof typeof Refused_Reason] | UnknownEnum;
+
+/**
+ * Describes the enum atrinik.play.v1alpha1.Refused.Reason.
+ */
+export const Refused_ReasonSchema: GenEnum<Refused_Reason> = /*@__PURE__*/
+  enumDesc(file_atrinik_play_v1alpha1_play, 23, 0);
+
+/**
+ * Whether the server can save what players do. Until this comes, it can.
+ *
+ * @generated from message atrinik.play.v1alpha1.Saving
+ */
+export type Saving = Message<"atrinik.play.v1alpha1.Saving"> & {
+  /**
+   * It cannot. If the server stops now, what happened since is lost.
+   *
+   * @generated from field: bool failing = 1;
+   */
+  failing: boolean;
+};
+
+/**
+ * Describes the message atrinik.play.v1alpha1.Saving.
+ * Use `create(SavingSchema)` to create a new message.
+ */
+export const SavingSchema: GenMessage<Saving> = /*@__PURE__*/
+  messageDesc(file_atrinik_play_v1alpha1_play, 24);
 
 /**
  * Where something is, on the plane of the last Arrived.
@@ -559,7 +1135,7 @@ export type Position = Message<"atrinik.play.v1alpha1.Position"> & {
  * Use `create(PositionSchema)` to create a new message.
  */
 export const PositionSchema: GenMessage<Position> = /*@__PURE__*/
-  messageDesc(file_atrinik_play_v1alpha1_play, 13);
+  messageDesc(file_atrinik_play_v1alpha1_play, 25);
 
 /**
  * The player is on this plane now. Whatever the browser knew of pieces, tiles
@@ -615,7 +1191,7 @@ export type Arrived = Message<"atrinik.play.v1alpha1.Arrived"> & {
  * Use `create(ArrivedSchema)` to create a new message.
  */
 export const ArrivedSchema: GenMessage<Arrived> = /*@__PURE__*/
-  messageDesc(file_atrinik_play_v1alpha1_play, 14);
+  messageDesc(file_atrinik_play_v1alpha1_play, 26);
 
 /**
  * Where the server has the player.
@@ -641,7 +1217,7 @@ export type Self = Message<"atrinik.play.v1alpha1.Self"> & {
  * Use `create(SelfSchema)` to create a new message.
  */
 export const SelfSchema: GenMessage<Self> = /*@__PURE__*/
-  messageDesc(file_atrinik_play_v1alpha1_play, 15);
+  messageDesc(file_atrinik_play_v1alpha1_play, 27);
 
 /**
  * What the rule for walking needs besides the ground.
@@ -683,7 +1259,7 @@ export type Walking = Message<"atrinik.play.v1alpha1.Walking"> & {
  * Use `create(WalkingSchema)` to create a new message.
  */
 export const WalkingSchema: GenMessage<Walking> = /*@__PURE__*/
-  messageDesc(file_atrinik_play_v1alpha1_play, 16);
+  messageDesc(file_atrinik_play_v1alpha1_play, 28);
 
 /**
  * The name of the place where the player is, and its music.
@@ -707,7 +1283,7 @@ export type Place = Message<"atrinik.play.v1alpha1.Place"> & {
  * Use `create(PlaceSchema)` to create a new message.
  */
 export const PlaceSchema: GenMessage<Place> = /*@__PURE__*/
-  messageDesc(file_atrinik_play_v1alpha1_play, 17);
+  messageDesc(file_atrinik_play_v1alpha1_play, 29);
 
 /**
  * Which pieces of the world the browser may fetch and show.
@@ -726,7 +1302,7 @@ export type Pieces = Message<"atrinik.play.v1alpha1.Pieces"> & {
  * Use `create(PiecesSchema)` to create a new message.
  */
 export const PiecesSchema: GenMessage<Pieces> = /*@__PURE__*/
-  messageDesc(file_atrinik_play_v1alpha1_play, 18);
+  messageDesc(file_atrinik_play_v1alpha1_play, 30);
 
 /**
  * All pieces of one chunk. This replaces what was listed for it before.
@@ -765,7 +1341,7 @@ export type Chunk = Message<"atrinik.play.v1alpha1.Chunk"> & {
  * Use `create(ChunkSchema)` to create a new message.
  */
 export const ChunkSchema: GenMessage<Chunk> = /*@__PURE__*/
-  messageDesc(file_atrinik_play_v1alpha1_play, 19);
+  messageDesc(file_atrinik_play_v1alpha1_play, 31);
 
 /**
  * What has changed in sight.
@@ -813,7 +1389,7 @@ export type Sight = Message<"atrinik.play.v1alpha1.Sight"> & {
  * Use `create(SightSchema)` to create a new message.
  */
 export const SightSchema: GenMessage<Sight> = /*@__PURE__*/
-  messageDesc(file_atrinik_play_v1alpha1_play, 20);
+  messageDesc(file_atrinik_play_v1alpha1_play, 32);
 
 /**
  * Something that is not in the pieces, because it moves or changes.
@@ -858,7 +1434,7 @@ export type Thing = Message<"atrinik.play.v1alpha1.Thing"> & {
   animation: string;
 
   /**
-   * What to write above it.
+   * What to write above it. For a player, the name of the character.
    *
    * @generated from field: string name = 7;
    */
@@ -880,7 +1456,7 @@ export type Thing = Message<"atrinik.play.v1alpha1.Thing"> & {
  * Use `create(ThingSchema)` to create a new message.
  */
 export const ThingSchema: GenMessage<Thing> = /*@__PURE__*/
-  messageDesc(file_atrinik_play_v1alpha1_play, 21);
+  messageDesc(file_atrinik_play_v1alpha1_play, 33);
 
 /**
  * @generated from enum atrinik.play.v1alpha1.Thing.Kind
@@ -913,7 +1489,7 @@ export type Thing_Kind = (typeof Thing_Kind)[keyof typeof Thing_Kind] | UnknownE
  * Describes the enum atrinik.play.v1alpha1.Thing.Kind.
  */
 export const Thing_KindSchema: GenEnum<Thing_Kind> = /*@__PURE__*/
-  enumDesc(file_atrinik_play_v1alpha1_play, 21, 0);
+  enumDesc(file_atrinik_play_v1alpha1_play, 33, 0);
 
 /**
  * How much of its tile it blocks. The numbers are those of the pieces.
@@ -950,7 +1526,7 @@ export type Thing_Body = (typeof Thing_Body)[keyof typeof Thing_Body] | UnknownE
  * Describes the enum atrinik.play.v1alpha1.Thing.Body.
  */
 export const Thing_BodySchema: GenEnum<Thing_Body> = /*@__PURE__*/
-  enumDesc(file_atrinik_play_v1alpha1_play, 21, 1);
+  enumDesc(file_atrinik_play_v1alpha1_play, 33, 1);
 
 /**
  * @generated from message atrinik.play.v1alpha1.Moved
@@ -977,7 +1553,7 @@ export type Moved = Message<"atrinik.play.v1alpha1.Moved"> & {
  * Use `create(MovedSchema)` to create a new message.
  */
 export const MovedSchema: GenMessage<Moved> = /*@__PURE__*/
-  messageDesc(file_atrinik_play_v1alpha1_play, 22);
+  messageDesc(file_atrinik_play_v1alpha1_play, 34);
 
 /**
  * What the piece does not say about a tile. This replaces what was said before.
@@ -1034,7 +1610,7 @@ export type Tile = Message<"atrinik.play.v1alpha1.Tile"> & {
  * Use `create(TileSchema)` to create a new message.
  */
 export const TileSchema: GenMessage<Tile> = /*@__PURE__*/
-  messageDesc(file_atrinik_play_v1alpha1_play, 23);
+  messageDesc(file_atrinik_play_v1alpha1_play, 35);
 
 /**
  * @generated from enum atrinik.play.v1alpha1.Tile.Door
@@ -1069,7 +1645,7 @@ export type Tile_Door = (typeof Tile_Door)[keyof typeof Tile_Door] | UnknownEnum
  * Describes the enum atrinik.play.v1alpha1.Tile.Door.
  */
 export const Tile_DoorSchema: GenEnum<Tile_Door> = /*@__PURE__*/
-  enumDesc(file_atrinik_play_v1alpha1_play, 23, 0);
+  enumDesc(file_atrinik_play_v1alpha1_play, 35, 0);
 
 /**
  * Where the player and others are after a tick. That of a newer tick replaces it.
@@ -1114,7 +1690,7 @@ export type Positions = Message<"atrinik.play.v1alpha1.Positions"> & {
  * Use `create(PositionsSchema)` to create a new message.
  */
 export const PositionsSchema: GenMessage<Positions> = /*@__PURE__*/
-  messageDesc(file_atrinik_play_v1alpha1_play, 24);
+  messageDesc(file_atrinik_play_v1alpha1_play, 36);
 
 /**
  * Where the player walks, one step for each tick.
@@ -1142,7 +1718,7 @@ export type Steps = Message<"atrinik.play.v1alpha1.Steps"> & {
  * Use `create(StepsSchema)` to create a new message.
  */
 export const StepsSchema: GenMessage<Steps> = /*@__PURE__*/
-  messageDesc(file_atrinik_play_v1alpha1_play, 25);
+  messageDesc(file_atrinik_play_v1alpha1_play, 37);
 
 /**
  * A direction, from -127 to 127 each way. Its length does not count, and 0, 0
@@ -1167,7 +1743,7 @@ export type Step = Message<"atrinik.play.v1alpha1.Step"> & {
  * Use `create(StepSchema)` to create a new message.
  */
 export const StepSchema: GenMessage<Step> = /*@__PURE__*/
-  messageDesc(file_atrinik_play_v1alpha1_play, 26);
+  messageDesc(file_atrinik_play_v1alpha1_play, 38);
 
 /**
  * Uses the stair or portal on this tile, where the middle of the body is.
@@ -1205,7 +1781,7 @@ export type UseExit = Message<"atrinik.play.v1alpha1.UseExit"> & {
  * Use `create(UseExitSchema)` to create a new message.
  */
 export const UseExitSchema: GenMessage<UseExit> = /*@__PURE__*/
-  messageDesc(file_atrinik_play_v1alpha1_play, 27);
+  messageDesc(file_atrinik_play_v1alpha1_play, 39);
 
 /**
  * How often the server had the player elsewhere than the browser had foreseen,
@@ -1248,7 +1824,7 @@ export type Corrections = Message<"atrinik.play.v1alpha1.Corrections"> & {
  * Use `create(CorrectionsSchema)` to create a new message.
  */
 export const CorrectionsSchema: GenMessage<Corrections> = /*@__PURE__*/
-  messageDesc(file_atrinik_play_v1alpha1_play, 28);
+  messageDesc(file_atrinik_play_v1alpha1_play, 40);
 
 /**
  * Something that not every browser or server knows. Whatever both sides must
@@ -1283,6 +1859,13 @@ export const Feature = {
    * @generated from enum value: FEATURE_CORRECTIONS = 3;
    */
   CORRECTIONS: 3,
+
+  /**
+   * Accounts with several characters: registering, and the list to choose from.
+   *
+   * @generated from enum value: FEATURE_CHARACTERS = 4;
+   */
+  CHARACTERS: 4,
 } as const;
 
 /**

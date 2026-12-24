@@ -44,9 +44,9 @@ Go/Rust bindings were regenerated using the repository's exact pinned tools.
 
 The browser play protocol (`atrinik.play.v1alpha1`: schema, `spec/play.md`, Go and
 TypeScript code, tests and `fixtures/play-v1alpha1.json`) is new MIT work from the design
-in [`atrinik/server`](https://github.com/atrinik/server/blob/main/decisions/0006-walk-around.md).
+in [`atrinik/server`](https://github.com/atrinik/server/tree/main/decisions), ADR 0006 and 0007.
 No Classic source was read for it. The example bytes were written by hand-made code
-without a Protobuf library and contain no real account, token or password. Its Go and
+without a Protobuf library and contain no real account, token, password or invite code. Its Go and
 TypeScript bindings come from the pinned protoc-gen-go and protoc-gen-es.
 
 `tools/generate-access-fixtures` reproducibly derives current signed publisher

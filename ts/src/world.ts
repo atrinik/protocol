@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 // Checks the messages about the world.
-import { PlayMessageError, checkRange, checkText } from './check.ts';
+import { PlayMessageError, checkNumber, checkRange, checkText } from './check.ts';
 import type { Arrived, Corrections, Moved, Pieces, Place, Position, Positions, Self, Sight, Steps, UseExit } from './gen/atrinik/play/v1alpha1/play_pb.ts';
 
 /** Limits Steps and Positions, which have to fit into a datagram. */
@@ -127,11 +127,6 @@ function checkFacing(facing: number): void {
 
 function checkTile(what: string, tile: number): void {
   checkRange(what, tile, -MAXIMUM_TILE - 1, MAXIMUM_TILE);
-}
-
-/** Checks what counts from 1. */
-function checkNumber(what: string, number: number): void {
-  if (number === 0) throw invalid(`${what} must not be 0`);
 }
 
 function invalid(why: string): PlayMessageError {

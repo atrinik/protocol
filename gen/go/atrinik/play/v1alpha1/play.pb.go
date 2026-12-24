@@ -40,6 +40,8 @@ const (
 	Feature_FEATURE_WALKING Feature = 2
 	// The server wants to know how often it corrects the browser.
 	Feature_FEATURE_CORRECTIONS Feature = 3
+	// Accounts with several characters: registering, and the list to choose from.
+	Feature_FEATURE_CHARACTERS Feature = 4
 )
 
 // Enum value maps for Feature.
@@ -49,12 +51,14 @@ var (
 		1: "FEATURE_WORLD",
 		2: "FEATURE_WALKING",
 		3: "FEATURE_CORRECTIONS",
+		4: "FEATURE_CHARACTERS",
 	}
 	Feature_value = map[string]int32{
 		"FEATURE_UNSPECIFIED": 0,
 		"FEATURE_WORLD":       1,
 		"FEATURE_WALKING":     2,
 		"FEATURE_CORRECTIONS": 3,
+		"FEATURE_CHARACTERS":  4,
 	}
 )
 
@@ -94,6 +98,18 @@ const (
 	LoginRefused_REASON_TOO_MANY_ATTEMPTS      LoginRefused_Reason = 2
 	// The token has ended. The player has to log in again.
 	LoginRefused_REASON_TOKEN_ENDED LoginRefused_Reason = 3
+	// The rest only answers Register.
+	// The code is unknown, too old or used up. The server does not say which, and
+	// has not looked at the name.
+	LoginRefused_REASON_WRONG_INVITE LoginRefused_Reason = 4
+	// Another account has this login name.
+	LoginRefused_REASON_NAME_TAKEN LoginRefused_Reason = 5
+	// No account can have this login name.
+	LoginRefused_REASON_NAME_NOT_ALLOWED LoginRefused_Reason = 6
+	// For example, it is too short.
+	LoginRefused_REASON_PASSWORD_NOT_ALLOWED LoginRefused_Reason = 7
+	// The server cannot save at the moment.
+	LoginRefused_REASON_CANNOT_SAVE LoginRefused_Reason = 8
 )
 
 // Enum value maps for LoginRefused_Reason.
@@ -103,12 +119,22 @@ var (
 		1: "REASON_WRONG_NAME_OR_PASSWORD",
 		2: "REASON_TOO_MANY_ATTEMPTS",
 		3: "REASON_TOKEN_ENDED",
+		4: "REASON_WRONG_INVITE",
+		5: "REASON_NAME_TAKEN",
+		6: "REASON_NAME_NOT_ALLOWED",
+		7: "REASON_PASSWORD_NOT_ALLOWED",
+		8: "REASON_CANNOT_SAVE",
 	}
 	LoginRefused_Reason_value = map[string]int32{
 		"REASON_UNSPECIFIED":            0,
 		"REASON_WRONG_NAME_OR_PASSWORD": 1,
 		"REASON_TOO_MANY_ATTEMPTS":      2,
 		"REASON_TOKEN_ENDED":            3,
+		"REASON_WRONG_INVITE":           4,
+		"REASON_NAME_TAKEN":             5,
+		"REASON_NAME_NOT_ALLOWED":       6,
+		"REASON_PASSWORD_NOT_ALLOWED":   7,
+		"REASON_CANNOT_SAVE":            8,
 	}
 )
 
@@ -136,7 +162,7 @@ func (x LoginRefused_Reason) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use LoginRefused_Reason.Descriptor instead.
 func (LoginRefused_Reason) EnumDescriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{9, 0}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{10, 0}
 }
 
 type Goodbye_Reason int32
@@ -145,7 +171,7 @@ const (
 	Goodbye_REASON_UNSPECIFIED Goodbye_Reason = 0
 	// The page is too old for this server.
 	Goodbye_REASON_FEATURE_MISSING Goodbye_Reason = 1
-	// Someone logged in with the same character, or came back elsewhere.
+	// Someone logged in to the same account, or came back elsewhere.
 	Goodbye_REASON_TAKEN_OVER    Goodbye_Reason = 2
 	Goodbye_REASON_SHUTTING_DOWN Goodbye_Reason = 3
 	Goodbye_REASON_SERVER_FULL   Goodbye_Reason = 4
@@ -204,7 +230,126 @@ func (x Goodbye_Reason) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Goodbye_Reason.Descriptor instead.
 func (Goodbye_Reason) EnumDescriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{12, 0}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{13, 0}
+}
+
+type Look_Gender int32
+
+const (
+	Look_GENDER_UNSPECIFIED Look_Gender = 0
+	Look_GENDER_MALE        Look_Gender = 1
+	Look_GENDER_FEMALE      Look_Gender = 2
+)
+
+// Enum value maps for Look_Gender.
+var (
+	Look_Gender_name = map[int32]string{
+		0: "GENDER_UNSPECIFIED",
+		1: "GENDER_MALE",
+		2: "GENDER_FEMALE",
+	}
+	Look_Gender_value = map[string]int32{
+		"GENDER_UNSPECIFIED": 0,
+		"GENDER_MALE":        1,
+		"GENDER_FEMALE":      2,
+	}
+)
+
+func (x Look_Gender) Enum() *Look_Gender {
+	p := new(Look_Gender)
+	*p = x
+	return p
+}
+
+func (x Look_Gender) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (Look_Gender) Descriptor() protoreflect.EnumDescriptor {
+	return file_atrinik_play_v1alpha1_play_proto_enumTypes[3].Descriptor()
+}
+
+func (Look_Gender) Type() protoreflect.EnumType {
+	return &file_atrinik_play_v1alpha1_play_proto_enumTypes[3]
+}
+
+func (x Look_Gender) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use Look_Gender.Descriptor instead.
+func (Look_Gender) EnumDescriptor() ([]byte, []int) {
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{16, 0}
+}
+
+type Refused_Reason int32
+
+const (
+	Refused_REASON_UNSPECIFIED       Refused_Reason = 0
+	Refused_REASON_TOO_MANY_ATTEMPTS Refused_Reason = 1
+	// The server cannot save at the moment.
+	Refused_REASON_CANNOT_SAVE Refused_Reason = 2
+	// The player has sent Stay.
+	Refused_REASON_STAYED Refused_Reason = 3
+	// Another character has this name.
+	Refused_REASON_NAME_TAKEN Refused_Reason = 10
+	// No character can have this name.
+	Refused_REASON_NAME_NOT_ALLOWED Refused_Reason = 11
+	// The character needs a name first.
+	Refused_REASON_NAME_MISSING Refused_Reason = 12
+	// The account has as many characters as it can have.
+	Refused_REASON_TOO_MANY_CHARACTERS Refused_Reason = 13
+)
+
+// Enum value maps for Refused_Reason.
+var (
+	Refused_Reason_name = map[int32]string{
+		0:  "REASON_UNSPECIFIED",
+		1:  "REASON_TOO_MANY_ATTEMPTS",
+		2:  "REASON_CANNOT_SAVE",
+		3:  "REASON_STAYED",
+		10: "REASON_NAME_TAKEN",
+		11: "REASON_NAME_NOT_ALLOWED",
+		12: "REASON_NAME_MISSING",
+		13: "REASON_TOO_MANY_CHARACTERS",
+	}
+	Refused_Reason_value = map[string]int32{
+		"REASON_UNSPECIFIED":         0,
+		"REASON_TOO_MANY_ATTEMPTS":   1,
+		"REASON_CANNOT_SAVE":         2,
+		"REASON_STAYED":              3,
+		"REASON_NAME_TAKEN":          10,
+		"REASON_NAME_NOT_ALLOWED":    11,
+		"REASON_NAME_MISSING":        12,
+		"REASON_TOO_MANY_CHARACTERS": 13,
+	}
+)
+
+func (x Refused_Reason) Enum() *Refused_Reason {
+	p := new(Refused_Reason)
+	*p = x
+	return p
+}
+
+func (x Refused_Reason) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (Refused_Reason) Descriptor() protoreflect.EnumDescriptor {
+	return file_atrinik_play_v1alpha1_play_proto_enumTypes[4].Descriptor()
+}
+
+func (Refused_Reason) Type() protoreflect.EnumType {
+	return &file_atrinik_play_v1alpha1_play_proto_enumTypes[4]
+}
+
+func (x Refused_Reason) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use Refused_Reason.Descriptor instead.
+func (Refused_Reason) EnumDescriptor() ([]byte, []int) {
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{23, 0}
 }
 
 type Thing_Kind int32
@@ -241,11 +386,11 @@ func (x Thing_Kind) String() string {
 }
 
 func (Thing_Kind) Descriptor() protoreflect.EnumDescriptor {
-	return file_atrinik_play_v1alpha1_play_proto_enumTypes[3].Descriptor()
+	return file_atrinik_play_v1alpha1_play_proto_enumTypes[5].Descriptor()
 }
 
 func (Thing_Kind) Type() protoreflect.EnumType {
-	return &file_atrinik_play_v1alpha1_play_proto_enumTypes[3]
+	return &file_atrinik_play_v1alpha1_play_proto_enumTypes[5]
 }
 
 func (x Thing_Kind) Number() protoreflect.EnumNumber {
@@ -254,7 +399,7 @@ func (x Thing_Kind) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Thing_Kind.Descriptor instead.
 func (Thing_Kind) EnumDescriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{21, 0}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{33, 0}
 }
 
 // How much of its tile it blocks. The numbers are those of the pieces.
@@ -292,11 +437,11 @@ func (x Thing_Body) String() string {
 }
 
 func (Thing_Body) Descriptor() protoreflect.EnumDescriptor {
-	return file_atrinik_play_v1alpha1_play_proto_enumTypes[4].Descriptor()
+	return file_atrinik_play_v1alpha1_play_proto_enumTypes[6].Descriptor()
 }
 
 func (Thing_Body) Type() protoreflect.EnumType {
-	return &file_atrinik_play_v1alpha1_play_proto_enumTypes[4]
+	return &file_atrinik_play_v1alpha1_play_proto_enumTypes[6]
 }
 
 func (x Thing_Body) Number() protoreflect.EnumNumber {
@@ -305,7 +450,7 @@ func (x Thing_Body) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Thing_Body.Descriptor instead.
 func (Thing_Body) EnumDescriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{21, 1}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{33, 1}
 }
 
 type Tile_Door int32
@@ -343,11 +488,11 @@ func (x Tile_Door) String() string {
 }
 
 func (Tile_Door) Descriptor() protoreflect.EnumDescriptor {
-	return file_atrinik_play_v1alpha1_play_proto_enumTypes[5].Descriptor()
+	return file_atrinik_play_v1alpha1_play_proto_enumTypes[7].Descriptor()
 }
 
 func (Tile_Door) Type() protoreflect.EnumType {
-	return &file_atrinik_play_v1alpha1_play_proto_enumTypes[5]
+	return &file_atrinik_play_v1alpha1_play_proto_enumTypes[7]
 }
 
 func (x Tile_Door) Number() protoreflect.EnumNumber {
@@ -356,7 +501,7 @@ func (x Tile_Door) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Tile_Door.Descriptor instead.
 func (Tile_Door) EnumDescriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{23, 0}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{35, 0}
 }
 
 // Everything a browser sends. A message without a known member is ignored.
@@ -372,6 +517,12 @@ type ClientMessage struct {
 	//	*ClientMessage_Steps
 	//	*ClientMessage_UseExit
 	//	*ClientMessage_Corrections
+	//	*ClientMessage_Register
+	//	*ClientMessage_MakeCharacter
+	//	*ClientMessage_NameCharacter
+	//	*ClientMessage_Enter
+	//	*ClientMessage_Leave
+	//	*ClientMessage_Stay
 	Message       isClientMessage_Message `protobuf_oneof:"message"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -486,6 +637,60 @@ func (x *ClientMessage) GetCorrections() *Corrections {
 	return nil
 }
 
+func (x *ClientMessage) GetRegister() *Register {
+	if x != nil {
+		if x, ok := x.Message.(*ClientMessage_Register); ok {
+			return x.Register
+		}
+	}
+	return nil
+}
+
+func (x *ClientMessage) GetMakeCharacter() *MakeCharacter {
+	if x != nil {
+		if x, ok := x.Message.(*ClientMessage_MakeCharacter); ok {
+			return x.MakeCharacter
+		}
+	}
+	return nil
+}
+
+func (x *ClientMessage) GetNameCharacter() *NameCharacter {
+	if x != nil {
+		if x, ok := x.Message.(*ClientMessage_NameCharacter); ok {
+			return x.NameCharacter
+		}
+	}
+	return nil
+}
+
+func (x *ClientMessage) GetEnter() *Enter {
+	if x != nil {
+		if x, ok := x.Message.(*ClientMessage_Enter); ok {
+			return x.Enter
+		}
+	}
+	return nil
+}
+
+func (x *ClientMessage) GetLeave() *Leave {
+	if x != nil {
+		if x, ok := x.Message.(*ClientMessage_Leave); ok {
+			return x.Leave
+		}
+	}
+	return nil
+}
+
+func (x *ClientMessage) GetStay() *Stay {
+	if x != nil {
+		if x, ok := x.Message.(*ClientMessage_Stay); ok {
+			return x.Stay
+		}
+	}
+	return nil
+}
+
 type isClientMessage_Message interface {
 	isClientMessage_Message()
 }
@@ -522,6 +727,30 @@ type ClientMessage_Corrections struct {
 	Corrections *Corrections `protobuf:"bytes,8,opt,name=corrections,proto3,oneof"`
 }
 
+type ClientMessage_Register struct {
+	Register *Register `protobuf:"bytes,9,opt,name=register,proto3,oneof"`
+}
+
+type ClientMessage_MakeCharacter struct {
+	MakeCharacter *MakeCharacter `protobuf:"bytes,10,opt,name=make_character,json=makeCharacter,proto3,oneof"`
+}
+
+type ClientMessage_NameCharacter struct {
+	NameCharacter *NameCharacter `protobuf:"bytes,11,opt,name=name_character,json=nameCharacter,proto3,oneof"`
+}
+
+type ClientMessage_Enter struct {
+	Enter *Enter `protobuf:"bytes,12,opt,name=enter,proto3,oneof"`
+}
+
+type ClientMessage_Leave struct {
+	Leave *Leave `protobuf:"bytes,13,opt,name=leave,proto3,oneof"`
+}
+
+type ClientMessage_Stay struct {
+	Stay *Stay `protobuf:"bytes,14,opt,name=stay,proto3,oneof"`
+}
+
 func (*ClientMessage_Hello) isClientMessage_Message() {}
 
 func (*ClientMessage_Login) isClientMessage_Message() {}
@@ -538,6 +767,18 @@ func (*ClientMessage_UseExit) isClientMessage_Message() {}
 
 func (*ClientMessage_Corrections) isClientMessage_Message() {}
 
+func (*ClientMessage_Register) isClientMessage_Message() {}
+
+func (*ClientMessage_MakeCharacter) isClientMessage_Message() {}
+
+func (*ClientMessage_NameCharacter) isClientMessage_Message() {}
+
+func (*ClientMessage_Enter) isClientMessage_Message() {}
+
+func (*ClientMessage_Leave) isClientMessage_Message() {}
+
+func (*ClientMessage_Stay) isClientMessage_Message() {}
+
 // Everything a server sends. A message without a known member is ignored.
 type ServerMessage struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -553,6 +794,10 @@ type ServerMessage struct {
 	//	*ServerMessage_Pieces
 	//	*ServerMessage_Sight
 	//	*ServerMessage_Positions
+	//	*ServerMessage_Characters
+	//	*ServerMessage_Refused
+	//	*ServerMessage_Leaving
+	//	*ServerMessage_Saving
 	Message       isServerMessage_Message `protobuf_oneof:"message"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -685,6 +930,42 @@ func (x *ServerMessage) GetPositions() *Positions {
 	return nil
 }
 
+func (x *ServerMessage) GetCharacters() *Characters {
+	if x != nil {
+		if x, ok := x.Message.(*ServerMessage_Characters); ok {
+			return x.Characters
+		}
+	}
+	return nil
+}
+
+func (x *ServerMessage) GetRefused() *Refused {
+	if x != nil {
+		if x, ok := x.Message.(*ServerMessage_Refused); ok {
+			return x.Refused
+		}
+	}
+	return nil
+}
+
+func (x *ServerMessage) GetLeaving() *Leaving {
+	if x != nil {
+		if x, ok := x.Message.(*ServerMessage_Leaving); ok {
+			return x.Leaving
+		}
+	}
+	return nil
+}
+
+func (x *ServerMessage) GetSaving() *Saving {
+	if x != nil {
+		if x, ok := x.Message.(*ServerMessage_Saving); ok {
+			return x.Saving
+		}
+	}
+	return nil
+}
+
 type isServerMessage_Message interface {
 	isServerMessage_Message()
 }
@@ -729,6 +1010,22 @@ type ServerMessage_Positions struct {
 	Positions *Positions `protobuf:"bytes,10,opt,name=positions,proto3,oneof"`
 }
 
+type ServerMessage_Characters struct {
+	Characters *Characters `protobuf:"bytes,11,opt,name=characters,proto3,oneof"`
+}
+
+type ServerMessage_Refused struct {
+	Refused *Refused `protobuf:"bytes,12,opt,name=refused,proto3,oneof"`
+}
+
+type ServerMessage_Leaving struct {
+	Leaving *Leaving `protobuf:"bytes,13,opt,name=leaving,proto3,oneof"`
+}
+
+type ServerMessage_Saving struct {
+	Saving *Saving `protobuf:"bytes,14,opt,name=saving,proto3,oneof"`
+}
+
 func (*ServerMessage_Hello) isServerMessage_Message() {}
 
 func (*ServerMessage_LoggedIn) isServerMessage_Message() {}
@@ -748,6 +1045,14 @@ func (*ServerMessage_Pieces) isServerMessage_Message() {}
 func (*ServerMessage_Sight) isServerMessage_Message() {}
 
 func (*ServerMessage_Positions) isServerMessage_Message() {}
+
+func (*ServerMessage_Characters) isServerMessage_Message() {}
+
+func (*ServerMessage_Refused) isServerMessage_Message() {}
+
+func (*ServerMessage_Leaving) isServerMessage_Message() {}
+
+func (*ServerMessage_Saving) isServerMessage_Message() {}
 
 // The first message on a connection.
 type ClientHello struct {
@@ -858,7 +1163,8 @@ type Limits struct {
 	LoginSeconds uint32 `protobuf:"varint,2,opt,name=login_seconds,json=loginSeconds,proto3" json:"login_seconds,omitempty"`
 	// Either side ends the connection if it has heard nothing for this long.
 	SilenceSeconds uint32 `protobuf:"varint,3,opt,name=silence_seconds,json=silenceSeconds,proto3" json:"silence_seconds,omitempty"`
-	// How long the character stays in the world after the connection broke.
+	// How long the character stays in the world after the connection broke, and how
+	// long the token works.
 	ResumeSeconds uint32 `protobuf:"varint,4,opt,name=resume_seconds,json=resumeSeconds,proto3" json:"resume_seconds,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -923,9 +1229,10 @@ func (x *Limits) GetResumeSeconds() uint32 {
 }
 
 type Login struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	Password      string                 `protobuf:"bytes,2,opt,name=password,proto3" json:"password,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The login name, which no other player gets to know.
+	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Password      string `protobuf:"bytes,2,opt,name=password,proto3" json:"password,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -974,6 +1281,69 @@ func (x *Login) GetPassword() string {
 	return ""
 }
 
+// Makes an account and logs in to it.
+type Register struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The code from whoever runs the server. It is a secret, like a password.
+	Invite string `protobuf:"bytes,1,opt,name=invite,proto3" json:"invite,omitempty"`
+	// The login name.
+	Name          string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	Password      string `protobuf:"bytes,3,opt,name=password,proto3" json:"password,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Register) Reset() {
+	*x = Register{}
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Register) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Register) ProtoMessage() {}
+
+func (x *Register) ProtoReflect() protoreflect.Message {
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Register.ProtoReflect.Descriptor instead.
+func (*Register) Descriptor() ([]byte, []int) {
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *Register) GetInvite() string {
+	if x != nil {
+		return x.Invite
+	}
+	return ""
+}
+
+func (x *Register) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *Register) GetPassword() string {
+	if x != nil {
+		return x.Password
+	}
+	return ""
+}
+
 // Comes back after the connection broke, instead of logging in again.
 type Resume struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -984,7 +1354,7 @@ type Resume struct {
 
 func (x *Resume) Reset() {
 	*x = Resume{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[6]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -996,7 +1366,7 @@ func (x *Resume) String() string {
 func (*Resume) ProtoMessage() {}
 
 func (x *Resume) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[6]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1009,7 +1379,7 @@ func (x *Resume) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Resume.ProtoReflect.Descriptor instead.
 func (*Resume) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{6}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *Resume) GetToken() []byte {
@@ -1019,7 +1389,7 @@ func (x *Resume) GetToken() []byte {
 	return nil
 }
 
-// The answer to Login and to Resume when they succeed.
+// The answer to Login, Register and Resume when they succeed.
 type LoggedIn struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// For the next Resume. It is a secret, like a password.
@@ -1030,7 +1400,7 @@ type LoggedIn struct {
 
 func (x *LoggedIn) Reset() {
 	*x = LoggedIn{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[7]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1042,7 +1412,7 @@ func (x *LoggedIn) String() string {
 func (*LoggedIn) ProtoMessage() {}
 
 func (x *LoggedIn) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[7]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1055,7 +1425,7 @@ func (x *LoggedIn) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LoggedIn.ProtoReflect.Descriptor instead.
 func (*LoggedIn) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{7}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *LoggedIn) GetToken() []byte {
@@ -1074,7 +1444,7 @@ type TokenReceived struct {
 
 func (x *TokenReceived) Reset() {
 	*x = TokenReceived{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[8]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1086,7 +1456,7 @@ func (x *TokenReceived) String() string {
 func (*TokenReceived) ProtoMessage() {}
 
 func (x *TokenReceived) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[8]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1099,10 +1469,11 @@ func (x *TokenReceived) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TokenReceived.ProtoReflect.Descriptor instead.
 func (*TokenReceived) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{8}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{9}
 }
 
-// The answer to Login and to Resume when they fail. The connection stays open.
+// The answer to Login, Register and Resume when they fail. The connection stays
+// open.
 type LoginRefused struct {
 	state  protoimpl.MessageState `protogen:"open.v1"`
 	Reason LoginRefused_Reason    `protobuf:"varint,1,opt,name=reason,proto3,enum=atrinik.play.v1alpha1.LoginRefused_Reason" json:"reason,omitempty"`
@@ -1114,7 +1485,7 @@ type LoginRefused struct {
 
 func (x *LoginRefused) Reset() {
 	*x = LoginRefused{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[9]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1126,7 +1497,7 @@ func (x *LoginRefused) String() string {
 func (*LoginRefused) ProtoMessage() {}
 
 func (x *LoginRefused) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[9]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1139,7 +1510,7 @@ func (x *LoginRefused) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LoginRefused.ProtoReflect.Descriptor instead.
 func (*LoginRefused) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{9}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *LoginRefused) GetReason() LoginRefused_Reason {
@@ -1166,7 +1537,7 @@ type AliveCheck struct {
 
 func (x *AliveCheck) Reset() {
 	*x = AliveCheck{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[10]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1178,7 +1549,7 @@ func (x *AliveCheck) String() string {
 func (*AliveCheck) ProtoMessage() {}
 
 func (x *AliveCheck) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[10]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1191,7 +1562,7 @@ func (x *AliveCheck) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AliveCheck.ProtoReflect.Descriptor instead.
 func (*AliveCheck) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{10}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *AliveCheck) GetNumber() uint32 {
@@ -1211,7 +1582,7 @@ type Alive struct {
 
 func (x *Alive) Reset() {
 	*x = Alive{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[11]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1223,7 +1594,7 @@ func (x *Alive) String() string {
 func (*Alive) ProtoMessage() {}
 
 func (x *Alive) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[11]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1236,7 +1607,7 @@ func (x *Alive) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Alive.ProtoReflect.Descriptor instead.
 func (*Alive) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{11}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *Alive) GetNumber() uint32 {
@@ -1258,7 +1629,7 @@ type Goodbye struct {
 
 func (x *Goodbye) Reset() {
 	*x = Goodbye{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[12]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1270,7 +1641,7 @@ func (x *Goodbye) String() string {
 func (*Goodbye) ProtoMessage() {}
 
 func (x *Goodbye) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[12]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1283,7 +1654,7 @@ func (x *Goodbye) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Goodbye.ProtoReflect.Descriptor instead.
 func (*Goodbye) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{12}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *Goodbye) GetReason() Goodbye_Reason {
@@ -1298,6 +1669,675 @@ func (x *Goodbye) GetMissingFeatures() []Feature {
 		return x.MissingFeatures
 	}
 	return nil
+}
+
+// The player is at the list of characters now, and in no world. This is the whole
+// list and replaces the one before.
+type Characters struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The MakeCharacter, NameCharacter or Leave that this answers, or 0.
+	Request    uint32       `protobuf:"varint,1,opt,name=request,proto3" json:"request,omitempty"`
+	Characters []*Character `protobuf:"bytes,2,rep,name=characters,proto3" json:"characters,omitempty"`
+	// What a new character can look like.
+	Looks         []*Look `protobuf:"bytes,3,rep,name=looks,proto3" json:"looks,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Characters) Reset() {
+	*x = Characters{}
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Characters) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Characters) ProtoMessage() {}
+
+func (x *Characters) ProtoReflect() protoreflect.Message {
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Characters.ProtoReflect.Descriptor instead.
+func (*Characters) Descriptor() ([]byte, []int) {
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *Characters) GetRequest() uint32 {
+	if x != nil {
+		return x.Request
+	}
+	return 0
+}
+
+func (x *Characters) GetCharacters() []*Character {
+	if x != nil {
+		return x.Characters
+	}
+	return nil
+}
+
+func (x *Characters) GetLooks() []*Look {
+	if x != nil {
+		return x.Looks
+	}
+	return nil
+}
+
+// One of the player's own characters.
+type Character struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Given out for this connection. It names the same character in every list.
+	Number uint32 `protobuf:"varint,1,opt,name=number,proto3" json:"number,omitempty"`
+	// Without a name it needs one before it can enter.
+	Name string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	Look *Look  `protobuf:"bytes,3,opt,name=look,proto3" json:"look,omitempty"`
+	// 0 if there is nothing to say.
+	Level uint32 `protobuf:"varint,4,opt,name=level,proto3" json:"level,omitempty"`
+	// The name of the place where it is.
+	Place string `protobuf:"bytes,5,opt,name=place,proto3" json:"place,omitempty"`
+	// It is still in the world. Whoever enters with it goes on where it stands.
+	InWorld       bool `protobuf:"varint,6,opt,name=in_world,json=inWorld,proto3" json:"in_world,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Character) Reset() {
+	*x = Character{}
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Character) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Character) ProtoMessage() {}
+
+func (x *Character) ProtoReflect() protoreflect.Message {
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Character.ProtoReflect.Descriptor instead.
+func (*Character) Descriptor() ([]byte, []int) {
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *Character) GetNumber() uint32 {
+	if x != nil {
+		return x.Number
+	}
+	return 0
+}
+
+func (x *Character) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *Character) GetLook() *Look {
+	if x != nil {
+		return x.Look
+	}
+	return nil
+}
+
+func (x *Character) GetLevel() uint32 {
+	if x != nil {
+		return x.Level
+	}
+	return 0
+}
+
+func (x *Character) GetPlace() string {
+	if x != nil {
+		return x.Place
+	}
+	return ""
+}
+
+func (x *Character) GetInWorld() bool {
+	if x != nil {
+		return x.InWorld
+	}
+	return false
+}
+
+type Look struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// For MakeCharacter, on this connection. The look of a character has none.
+	Number uint32 `protobuf:"varint,1,opt,name=number,proto3" json:"number,omitempty"`
+	// Such as "human", as the world calls it.
+	Race   string      `protobuf:"bytes,2,opt,name=race,proto3" json:"race,omitempty"`
+	Gender Look_Gender `protobuf:"varint,3,opt,name=gender,proto3,enum=atrinik.play.v1alpha1.Look_Gender" json:"gender,omitempty"`
+	// The names of its picture and of its animation in the art.
+	Image         string `protobuf:"bytes,4,opt,name=image,proto3" json:"image,omitempty"`
+	Animation     string `protobuf:"bytes,5,opt,name=animation,proto3" json:"animation,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Look) Reset() {
+	*x = Look{}
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Look) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Look) ProtoMessage() {}
+
+func (x *Look) ProtoReflect() protoreflect.Message {
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Look.ProtoReflect.Descriptor instead.
+func (*Look) Descriptor() ([]byte, []int) {
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *Look) GetNumber() uint32 {
+	if x != nil {
+		return x.Number
+	}
+	return 0
+}
+
+func (x *Look) GetRace() string {
+	if x != nil {
+		return x.Race
+	}
+	return ""
+}
+
+func (x *Look) GetGender() Look_Gender {
+	if x != nil {
+		return x.Gender
+	}
+	return Look_GENDER_UNSPECIFIED
+}
+
+func (x *Look) GetImage() string {
+	if x != nil {
+		return x.Image
+	}
+	return ""
+}
+
+func (x *Look) GetAnimation() string {
+	if x != nil {
+		return x.Animation
+	}
+	return ""
+}
+
+// Makes a character. The answer is Characters or Refused.
+type MakeCharacter struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Counts the browser's requests on this connection, from 1.
+	Request uint32 `protobuf:"varint,1,opt,name=request,proto3" json:"request,omitempty"`
+	Name    string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	// The number of a look in Characters.looks.
+	Look          uint32 `protobuf:"varint,3,opt,name=look,proto3" json:"look,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MakeCharacter) Reset() {
+	*x = MakeCharacter{}
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MakeCharacter) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MakeCharacter) ProtoMessage() {}
+
+func (x *MakeCharacter) ProtoReflect() protoreflect.Message {
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MakeCharacter.ProtoReflect.Descriptor instead.
+func (*MakeCharacter) Descriptor() ([]byte, []int) {
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *MakeCharacter) GetRequest() uint32 {
+	if x != nil {
+		return x.Request
+	}
+	return 0
+}
+
+func (x *MakeCharacter) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *MakeCharacter) GetLook() uint32 {
+	if x != nil {
+		return x.Look
+	}
+	return 0
+}
+
+// Gives a name to a character that has none. The answer is Characters or Refused.
+type NameCharacter struct {
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	Request uint32                 `protobuf:"varint,1,opt,name=request,proto3" json:"request,omitempty"`
+	// Its number in the list.
+	Character     uint32 `protobuf:"varint,2,opt,name=character,proto3" json:"character,omitempty"`
+	Name          string `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *NameCharacter) Reset() {
+	*x = NameCharacter{}
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *NameCharacter) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*NameCharacter) ProtoMessage() {}
+
+func (x *NameCharacter) ProtoReflect() protoreflect.Message {
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use NameCharacter.ProtoReflect.Descriptor instead.
+func (*NameCharacter) Descriptor() ([]byte, []int) {
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *NameCharacter) GetRequest() uint32 {
+	if x != nil {
+		return x.Request
+	}
+	return 0
+}
+
+func (x *NameCharacter) GetCharacter() uint32 {
+	if x != nil {
+		return x.Character
+	}
+	return 0
+}
+
+func (x *NameCharacter) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+// Goes into the world with a character. The answer is Arrived or Refused, perhaps
+// after Leaving.
+type Enter struct {
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	Request uint32                 `protobuf:"varint,1,opt,name=request,proto3" json:"request,omitempty"`
+	// Its number in the list.
+	Character     uint32 `protobuf:"varint,2,opt,name=character,proto3" json:"character,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Enter) Reset() {
+	*x = Enter{}
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Enter) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Enter) ProtoMessage() {}
+
+func (x *Enter) ProtoReflect() protoreflect.Message {
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Enter.ProtoReflect.Descriptor instead.
+func (*Enter) Descriptor() ([]byte, []int) {
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *Enter) GetRequest() uint32 {
+	if x != nil {
+		return x.Request
+	}
+	return 0
+}
+
+func (x *Enter) GetCharacter() uint32 {
+	if x != nil {
+		return x.Character
+	}
+	return 0
+}
+
+// Goes from the world back to the list. The answer is Characters or Refused,
+// perhaps after Leaving.
+type Leave struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Request       uint32                 `protobuf:"varint,1,opt,name=request,proto3" json:"request,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Leave) Reset() {
+	*x = Leave{}
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Leave) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Leave) ProtoMessage() {}
+
+func (x *Leave) ProtoReflect() protoreflect.Message {
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Leave.ProtoReflect.Descriptor instead.
+func (*Leave) Descriptor() ([]byte, []int) {
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *Leave) GetRequest() uint32 {
+	if x != nil {
+		return x.Request
+	}
+	return 0
+}
+
+// The character in the world needs this long to leave. Until then it can still be
+// hit.
+type Leaving struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The Leave, or the Enter with another character, that waits for this.
+	Request       uint32 `protobuf:"varint,1,opt,name=request,proto3" json:"request,omitempty"`
+	Seconds       uint32 `protobuf:"varint,2,opt,name=seconds,proto3" json:"seconds,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Leaving) Reset() {
+	*x = Leaving{}
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Leaving) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Leaving) ProtoMessage() {}
+
+func (x *Leaving) ProtoReflect() protoreflect.Message {
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Leaving.ProtoReflect.Descriptor instead.
+func (*Leaving) Descriptor() ([]byte, []int) {
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *Leaving) GetRequest() uint32 {
+	if x != nil {
+		return x.Request
+	}
+	return 0
+}
+
+func (x *Leaving) GetSeconds() uint32 {
+	if x != nil {
+		return x.Seconds
+	}
+	return 0
+}
+
+// Ends the waiting that Leaving has announced.
+type Stay struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The number in Leaving.
+	Request       uint32 `protobuf:"varint,1,opt,name=request,proto3" json:"request,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Stay) Reset() {
+	*x = Stay{}
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Stay) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Stay) ProtoMessage() {}
+
+func (x *Stay) ProtoReflect() protoreflect.Message {
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Stay.ProtoReflect.Descriptor instead.
+func (*Stay) Descriptor() ([]byte, []int) {
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{22}
+}
+
+func (x *Stay) GetRequest() uint32 {
+	if x != nil {
+		return x.Request
+	}
+	return 0
+}
+
+// What the player asked for does not happen. Every kind of request with a number
+// can get this answer.
+type Refused struct {
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	Request uint32                 `protobuf:"varint,1,opt,name=request,proto3" json:"request,omitempty"`
+	Reason  Refused_Reason         `protobuf:"varint,2,opt,name=reason,proto3,enum=atrinik.play.v1alpha1.Refused_Reason" json:"reason,omitempty"`
+	// With REASON_TOO_MANY_ATTEMPTS: how long to wait. Otherwise 0.
+	RetrySeconds  uint32 `protobuf:"varint,3,opt,name=retry_seconds,json=retrySeconds,proto3" json:"retry_seconds,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Refused) Reset() {
+	*x = Refused{}
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Refused) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Refused) ProtoMessage() {}
+
+func (x *Refused) ProtoReflect() protoreflect.Message {
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Refused.ProtoReflect.Descriptor instead.
+func (*Refused) Descriptor() ([]byte, []int) {
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *Refused) GetRequest() uint32 {
+	if x != nil {
+		return x.Request
+	}
+	return 0
+}
+
+func (x *Refused) GetReason() Refused_Reason {
+	if x != nil {
+		return x.Reason
+	}
+	return Refused_REASON_UNSPECIFIED
+}
+
+func (x *Refused) GetRetrySeconds() uint32 {
+	if x != nil {
+		return x.RetrySeconds
+	}
+	return 0
+}
+
+// Whether the server can save what players do. Until this comes, it can.
+type Saving struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// It cannot. If the server stops now, what happened since is lost.
+	Failing       bool `protobuf:"varint,1,opt,name=failing,proto3" json:"failing,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Saving) Reset() {
+	*x = Saving{}
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Saving) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Saving) ProtoMessage() {}
+
+func (x *Saving) ProtoReflect() protoreflect.Message {
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Saving.ProtoReflect.Descriptor instead.
+func (*Saving) Descriptor() ([]byte, []int) {
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{24}
+}
+
+func (x *Saving) GetFailing() bool {
+	if x != nil {
+		return x.Failing
+	}
+	return false
 }
 
 // Where something is, on the plane of the last Arrived.
@@ -1315,7 +2355,7 @@ type Position struct {
 
 func (x *Position) Reset() {
 	*x = Position{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[13]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1327,7 +2367,7 @@ func (x *Position) String() string {
 func (*Position) ProtoMessage() {}
 
 func (x *Position) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[13]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1340,7 +2380,7 @@ func (x *Position) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Position.ProtoReflect.Descriptor instead.
 func (*Position) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{13}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *Position) GetLevel() int32 {
@@ -1391,7 +2431,7 @@ type Arrived struct {
 
 func (x *Arrived) Reset() {
 	*x = Arrived{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[14]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1403,7 +2443,7 @@ func (x *Arrived) String() string {
 func (*Arrived) ProtoMessage() {}
 
 func (x *Arrived) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[14]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1416,7 +2456,7 @@ func (x *Arrived) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Arrived.ProtoReflect.Descriptor instead.
 func (*Arrived) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{14}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *Arrived) GetTick() uint32 {
@@ -1480,7 +2520,7 @@ type Self struct {
 
 func (x *Self) Reset() {
 	*x = Self{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[15]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1492,7 +2532,7 @@ func (x *Self) String() string {
 func (*Self) ProtoMessage() {}
 
 func (x *Self) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[15]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1505,7 +2545,7 @@ func (x *Self) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Self.ProtoReflect.Descriptor instead.
 func (*Self) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{15}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *Self) GetLastStep() uint32 {
@@ -1539,7 +2579,7 @@ type Walking struct {
 
 func (x *Walking) Reset() {
 	*x = Walking{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[16]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1551,7 +2591,7 @@ func (x *Walking) String() string {
 func (*Walking) ProtoMessage() {}
 
 func (x *Walking) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[16]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1564,7 +2604,7 @@ func (x *Walking) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Walking.ProtoReflect.Descriptor instead.
 func (*Walking) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{16}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *Walking) GetRadius() float64 {
@@ -1606,7 +2646,7 @@ type Place struct {
 
 func (x *Place) Reset() {
 	*x = Place{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[17]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1618,7 +2658,7 @@ func (x *Place) String() string {
 func (*Place) ProtoMessage() {}
 
 func (x *Place) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[17]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1631,7 +2671,7 @@ func (x *Place) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Place.ProtoReflect.Descriptor instead.
 func (*Place) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{17}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *Place) GetName() string {
@@ -1658,7 +2698,7 @@ type Pieces struct {
 
 func (x *Pieces) Reset() {
 	*x = Pieces{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[18]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1670,7 +2710,7 @@ func (x *Pieces) String() string {
 func (*Pieces) ProtoMessage() {}
 
 func (x *Pieces) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[18]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1683,7 +2723,7 @@ func (x *Pieces) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Pieces.ProtoReflect.Descriptor instead.
 func (*Pieces) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{18}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *Pieces) GetChunks() []*Chunk {
@@ -1709,7 +2749,7 @@ type Chunk struct {
 
 func (x *Chunk) Reset() {
 	*x = Chunk{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[19]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1721,7 +2761,7 @@ func (x *Chunk) String() string {
 func (*Chunk) ProtoMessage() {}
 
 func (x *Chunk) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[19]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1734,7 +2774,7 @@ func (x *Chunk) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Chunk.ProtoReflect.Descriptor instead.
 func (*Chunk) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{19}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *Chunk) GetLevel() int32 {
@@ -1784,7 +2824,7 @@ type Sight struct {
 
 func (x *Sight) Reset() {
 	*x = Sight{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[20]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1796,7 +2836,7 @@ func (x *Sight) String() string {
 func (*Sight) ProtoMessage() {}
 
 func (x *Sight) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[20]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1809,7 +2849,7 @@ func (x *Sight) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Sight.ProtoReflect.Descriptor instead.
 func (*Sight) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{20}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *Sight) GetTick() uint32 {
@@ -1859,7 +2899,7 @@ type Thing struct {
 	// The names of its picture or of its animation in the art.
 	Image     string `protobuf:"bytes,5,opt,name=image,proto3" json:"image,omitempty"`
 	Animation string `protobuf:"bytes,6,opt,name=animation,proto3" json:"animation,omitempty"`
-	// What to write above it.
+	// What to write above it. For a player, the name of the character.
 	Name          string     `protobuf:"bytes,7,opt,name=name,proto3" json:"name,omitempty"`
 	Body          Thing_Body `protobuf:"varint,8,opt,name=body,proto3,enum=atrinik.play.v1alpha1.Thing_Body" json:"body,omitempty"`
 	StopsSight    bool       `protobuf:"varint,9,opt,name=stops_sight,json=stopsSight,proto3" json:"stops_sight,omitempty"`
@@ -1869,7 +2909,7 @@ type Thing struct {
 
 func (x *Thing) Reset() {
 	*x = Thing{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[21]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1881,7 +2921,7 @@ func (x *Thing) String() string {
 func (*Thing) ProtoMessage() {}
 
 func (x *Thing) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[21]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1894,7 +2934,7 @@ func (x *Thing) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Thing.ProtoReflect.Descriptor instead.
 func (*Thing) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{21}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *Thing) GetId() uint32 {
@@ -1971,7 +3011,7 @@ type Moved struct {
 
 func (x *Moved) Reset() {
 	*x = Moved{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[22]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1983,7 +3023,7 @@ func (x *Moved) String() string {
 func (*Moved) ProtoMessage() {}
 
 func (x *Moved) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[22]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1996,7 +3036,7 @@ func (x *Moved) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Moved.ProtoReflect.Descriptor instead.
 func (*Moved) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{22}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *Moved) GetId() uint32 {
@@ -2040,7 +3080,7 @@ type Tile struct {
 
 func (x *Tile) Reset() {
 	*x = Tile{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[23]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2052,7 +3092,7 @@ func (x *Tile) String() string {
 func (*Tile) ProtoMessage() {}
 
 func (x *Tile) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[23]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2065,7 +3105,7 @@ func (x *Tile) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Tile.ProtoReflect.Descriptor instead.
 func (*Tile) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{23}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *Tile) GetLevel() int32 {
@@ -2134,7 +3174,7 @@ type Positions struct {
 
 func (x *Positions) Reset() {
 	*x = Positions{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[24]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2146,7 +3186,7 @@ func (x *Positions) String() string {
 func (*Positions) ProtoMessage() {}
 
 func (x *Positions) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[24]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2159,7 +3199,7 @@ func (x *Positions) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Positions.ProtoReflect.Descriptor instead.
 func (*Positions) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{24}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *Positions) GetTick() uint32 {
@@ -2210,7 +3250,7 @@ type Steps struct {
 
 func (x *Steps) Reset() {
 	*x = Steps{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[25]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2222,7 +3262,7 @@ func (x *Steps) String() string {
 func (*Steps) ProtoMessage() {}
 
 func (x *Steps) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[25]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2235,7 +3275,7 @@ func (x *Steps) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Steps.ProtoReflect.Descriptor instead.
 func (*Steps) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{25}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *Steps) GetLast() uint32 {
@@ -2264,7 +3304,7 @@ type Step struct {
 
 func (x *Step) Reset() {
 	*x = Step{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[26]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2276,7 +3316,7 @@ func (x *Step) String() string {
 func (*Step) ProtoMessage() {}
 
 func (x *Step) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[26]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2289,7 +3329,7 @@ func (x *Step) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Step.ProtoReflect.Descriptor instead.
 func (*Step) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{26}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *Step) GetX() int32 {
@@ -2321,7 +3361,7 @@ type UseExit struct {
 
 func (x *UseExit) Reset() {
 	*x = UseExit{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[27]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2333,7 +3373,7 @@ func (x *UseExit) String() string {
 func (*UseExit) ProtoMessage() {}
 
 func (x *UseExit) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[27]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2346,7 +3386,7 @@ func (x *UseExit) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UseExit.ProtoReflect.Descriptor instead.
 func (*UseExit) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{27}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *UseExit) GetArrival() uint32 {
@@ -2395,7 +3435,7 @@ type Corrections struct {
 
 func (x *Corrections) Reset() {
 	*x = Corrections{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[28]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2407,7 +3447,7 @@ func (x *Corrections) String() string {
 func (*Corrections) ProtoMessage() {}
 
 func (x *Corrections) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[28]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2420,7 +3460,7 @@ func (x *Corrections) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Corrections.ProtoReflect.Descriptor instead.
 func (*Corrections) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{28}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *Corrections) GetTiny() uint32 {
@@ -2455,7 +3495,7 @@ var File_atrinik_play_v1alpha1_play_proto protoreflect.FileDescriptor
 
 const file_atrinik_play_v1alpha1_play_proto_rawDesc = "" +
 	"\n" +
-	" atrinik/play/v1alpha1/play.proto\x12\x15atrinik.play.v1alpha1\"\x85\x04\n" +
+	" atrinik/play/v1alpha1/play.proto\x12\x15atrinik.play.v1alpha1\"\x93\a\n" +
 	"\rClientMessage\x12:\n" +
 	"\x05hello\x18\x01 \x01(\v2\".atrinik.play.v1alpha1.ClientHelloH\x00R\x05hello\x124\n" +
 	"\x05login\x18\x02 \x01(\v2\x1c.atrinik.play.v1alpha1.LoginH\x00R\x05login\x127\n" +
@@ -2464,8 +3504,15 @@ const file_atrinik_play_v1alpha1_play_proto_rawDesc = "" +
 	"\x05alive\x18\x05 \x01(\v2\x1c.atrinik.play.v1alpha1.AliveH\x00R\x05alive\x124\n" +
 	"\x05steps\x18\x06 \x01(\v2\x1c.atrinik.play.v1alpha1.StepsH\x00R\x05steps\x12;\n" +
 	"\buse_exit\x18\a \x01(\v2\x1e.atrinik.play.v1alpha1.UseExitH\x00R\auseExit\x12F\n" +
-	"\vcorrections\x18\b \x01(\v2\".atrinik.play.v1alpha1.CorrectionsH\x00R\vcorrectionsB\t\n" +
-	"\amessage\"\x87\x05\n" +
+	"\vcorrections\x18\b \x01(\v2\".atrinik.play.v1alpha1.CorrectionsH\x00R\vcorrections\x12=\n" +
+	"\bregister\x18\t \x01(\v2\x1f.atrinik.play.v1alpha1.RegisterH\x00R\bregister\x12M\n" +
+	"\x0emake_character\x18\n" +
+	" \x01(\v2$.atrinik.play.v1alpha1.MakeCharacterH\x00R\rmakeCharacter\x12M\n" +
+	"\x0ename_character\x18\v \x01(\v2$.atrinik.play.v1alpha1.NameCharacterH\x00R\rnameCharacter\x124\n" +
+	"\x05enter\x18\f \x01(\v2\x1c.atrinik.play.v1alpha1.EnterH\x00R\x05enter\x124\n" +
+	"\x05leave\x18\r \x01(\v2\x1c.atrinik.play.v1alpha1.LeaveH\x00R\x05leave\x121\n" +
+	"\x04stay\x18\x0e \x01(\v2\x1b.atrinik.play.v1alpha1.StayH\x00R\x04stayB\t\n" +
+	"\amessageJ\x04\b\x10\x10 J\x04\b \x100J\x04\b0\x10@\"\x8f\a\n" +
 	"\rServerMessage\x12:\n" +
 	"\x05hello\x18\x01 \x01(\v2\".atrinik.play.v1alpha1.ServerHelloH\x00R\x05hello\x12>\n" +
 	"\tlogged_in\x18\x02 \x01(\v2\x1f.atrinik.play.v1alpha1.LoggedInH\x00R\bloggedIn\x12J\n" +
@@ -2478,8 +3525,14 @@ const file_atrinik_play_v1alpha1_play_proto_rawDesc = "" +
 	"\x06pieces\x18\b \x01(\v2\x1d.atrinik.play.v1alpha1.PiecesH\x00R\x06pieces\x124\n" +
 	"\x05sight\x18\t \x01(\v2\x1c.atrinik.play.v1alpha1.SightH\x00R\x05sight\x12@\n" +
 	"\tpositions\x18\n" +
-	" \x01(\v2 .atrinik.play.v1alpha1.PositionsH\x00R\tpositionsB\t\n" +
-	"\amessage\"I\n" +
+	" \x01(\v2 .atrinik.play.v1alpha1.PositionsH\x00R\tpositions\x12C\n" +
+	"\n" +
+	"characters\x18\v \x01(\v2!.atrinik.play.v1alpha1.CharactersH\x00R\n" +
+	"characters\x12:\n" +
+	"\arefused\x18\f \x01(\v2\x1e.atrinik.play.v1alpha1.RefusedH\x00R\arefused\x12:\n" +
+	"\aleaving\x18\r \x01(\v2\x1e.atrinik.play.v1alpha1.LeavingH\x00R\aleaving\x127\n" +
+	"\x06saving\x18\x0e \x01(\v2\x1d.atrinik.play.v1alpha1.SavingH\x00R\x06savingB\t\n" +
+	"\amessageJ\x04\b\x10\x10 J\x04\b \x100J\x04\b0\x10@\"I\n" +
 	"\vClientHello\x12:\n" +
 	"\bfeatures\x18\x01 \x03(\x0e2\x1e.atrinik.play.v1alpha1.FeatureR\bfeatures\"\x80\x01\n" +
 	"\vServerHello\x12:\n" +
@@ -2492,20 +3545,29 @@ const file_atrinik_play_v1alpha1_play_proto_rawDesc = "" +
 	"\x0eresume_seconds\x18\x04 \x01(\rR\rresumeSeconds\"7\n" +
 	"\x05Login\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1a\n" +
-	"\bpassword\x18\x02 \x01(\tR\bpassword\"\x1e\n" +
+	"\bpassword\x18\x02 \x01(\tR\bpassword\"R\n" +
+	"\bRegister\x12\x16\n" +
+	"\x06invite\x18\x01 \x01(\tR\x06invite\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1a\n" +
+	"\bpassword\x18\x03 \x01(\tR\bpassword\"\x1e\n" +
 	"\x06Resume\x12\x14\n" +
 	"\x05token\x18\x01 \x01(\fR\x05token\" \n" +
 	"\bLoggedIn\x12\x14\n" +
 	"\x05token\x18\x01 \x01(\fR\x05token\"\x0f\n" +
-	"\rTokenReceived\"\xf2\x01\n" +
+	"\rTokenReceived\"\xf9\x02\n" +
 	"\fLoginRefused\x12B\n" +
 	"\x06reason\x18\x01 \x01(\x0e2*.atrinik.play.v1alpha1.LoginRefused.ReasonR\x06reason\x12#\n" +
-	"\rretry_seconds\x18\x02 \x01(\rR\fretrySeconds\"y\n" +
+	"\rretry_seconds\x18\x02 \x01(\rR\fretrySeconds\"\xff\x01\n" +
 	"\x06Reason\x12\x16\n" +
 	"\x12REASON_UNSPECIFIED\x10\x00\x12!\n" +
 	"\x1dREASON_WRONG_NAME_OR_PASSWORD\x10\x01\x12\x1c\n" +
 	"\x18REASON_TOO_MANY_ATTEMPTS\x10\x02\x12\x16\n" +
-	"\x12REASON_TOKEN_ENDED\x10\x03\"$\n" +
+	"\x12REASON_TOKEN_ENDED\x10\x03\x12\x17\n" +
+	"\x13REASON_WRONG_INVITE\x10\x04\x12\x15\n" +
+	"\x11REASON_NAME_TAKEN\x10\x05\x12\x1b\n" +
+	"\x17REASON_NAME_NOT_ALLOWED\x10\x06\x12\x1f\n" +
+	"\x1bREASON_PASSWORD_NOT_ALLOWED\x10\a\x12\x16\n" +
+	"\x12REASON_CANNOT_SAVE\x10\b\"$\n" +
 	"\n" +
 	"AliveCheck\x12\x16\n" +
 	"\x06number\x18\x01 \x01(\rR\x06number\"\x1f\n" +
@@ -2522,7 +3584,65 @@ const file_atrinik_play_v1alpha1_play_proto_rawDesc = "" +
 	"\x12REASON_SERVER_FULL\x10\x04\x12\x18\n" +
 	"\x14REASON_LOGIN_TIMEOUT\x10\x05\x12\x16\n" +
 	"\x12REASON_BAD_MESSAGE\x10\x06\x12\x1c\n" +
-	"\x18REASON_TOO_MANY_MESSAGES\x10\a\"_\n" +
+	"\x18REASON_TOO_MANY_MESSAGES\x10\a\"\x9b\x01\n" +
+	"\n" +
+	"Characters\x12\x18\n" +
+	"\arequest\x18\x01 \x01(\rR\arequest\x12@\n" +
+	"\n" +
+	"characters\x18\x02 \x03(\v2 .atrinik.play.v1alpha1.CharacterR\n" +
+	"characters\x121\n" +
+	"\x05looks\x18\x03 \x03(\v2\x1b.atrinik.play.v1alpha1.LookR\x05looks\"\xaf\x01\n" +
+	"\tCharacter\x12\x16\n" +
+	"\x06number\x18\x01 \x01(\rR\x06number\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12/\n" +
+	"\x04look\x18\x03 \x01(\v2\x1b.atrinik.play.v1alpha1.LookR\x04look\x12\x14\n" +
+	"\x05level\x18\x04 \x01(\rR\x05level\x12\x14\n" +
+	"\x05place\x18\x05 \x01(\tR\x05place\x12\x19\n" +
+	"\bin_world\x18\x06 \x01(\bR\ainWorld\"\xe8\x01\n" +
+	"\x04Look\x12\x16\n" +
+	"\x06number\x18\x01 \x01(\rR\x06number\x12\x12\n" +
+	"\x04race\x18\x02 \x01(\tR\x04race\x12:\n" +
+	"\x06gender\x18\x03 \x01(\x0e2\".atrinik.play.v1alpha1.Look.GenderR\x06gender\x12\x14\n" +
+	"\x05image\x18\x04 \x01(\tR\x05image\x12\x1c\n" +
+	"\tanimation\x18\x05 \x01(\tR\tanimation\"D\n" +
+	"\x06Gender\x12\x16\n" +
+	"\x12GENDER_UNSPECIFIED\x10\x00\x12\x0f\n" +
+	"\vGENDER_MALE\x10\x01\x12\x11\n" +
+	"\rGENDER_FEMALE\x10\x02\"Q\n" +
+	"\rMakeCharacter\x12\x18\n" +
+	"\arequest\x18\x01 \x01(\rR\arequest\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
+	"\x04look\x18\x03 \x01(\rR\x04look\"[\n" +
+	"\rNameCharacter\x12\x18\n" +
+	"\arequest\x18\x01 \x01(\rR\arequest\x12\x1c\n" +
+	"\tcharacter\x18\x02 \x01(\rR\tcharacter\x12\x12\n" +
+	"\x04name\x18\x03 \x01(\tR\x04name\"?\n" +
+	"\x05Enter\x12\x18\n" +
+	"\arequest\x18\x01 \x01(\rR\arequest\x12\x1c\n" +
+	"\tcharacter\x18\x02 \x01(\rR\tcharacter\"!\n" +
+	"\x05Leave\x12\x18\n" +
+	"\arequest\x18\x01 \x01(\rR\arequest\"=\n" +
+	"\aLeaving\x12\x18\n" +
+	"\arequest\x18\x01 \x01(\rR\arequest\x12\x18\n" +
+	"\aseconds\x18\x02 \x01(\rR\aseconds\" \n" +
+	"\x04Stay\x12\x18\n" +
+	"\arequest\x18\x01 \x01(\rR\arequest\"\xf2\x02\n" +
+	"\aRefused\x12\x18\n" +
+	"\arequest\x18\x01 \x01(\rR\arequest\x12=\n" +
+	"\x06reason\x18\x02 \x01(\x0e2%.atrinik.play.v1alpha1.Refused.ReasonR\x06reason\x12#\n" +
+	"\rretry_seconds\x18\x03 \x01(\rR\fretrySeconds\"\xe8\x01\n" +
+	"\x06Reason\x12\x16\n" +
+	"\x12REASON_UNSPECIFIED\x10\x00\x12\x1c\n" +
+	"\x18REASON_TOO_MANY_ATTEMPTS\x10\x01\x12\x16\n" +
+	"\x12REASON_CANNOT_SAVE\x10\x02\x12\x11\n" +
+	"\rREASON_STAYED\x10\x03\x12\x15\n" +
+	"\x11REASON_NAME_TAKEN\x10\n" +
+	"\x12\x1b\n" +
+	"\x17REASON_NAME_NOT_ALLOWED\x10\v\x12\x17\n" +
+	"\x13REASON_NAME_MISSING\x10\f\x12\x1e\n" +
+	"\x1aREASON_TOO_MANY_CHARACTERS\x10\r\"\x04\b\x14\x10'\"\x04\b(\x10;\"\x04\b<\x10O\"\"\n" +
+	"\x06Saving\x12\x18\n" +
+	"\afailing\x18\x01 \x01(\bR\afailing\"_\n" +
 	"\bPosition\x12\x14\n" +
 	"\x05level\x18\x01 \x01(\x11R\x05level\x12\f\n" +
 	"\x01x\x18\x02 \x01(\x11R\x01x\x12\f\n" +
@@ -2554,13 +3674,15 @@ const file_atrinik_play_v1alpha1_play_proto_rawDesc = "" +
 	"\x05level\x18\x01 \x01(\x11R\x05level\x12\f\n" +
 	"\x01x\x18\x02 \x01(\x11R\x01x\x12\f\n" +
 	"\x01y\x18\x03 \x01(\x11R\x01y\x12\x14\n" +
-	"\x05names\x18\x04 \x03(\fR\x05names\"\xcc\x01\n" +
+	"\x05names\x18\x04 \x03(\fR\x05names\"\xde\x01\n" +
 	"\x05Sight\x12\x12\n" +
 	"\x04tick\x18\x01 \x01(\rR\x04tick\x124\n" +
 	"\x06things\x18\x02 \x03(\v2\x1c.atrinik.play.v1alpha1.ThingR\x06things\x122\n" +
 	"\x05moved\x18\x03 \x03(\v2\x1c.atrinik.play.v1alpha1.MovedR\x05moved\x12\x12\n" +
 	"\x04gone\x18\x04 \x03(\rR\x04gone\x121\n" +
-	"\x05tiles\x18\x05 \x03(\v2\x1b.atrinik.play.v1alpha1.TileR\x05tiles\"\xc4\x03\n" +
+	"\x05tiles\x18\x05 \x03(\v2\x1b.atrinik.play.v1alpha1.TileR\x05tilesJ\x04\b\x06\x10\bJ\x04\b\b\x10\n" +
+	"J\x04\b\n" +
+	"\x10\f\"\xe8\x03\n" +
 	"\x05Thing\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\rR\x02id\x125\n" +
 	"\x04kind\x18\x02 \x01(\x0e2!.atrinik.play.v1alpha1.Thing.KindR\x04kind\x12;\n" +
@@ -2571,16 +3693,17 @@ const file_atrinik_play_v1alpha1_play_proto_rawDesc = "" +
 	"\x04name\x18\a \x01(\tR\x04name\x125\n" +
 	"\x04body\x18\b \x01(\x0e2!.atrinik.play.v1alpha1.Thing.BodyR\x04body\x12\x1f\n" +
 	"\vstops_sight\x18\t \x01(\bR\n" +
-	"stopsSight\"@\n" +
+	"stopsSight\"R\n" +
 	"\x04Kind\x12\x14\n" +
 	"\x10KIND_UNSPECIFIED\x10\x00\x12\x0f\n" +
 	"\vKIND_PLAYER\x10\x01\x12\x11\n" +
-	"\rKIND_CREATURE\x10\x02\"=\n" +
+	"\rKIND_CREATURE\x10\x02\"\x04\b\x03\x10\x05\"\x04\b\x06\x10\b\"\x04\b\t\x10\v\"=\n" +
 	"\x04Body\x12\x14\n" +
 	"\x10BODY_UNSPECIFIED\x10\x00\x12\x0f\n" +
 	"\vBODY_SQUARE\x10\x01\x12\x0e\n" +
 	"\n" +
-	"BODY_ROUND\x10\x02\"l\n" +
+	"BODY_ROUND\x10\x02J\x04\b\n" +
+	"\x10\rJ\x04\b\r\x10\x10J\x04\b\x10\x10\x13\"l\n" +
 	"\x05Moved\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\rR\x02id\x12;\n" +
 	"\bposition\x18\x02 \x01(\v2\x1f.atrinik.play.v1alpha1.PositionR\bposition\x12\x16\n" +
@@ -2619,12 +3742,14 @@ const file_atrinik_play_v1alpha1_play_proto_rawDesc = "" +
 	"\x04tiny\x18\x01 \x01(\rR\x04tiny\x12\x14\n" +
 	"\x05small\x18\x02 \x01(\rR\x05small\x12\x14\n" +
 	"\x05large\x18\x03 \x01(\rR\x05large\x12\x12\n" +
-	"\x04huge\x18\x04 \x01(\rR\x04huge*c\n" +
+	"\x04huge\x18\x04 \x01(\rR\x04huge*\x8d\x01\n" +
 	"\aFeature\x12\x17\n" +
 	"\x13FEATURE_UNSPECIFIED\x10\x00\x12\x11\n" +
 	"\rFEATURE_WORLD\x10\x01\x12\x13\n" +
 	"\x0fFEATURE_WALKING\x10\x02\x12\x17\n" +
-	"\x13FEATURE_CORRECTIONS\x10\x03BGZEgithub.com/atrinik/protocol/gen/go/atrinik/play/v1alpha1;playv1alpha1b\x06proto3"
+	"\x13FEATURE_CORRECTIONS\x10\x03\x12\x16\n" +
+	"\x12FEATURE_CHARACTERS\x10\x04\"\x04\b\x05\x10\a\"\x04\b\b\x10\n" +
+	"\"\x04\b\v\x10\rBGZEgithub.com/atrinik/protocol/gen/go/atrinik/play/v1alpha1;playv1alpha1b\x06proto3"
 
 var (
 	file_atrinik_play_v1alpha1_play_proto_rawDescOnce sync.Once
@@ -2638,90 +3763,119 @@ func file_atrinik_play_v1alpha1_play_proto_rawDescGZIP() []byte {
 	return file_atrinik_play_v1alpha1_play_proto_rawDescData
 }
 
-var file_atrinik_play_v1alpha1_play_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
-var file_atrinik_play_v1alpha1_play_proto_msgTypes = make([]protoimpl.MessageInfo, 29)
+var file_atrinik_play_v1alpha1_play_proto_enumTypes = make([]protoimpl.EnumInfo, 8)
+var file_atrinik_play_v1alpha1_play_proto_msgTypes = make([]protoimpl.MessageInfo, 41)
 var file_atrinik_play_v1alpha1_play_proto_goTypes = []any{
 	(Feature)(0),             // 0: atrinik.play.v1alpha1.Feature
 	(LoginRefused_Reason)(0), // 1: atrinik.play.v1alpha1.LoginRefused.Reason
 	(Goodbye_Reason)(0),      // 2: atrinik.play.v1alpha1.Goodbye.Reason
-	(Thing_Kind)(0),          // 3: atrinik.play.v1alpha1.Thing.Kind
-	(Thing_Body)(0),          // 4: atrinik.play.v1alpha1.Thing.Body
-	(Tile_Door)(0),           // 5: atrinik.play.v1alpha1.Tile.Door
-	(*ClientMessage)(nil),    // 6: atrinik.play.v1alpha1.ClientMessage
-	(*ServerMessage)(nil),    // 7: atrinik.play.v1alpha1.ServerMessage
-	(*ClientHello)(nil),      // 8: atrinik.play.v1alpha1.ClientHello
-	(*ServerHello)(nil),      // 9: atrinik.play.v1alpha1.ServerHello
-	(*Limits)(nil),           // 10: atrinik.play.v1alpha1.Limits
-	(*Login)(nil),            // 11: atrinik.play.v1alpha1.Login
-	(*Resume)(nil),           // 12: atrinik.play.v1alpha1.Resume
-	(*LoggedIn)(nil),         // 13: atrinik.play.v1alpha1.LoggedIn
-	(*TokenReceived)(nil),    // 14: atrinik.play.v1alpha1.TokenReceived
-	(*LoginRefused)(nil),     // 15: atrinik.play.v1alpha1.LoginRefused
-	(*AliveCheck)(nil),       // 16: atrinik.play.v1alpha1.AliveCheck
-	(*Alive)(nil),            // 17: atrinik.play.v1alpha1.Alive
-	(*Goodbye)(nil),          // 18: atrinik.play.v1alpha1.Goodbye
-	(*Position)(nil),         // 19: atrinik.play.v1alpha1.Position
-	(*Arrived)(nil),          // 20: atrinik.play.v1alpha1.Arrived
-	(*Self)(nil),             // 21: atrinik.play.v1alpha1.Self
-	(*Walking)(nil),          // 22: atrinik.play.v1alpha1.Walking
-	(*Place)(nil),            // 23: atrinik.play.v1alpha1.Place
-	(*Pieces)(nil),           // 24: atrinik.play.v1alpha1.Pieces
-	(*Chunk)(nil),            // 25: atrinik.play.v1alpha1.Chunk
-	(*Sight)(nil),            // 26: atrinik.play.v1alpha1.Sight
-	(*Thing)(nil),            // 27: atrinik.play.v1alpha1.Thing
-	(*Moved)(nil),            // 28: atrinik.play.v1alpha1.Moved
-	(*Tile)(nil),             // 29: atrinik.play.v1alpha1.Tile
-	(*Positions)(nil),        // 30: atrinik.play.v1alpha1.Positions
-	(*Steps)(nil),            // 31: atrinik.play.v1alpha1.Steps
-	(*Step)(nil),             // 32: atrinik.play.v1alpha1.Step
-	(*UseExit)(nil),          // 33: atrinik.play.v1alpha1.UseExit
-	(*Corrections)(nil),      // 34: atrinik.play.v1alpha1.Corrections
+	(Look_Gender)(0),         // 3: atrinik.play.v1alpha1.Look.Gender
+	(Refused_Reason)(0),      // 4: atrinik.play.v1alpha1.Refused.Reason
+	(Thing_Kind)(0),          // 5: atrinik.play.v1alpha1.Thing.Kind
+	(Thing_Body)(0),          // 6: atrinik.play.v1alpha1.Thing.Body
+	(Tile_Door)(0),           // 7: atrinik.play.v1alpha1.Tile.Door
+	(*ClientMessage)(nil),    // 8: atrinik.play.v1alpha1.ClientMessage
+	(*ServerMessage)(nil),    // 9: atrinik.play.v1alpha1.ServerMessage
+	(*ClientHello)(nil),      // 10: atrinik.play.v1alpha1.ClientHello
+	(*ServerHello)(nil),      // 11: atrinik.play.v1alpha1.ServerHello
+	(*Limits)(nil),           // 12: atrinik.play.v1alpha1.Limits
+	(*Login)(nil),            // 13: atrinik.play.v1alpha1.Login
+	(*Register)(nil),         // 14: atrinik.play.v1alpha1.Register
+	(*Resume)(nil),           // 15: atrinik.play.v1alpha1.Resume
+	(*LoggedIn)(nil),         // 16: atrinik.play.v1alpha1.LoggedIn
+	(*TokenReceived)(nil),    // 17: atrinik.play.v1alpha1.TokenReceived
+	(*LoginRefused)(nil),     // 18: atrinik.play.v1alpha1.LoginRefused
+	(*AliveCheck)(nil),       // 19: atrinik.play.v1alpha1.AliveCheck
+	(*Alive)(nil),            // 20: atrinik.play.v1alpha1.Alive
+	(*Goodbye)(nil),          // 21: atrinik.play.v1alpha1.Goodbye
+	(*Characters)(nil),       // 22: atrinik.play.v1alpha1.Characters
+	(*Character)(nil),        // 23: atrinik.play.v1alpha1.Character
+	(*Look)(nil),             // 24: atrinik.play.v1alpha1.Look
+	(*MakeCharacter)(nil),    // 25: atrinik.play.v1alpha1.MakeCharacter
+	(*NameCharacter)(nil),    // 26: atrinik.play.v1alpha1.NameCharacter
+	(*Enter)(nil),            // 27: atrinik.play.v1alpha1.Enter
+	(*Leave)(nil),            // 28: atrinik.play.v1alpha1.Leave
+	(*Leaving)(nil),          // 29: atrinik.play.v1alpha1.Leaving
+	(*Stay)(nil),             // 30: atrinik.play.v1alpha1.Stay
+	(*Refused)(nil),          // 31: atrinik.play.v1alpha1.Refused
+	(*Saving)(nil),           // 32: atrinik.play.v1alpha1.Saving
+	(*Position)(nil),         // 33: atrinik.play.v1alpha1.Position
+	(*Arrived)(nil),          // 34: atrinik.play.v1alpha1.Arrived
+	(*Self)(nil),             // 35: atrinik.play.v1alpha1.Self
+	(*Walking)(nil),          // 36: atrinik.play.v1alpha1.Walking
+	(*Place)(nil),            // 37: atrinik.play.v1alpha1.Place
+	(*Pieces)(nil),           // 38: atrinik.play.v1alpha1.Pieces
+	(*Chunk)(nil),            // 39: atrinik.play.v1alpha1.Chunk
+	(*Sight)(nil),            // 40: atrinik.play.v1alpha1.Sight
+	(*Thing)(nil),            // 41: atrinik.play.v1alpha1.Thing
+	(*Moved)(nil),            // 42: atrinik.play.v1alpha1.Moved
+	(*Tile)(nil),             // 43: atrinik.play.v1alpha1.Tile
+	(*Positions)(nil),        // 44: atrinik.play.v1alpha1.Positions
+	(*Steps)(nil),            // 45: atrinik.play.v1alpha1.Steps
+	(*Step)(nil),             // 46: atrinik.play.v1alpha1.Step
+	(*UseExit)(nil),          // 47: atrinik.play.v1alpha1.UseExit
+	(*Corrections)(nil),      // 48: atrinik.play.v1alpha1.Corrections
 }
 var file_atrinik_play_v1alpha1_play_proto_depIdxs = []int32{
-	8,  // 0: atrinik.play.v1alpha1.ClientMessage.hello:type_name -> atrinik.play.v1alpha1.ClientHello
-	11, // 1: atrinik.play.v1alpha1.ClientMessage.login:type_name -> atrinik.play.v1alpha1.Login
-	12, // 2: atrinik.play.v1alpha1.ClientMessage.resume:type_name -> atrinik.play.v1alpha1.Resume
-	14, // 3: atrinik.play.v1alpha1.ClientMessage.token_received:type_name -> atrinik.play.v1alpha1.TokenReceived
-	17, // 4: atrinik.play.v1alpha1.ClientMessage.alive:type_name -> atrinik.play.v1alpha1.Alive
-	31, // 5: atrinik.play.v1alpha1.ClientMessage.steps:type_name -> atrinik.play.v1alpha1.Steps
-	33, // 6: atrinik.play.v1alpha1.ClientMessage.use_exit:type_name -> atrinik.play.v1alpha1.UseExit
-	34, // 7: atrinik.play.v1alpha1.ClientMessage.corrections:type_name -> atrinik.play.v1alpha1.Corrections
-	9,  // 8: atrinik.play.v1alpha1.ServerMessage.hello:type_name -> atrinik.play.v1alpha1.ServerHello
-	13, // 9: atrinik.play.v1alpha1.ServerMessage.logged_in:type_name -> atrinik.play.v1alpha1.LoggedIn
-	15, // 10: atrinik.play.v1alpha1.ServerMessage.login_refused:type_name -> atrinik.play.v1alpha1.LoginRefused
-	16, // 11: atrinik.play.v1alpha1.ServerMessage.alive_check:type_name -> atrinik.play.v1alpha1.AliveCheck
-	18, // 12: atrinik.play.v1alpha1.ServerMessage.goodbye:type_name -> atrinik.play.v1alpha1.Goodbye
-	20, // 13: atrinik.play.v1alpha1.ServerMessage.arrived:type_name -> atrinik.play.v1alpha1.Arrived
-	23, // 14: atrinik.play.v1alpha1.ServerMessage.place:type_name -> atrinik.play.v1alpha1.Place
-	24, // 15: atrinik.play.v1alpha1.ServerMessage.pieces:type_name -> atrinik.play.v1alpha1.Pieces
-	26, // 16: atrinik.play.v1alpha1.ServerMessage.sight:type_name -> atrinik.play.v1alpha1.Sight
-	30, // 17: atrinik.play.v1alpha1.ServerMessage.positions:type_name -> atrinik.play.v1alpha1.Positions
-	0,  // 18: atrinik.play.v1alpha1.ClientHello.features:type_name -> atrinik.play.v1alpha1.Feature
-	0,  // 19: atrinik.play.v1alpha1.ServerHello.features:type_name -> atrinik.play.v1alpha1.Feature
-	10, // 20: atrinik.play.v1alpha1.ServerHello.limits:type_name -> atrinik.play.v1alpha1.Limits
-	1,  // 21: atrinik.play.v1alpha1.LoginRefused.reason:type_name -> atrinik.play.v1alpha1.LoginRefused.Reason
-	2,  // 22: atrinik.play.v1alpha1.Goodbye.reason:type_name -> atrinik.play.v1alpha1.Goodbye.Reason
-	0,  // 23: atrinik.play.v1alpha1.Goodbye.missing_features:type_name -> atrinik.play.v1alpha1.Feature
-	21, // 24: atrinik.play.v1alpha1.Arrived.self:type_name -> atrinik.play.v1alpha1.Self
-	22, // 25: atrinik.play.v1alpha1.Arrived.walking:type_name -> atrinik.play.v1alpha1.Walking
-	19, // 26: atrinik.play.v1alpha1.Self.position:type_name -> atrinik.play.v1alpha1.Position
-	25, // 27: atrinik.play.v1alpha1.Pieces.chunks:type_name -> atrinik.play.v1alpha1.Chunk
-	27, // 28: atrinik.play.v1alpha1.Sight.things:type_name -> atrinik.play.v1alpha1.Thing
-	28, // 29: atrinik.play.v1alpha1.Sight.moved:type_name -> atrinik.play.v1alpha1.Moved
-	29, // 30: atrinik.play.v1alpha1.Sight.tiles:type_name -> atrinik.play.v1alpha1.Tile
-	3,  // 31: atrinik.play.v1alpha1.Thing.kind:type_name -> atrinik.play.v1alpha1.Thing.Kind
-	19, // 32: atrinik.play.v1alpha1.Thing.position:type_name -> atrinik.play.v1alpha1.Position
-	4,  // 33: atrinik.play.v1alpha1.Thing.body:type_name -> atrinik.play.v1alpha1.Thing.Body
-	19, // 34: atrinik.play.v1alpha1.Moved.position:type_name -> atrinik.play.v1alpha1.Position
-	5,  // 35: atrinik.play.v1alpha1.Tile.door:type_name -> atrinik.play.v1alpha1.Tile.Door
-	21, // 36: atrinik.play.v1alpha1.Positions.self:type_name -> atrinik.play.v1alpha1.Self
-	28, // 37: atrinik.play.v1alpha1.Positions.moved:type_name -> atrinik.play.v1alpha1.Moved
-	32, // 38: atrinik.play.v1alpha1.Steps.steps:type_name -> atrinik.play.v1alpha1.Step
-	39, // [39:39] is the sub-list for method output_type
-	39, // [39:39] is the sub-list for method input_type
-	39, // [39:39] is the sub-list for extension type_name
-	39, // [39:39] is the sub-list for extension extendee
-	0,  // [0:39] is the sub-list for field type_name
+	10, // 0: atrinik.play.v1alpha1.ClientMessage.hello:type_name -> atrinik.play.v1alpha1.ClientHello
+	13, // 1: atrinik.play.v1alpha1.ClientMessage.login:type_name -> atrinik.play.v1alpha1.Login
+	15, // 2: atrinik.play.v1alpha1.ClientMessage.resume:type_name -> atrinik.play.v1alpha1.Resume
+	17, // 3: atrinik.play.v1alpha1.ClientMessage.token_received:type_name -> atrinik.play.v1alpha1.TokenReceived
+	20, // 4: atrinik.play.v1alpha1.ClientMessage.alive:type_name -> atrinik.play.v1alpha1.Alive
+	45, // 5: atrinik.play.v1alpha1.ClientMessage.steps:type_name -> atrinik.play.v1alpha1.Steps
+	47, // 6: atrinik.play.v1alpha1.ClientMessage.use_exit:type_name -> atrinik.play.v1alpha1.UseExit
+	48, // 7: atrinik.play.v1alpha1.ClientMessage.corrections:type_name -> atrinik.play.v1alpha1.Corrections
+	14, // 8: atrinik.play.v1alpha1.ClientMessage.register:type_name -> atrinik.play.v1alpha1.Register
+	25, // 9: atrinik.play.v1alpha1.ClientMessage.make_character:type_name -> atrinik.play.v1alpha1.MakeCharacter
+	26, // 10: atrinik.play.v1alpha1.ClientMessage.name_character:type_name -> atrinik.play.v1alpha1.NameCharacter
+	27, // 11: atrinik.play.v1alpha1.ClientMessage.enter:type_name -> atrinik.play.v1alpha1.Enter
+	28, // 12: atrinik.play.v1alpha1.ClientMessage.leave:type_name -> atrinik.play.v1alpha1.Leave
+	30, // 13: atrinik.play.v1alpha1.ClientMessage.stay:type_name -> atrinik.play.v1alpha1.Stay
+	11, // 14: atrinik.play.v1alpha1.ServerMessage.hello:type_name -> atrinik.play.v1alpha1.ServerHello
+	16, // 15: atrinik.play.v1alpha1.ServerMessage.logged_in:type_name -> atrinik.play.v1alpha1.LoggedIn
+	18, // 16: atrinik.play.v1alpha1.ServerMessage.login_refused:type_name -> atrinik.play.v1alpha1.LoginRefused
+	19, // 17: atrinik.play.v1alpha1.ServerMessage.alive_check:type_name -> atrinik.play.v1alpha1.AliveCheck
+	21, // 18: atrinik.play.v1alpha1.ServerMessage.goodbye:type_name -> atrinik.play.v1alpha1.Goodbye
+	34, // 19: atrinik.play.v1alpha1.ServerMessage.arrived:type_name -> atrinik.play.v1alpha1.Arrived
+	37, // 20: atrinik.play.v1alpha1.ServerMessage.place:type_name -> atrinik.play.v1alpha1.Place
+	38, // 21: atrinik.play.v1alpha1.ServerMessage.pieces:type_name -> atrinik.play.v1alpha1.Pieces
+	40, // 22: atrinik.play.v1alpha1.ServerMessage.sight:type_name -> atrinik.play.v1alpha1.Sight
+	44, // 23: atrinik.play.v1alpha1.ServerMessage.positions:type_name -> atrinik.play.v1alpha1.Positions
+	22, // 24: atrinik.play.v1alpha1.ServerMessage.characters:type_name -> atrinik.play.v1alpha1.Characters
+	31, // 25: atrinik.play.v1alpha1.ServerMessage.refused:type_name -> atrinik.play.v1alpha1.Refused
+	29, // 26: atrinik.play.v1alpha1.ServerMessage.leaving:type_name -> atrinik.play.v1alpha1.Leaving
+	32, // 27: atrinik.play.v1alpha1.ServerMessage.saving:type_name -> atrinik.play.v1alpha1.Saving
+	0,  // 28: atrinik.play.v1alpha1.ClientHello.features:type_name -> atrinik.play.v1alpha1.Feature
+	0,  // 29: atrinik.play.v1alpha1.ServerHello.features:type_name -> atrinik.play.v1alpha1.Feature
+	12, // 30: atrinik.play.v1alpha1.ServerHello.limits:type_name -> atrinik.play.v1alpha1.Limits
+	1,  // 31: atrinik.play.v1alpha1.LoginRefused.reason:type_name -> atrinik.play.v1alpha1.LoginRefused.Reason
+	2,  // 32: atrinik.play.v1alpha1.Goodbye.reason:type_name -> atrinik.play.v1alpha1.Goodbye.Reason
+	0,  // 33: atrinik.play.v1alpha1.Goodbye.missing_features:type_name -> atrinik.play.v1alpha1.Feature
+	23, // 34: atrinik.play.v1alpha1.Characters.characters:type_name -> atrinik.play.v1alpha1.Character
+	24, // 35: atrinik.play.v1alpha1.Characters.looks:type_name -> atrinik.play.v1alpha1.Look
+	24, // 36: atrinik.play.v1alpha1.Character.look:type_name -> atrinik.play.v1alpha1.Look
+	3,  // 37: atrinik.play.v1alpha1.Look.gender:type_name -> atrinik.play.v1alpha1.Look.Gender
+	4,  // 38: atrinik.play.v1alpha1.Refused.reason:type_name -> atrinik.play.v1alpha1.Refused.Reason
+	35, // 39: atrinik.play.v1alpha1.Arrived.self:type_name -> atrinik.play.v1alpha1.Self
+	36, // 40: atrinik.play.v1alpha1.Arrived.walking:type_name -> atrinik.play.v1alpha1.Walking
+	33, // 41: atrinik.play.v1alpha1.Self.position:type_name -> atrinik.play.v1alpha1.Position
+	39, // 42: atrinik.play.v1alpha1.Pieces.chunks:type_name -> atrinik.play.v1alpha1.Chunk
+	41, // 43: atrinik.play.v1alpha1.Sight.things:type_name -> atrinik.play.v1alpha1.Thing
+	42, // 44: atrinik.play.v1alpha1.Sight.moved:type_name -> atrinik.play.v1alpha1.Moved
+	43, // 45: atrinik.play.v1alpha1.Sight.tiles:type_name -> atrinik.play.v1alpha1.Tile
+	5,  // 46: atrinik.play.v1alpha1.Thing.kind:type_name -> atrinik.play.v1alpha1.Thing.Kind
+	33, // 47: atrinik.play.v1alpha1.Thing.position:type_name -> atrinik.play.v1alpha1.Position
+	6,  // 48: atrinik.play.v1alpha1.Thing.body:type_name -> atrinik.play.v1alpha1.Thing.Body
+	33, // 49: atrinik.play.v1alpha1.Moved.position:type_name -> atrinik.play.v1alpha1.Position
+	7,  // 50: atrinik.play.v1alpha1.Tile.door:type_name -> atrinik.play.v1alpha1.Tile.Door
+	35, // 51: atrinik.play.v1alpha1.Positions.self:type_name -> atrinik.play.v1alpha1.Self
+	42, // 52: atrinik.play.v1alpha1.Positions.moved:type_name -> atrinik.play.v1alpha1.Moved
+	46, // 53: atrinik.play.v1alpha1.Steps.steps:type_name -> atrinik.play.v1alpha1.Step
+	54, // [54:54] is the sub-list for method output_type
+	54, // [54:54] is the sub-list for method input_type
+	54, // [54:54] is the sub-list for extension type_name
+	54, // [54:54] is the sub-list for extension extendee
+	0,  // [0:54] is the sub-list for field type_name
 }
 
 func init() { file_atrinik_play_v1alpha1_play_proto_init() }
@@ -2738,6 +3892,12 @@ func file_atrinik_play_v1alpha1_play_proto_init() {
 		(*ClientMessage_Steps)(nil),
 		(*ClientMessage_UseExit)(nil),
 		(*ClientMessage_Corrections)(nil),
+		(*ClientMessage_Register)(nil),
+		(*ClientMessage_MakeCharacter)(nil),
+		(*ClientMessage_NameCharacter)(nil),
+		(*ClientMessage_Enter)(nil),
+		(*ClientMessage_Leave)(nil),
+		(*ClientMessage_Stay)(nil),
 	}
 	file_atrinik_play_v1alpha1_play_proto_msgTypes[1].OneofWrappers = []any{
 		(*ServerMessage_Hello)(nil),
@@ -2750,14 +3910,18 @@ func file_atrinik_play_v1alpha1_play_proto_init() {
 		(*ServerMessage_Pieces)(nil),
 		(*ServerMessage_Sight)(nil),
 		(*ServerMessage_Positions)(nil),
+		(*ServerMessage_Characters)(nil),
+		(*ServerMessage_Refused)(nil),
+		(*ServerMessage_Leaving)(nil),
+		(*ServerMessage_Saving)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_atrinik_play_v1alpha1_play_proto_rawDesc), len(file_atrinik_play_v1alpha1_play_proto_rawDesc)),
-			NumEnums:      6,
-			NumMessages:   29,
+			NumEnums:      8,
+			NumMessages:   41,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
