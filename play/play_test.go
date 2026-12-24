@@ -198,18 +198,22 @@ func TestEncodeRefuses(t *testing.T) {
 
 func TestErrorsDoNotQuoteTheMessage(t *testing.T) {
 	const secret = "correct horse"
-	message := &playv1alpha1.ClientMessage{Message: &playv1alpha1.ClientMessage_Login{
-		Login: &playv1alpha1.Login{Name: secret, Password: strings.Repeat(secret, 50)},
-	}}
-	data, err := proto.Marshal(message)
-	if err != nil {
-		t.Fatal(err)
-	}
-	_, long := play.DecodeClient(data, play.MinimumClientMessageBytes)
-	_, cut := play.DecodeClient(data[:len(data)-1], play.MinimumClientMessageBytes)
-	for _, err := range []error{long, cut} {
-		if err == nil || strings.Contains(err.Error(), secret) {
-			t.Errorf("error %v", err)
+	long := strings.Repeat(secret, 50)
+	for _, message := range []*playv1alpha1.ClientMessage{
+		{Message: &playv1alpha1.ClientMessage_Login{Login: &playv1alpha1.Login{Name: secret, Password: long}}},
+		{Message: &playv1alpha1.ClientMessage_Register{Register: &playv1alpha1.Register{Invite: secret, Name: secret, Password: long}}},
+		{Message: &playv1alpha1.ClientMessage_Register{Register: &playv1alpha1.Register{Invite: long, Name: secret, Password: secret}}},
+	} {
+		data, err := proto.Marshal(message)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, long := play.DecodeClient(data, play.MinimumClientMessageBytes)
+		_, cut := play.DecodeClient(data[:len(data)-1], play.MinimumClientMessageBytes)
+		for _, err := range []error{long, cut} {
+			if err == nil || strings.Contains(err.Error(), secret) {
+				t.Errorf("error %v", err)
+			}
 		}
 	}
 }

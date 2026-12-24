@@ -1,8 +1,9 @@
 # Browser play protocol
 
 These are the messages between a browser and the Atrinik server. The package is
-`atrinik.play.v1alpha1`. The design behind it is
-[Walk around](https://github.com/atrinik/server/blob/main/decisions/0006-walk-around.md)
+`atrinik.play.v1alpha1`. The designs behind it are
+[Walk around](https://github.com/atrinik/server/blob/main/decisions/0006-walk-around.md) and
+[Play one area](https://github.com/atrinik/server/blob/main/decisions/0007-play-one-area.md)
 in `atrinik/server`.
 
 The package is separate from Game Protocol 1. The rules in
@@ -13,8 +14,9 @@ here, except where this page says so.
 `v1`, before the first public test server. Then it also gets a baseline for the check
 against breaking changes, which does not cover it today.
 
-So far it contains saying hello, logging in, coming back, signs of life, the world
-around the player, and walking. Items, fighting and chat follow.
+So far it contains saying hello, registering, logging in, coming back, signs of life, the
+characters of an account, the world around the player, and walking. Items, fighting, talking
+and trade follow.
 
 ## Connection
 
@@ -36,23 +38,29 @@ around the player, and walking. Items, fighting and chat follow.
 | When | The browser may send | The server answers |
 | --- | --- | --- |
 | Start | `ClientHello`, once | `ServerHello`, or `Goodbye` |
-| After `ServerHello` | `Login` or `Resume` | `LoggedIn`, or `LoginRefused` |
+| After `ServerHello` | `Login`, `Resume`, or with `FEATURE_CHARACTERS` `Register` | `LoggedIn`, or `LoginRefused` |
 | After `LoggedIn` | `TokenReceived`, at once | nothing |
 | After `AliveCheck` | `Alive` with the same number, at once | nothing |
 | After the first `Arrived` | `Steps` | `Positions` with `self` |
 | After the first `Arrived` | `UseExit` | nothing, or what comes of it |
 | After the first `Arrived` | `Corrections` | nothing |
+| [At the list](#characters) | `MakeCharacter`, `NameCharacter` | `Characters`, or `Refused` |
+| At the list | `Enter` | `Arrived`, or `Refused`; perhaps `Leaving` before |
+| In the world, with `FEATURE_CHARACTERS` | `Leave` | `Characters`, or `Refused`; perhaps `Leaving` before |
+| After `Leaving` | `Stay` | `Refused` for the request that waits, or nothing |
 
 - The first message must be `ClientHello`. Anything else, unknown kinds included, is a bad
   message. The server also ends a connection that sends nothing: it waits no longer for
   `ClientHello` than `login_seconds`.
-- The browser waits for each answer before it sends the next `Login` or `Resume`. After
-  `LoginRefused` it may try again on the same connection.
+- The browser waits for each answer before it sends the next `Login`, `Register` or `Resume`.
+  After `LoginRefused` it may try again on the same connection.
 - A known message at the wrong time is a bad message. When a message was sent counts, not when
   it arrives: `Positions` can overtake the first `Arrived`, and the browser ignores it then.
 - With `FEATURE_WORLD`, the server sends `Arrived` soon after each `LoggedIn`, and only
   after it `Place`, `Pieces`, `Sight` and `Positions`. Without the feature neither side
   sends any of the messages about the world.
+- With `FEATURE_CHARACTERS`, `Characters` can come after `LoggedIn` instead, and `Arrived` then
+  waits for `Enter`. [Characters](#characters) says more.
 - An `Alive` with a number that was not asked for is ignored.
 - After `Goodbye` neither side sends anything, and the server closes the connection.
 
@@ -80,8 +88,28 @@ Client and server need not have the same version, and never compare versions.
 | `FEATURE_WORLD` = 1 | The messages under [The world](#the-world) and [Walking](#walking), and pieces of [version 1](https://github.com/seraphinastudios/tilewright-world/blob/main/docs/spec/PIECE.md) |
 | `FEATURE_WALKING` = 2 | Version 1 of the [rule for walking](https://github.com/seraphinastudios/tilewright-world/blob/main/docs/WALKING.md). Without it the browser does not foresee where the player goes, but shows what the server says |
 | `FEATURE_CORRECTIONS` = 3 | The message under [Corrections](#corrections). It needs `FEATURE_WALKING` too |
+| `FEATURE_CHARACTERS` = 4 | [Registering](#registering) and everything under [Characters](#characters). It needs `FEATURE_WORLD` too |
 
-Every browser and server knows the other messages on this page.
+Every browser and server knows the other messages on this page. A server that has several
+characters for an account requires `FEATURE_CHARACTERS`. With one that does not know it, a
+browser logs in as before, and `Arrived` follows `LoggedIn`.
+
+### Numbers set aside
+
+The parts that come next are made at the same time. So that they do not collide, each has
+numbers of its own. The schema reserves them, and whoever adds a part takes its numbers out
+of `reserved`.
+
+| Numbers of | Characters | Items | Fighting and spells | Talking, journal, trade |
+| --- | --- | --- | --- | --- |
+| `Feature` | 4 | 5 to 7 | 8 to 10 | 11 to 13 |
+| Members of `ClientMessage` and `ServerMessage` | up to 15 | 16 to 31 | 32 to 47 | 48 to 63 |
+| `Refused.Reason`; 1 to 9 are for all | 10 to 19 | 20 to 39 | 40 to 59 | 60 to 79 |
+| `Thing.Kind` | | 3 to 5 | 6 to 8 | 9 to 11 |
+| Fields of `Thing` | | 10 to 12 | 13 to 15 | 16 to 18 |
+| Fields of `Sight` | | 6, 7 | 8, 9 | 10, 11 |
+
+Anywhere else a part takes the next free number, and the one merged later moves on.
 
 ## Values
 
@@ -90,12 +118,18 @@ Every browser and server knows the other messages on this page.
 | Message from the browser | 1 byte to `max_message_bytes`; 4096 until `ServerHello` |
 | Message from the server | 1 to 65,536 bytes |
 | Features in a list | at most 64 |
-| `Login.name` | 1 to 64 bytes of UTF-8 |
-| `Login.password` | 1 to 256 bytes of UTF-8 |
+| `name` in `Login`, `Register`, `MakeCharacter` and `NameCharacter` | 1 to 64 bytes of UTF-8 |
+| `password` in `Login` and `Register` | 1 to 256 bytes of UTF-8 |
+| `Register.invite` | 1 to 64 bytes of UTF-8 |
 | Every token | exactly 32 bytes |
 | `max_message_bytes` | 4096 to 65,536 |
 | `login_seconds`, `silence_seconds`, `resume_seconds` | 1 to 3600 |
 | `retry_seconds` | 0 to 3600 |
+| `Characters.characters`, `Characters.looks` | at most 16, at most 64 |
+| `Character.name` | at most 20 bytes of UTF-8; empty means none |
+| `Character.look` | must be there |
+| `request`, except in `Characters`; `number`, except in the look of a character; `character` and `look` in what the browser sends | not 0 |
+| `Leaving.seconds` | 1 to 3600 |
 | `Steps`, `Positions` | at most 1100 bytes for the whole message, on a WebSocket too |
 | `Steps.steps` | 1 to 8, and `last` is at least their number |
 | `Step.x`, `Step.y` | -127 to 127 |
@@ -112,15 +146,15 @@ Every browser and server knows the other messages on this page.
 | `Sight.things`, `Sight.moved`, `Positions.moved` | at most 256 each |
 | `Sight.gone`, `Sight.tiles` | at most 1024 each |
 | `facing` | 0 to 255 |
-| Every other text about the world | at most 128 bytes of UTF-8; empty means none |
+| Every other text about the world, characters and looks | at most 128 bytes of UTF-8; empty means none |
 
 Size is checked before anything is read. A message that is too large, damaged or has a
 value outside this table has no effect. The server answers it with `Goodbye` and
 `REASON_BAD_MESSAGE`. The browser closes the connection, does not come back by itself, and
 says that the server sent something it cannot read.
 
-The server decides which characters a name may have, and how many messages and logins it
-accepts.
+The server decides which login names and passwords it accepts, and how many messages and
+logins.
 
 ## Login and coming back
 
@@ -136,7 +170,7 @@ accepts.
 - **A lost answer does no harm.** The server accepts the new token and the one before it,
   until `TokenReceived` arrives or the new token is used. If the browser comes back with
   the one before, the server drops the new token it never received and sends another.
-- **`Login`** ends every earlier token of that character. An older connection ends with
+- **`Login`** ends every earlier token of that account. An older connection ends with
   `REASON_TAKEN_OVER`.
 - After `REASON_TOKEN_ENDED` the player has to log in again.
 - **Only the newest connection counts.** Before the page opens another one, it closes the old
@@ -159,6 +193,104 @@ said under [Values](#values). If the page has a token, it comes back: the first 
 pauses, so that many pages do not storm a server that is starting. The pauses start again
 from the beginning only after a connection has lasted a minute. Without a token, or when
 `resume_seconds` have passed since the break, it shows the login.
+
+### Registering
+
+`Register` makes an account and logs in to it, so its answers are those of `Login`. It needs an
+invite code, which the player has from whoever runs the server.
+
+- **The code comes first.** `REASON_WRONG_INVITE` does not say whether the code is unknown, too old or
+  used up, and comes before the server looks at anything else. So only somebody with a valid code
+  can find out by `REASON_NAME_TAKEN` which login names exist. Only a new account uses the code up.
+- **Limits.** The server counts every `Register` like a failed login, also one that succeeds, and
+  answers `REASON_TOO_MANY_ATTEMPTS` when there are too many.
+- **A lost answer.** If the connection breaks before the answer, the account may already exist. The page
+  then tries `Login` with the same name and password, and `Register` again only if that is refused.
+- **Secrets.** Neither side writes a code to a log, and the server stores only a hash of it.
+
+## Characters
+
+With `FEATURE_CHARACTERS`, an account has up to 16 characters, and at most one of them is in the
+world. After login the player is **at the list** and picks one or makes one.
+
+| The player is | since | Until |
+| --- | --- | --- |
+| At the list | `Characters` | `Arrived` |
+| In the world | `Arrived` | `Characters` |
+
+- After `Login` and `Register` the server sends `LoggedIn` and then `Characters`.
+- After `Resume` it sends `LoggedIn`, and then `Arrived` if the player was in the world with a
+  character that is still there, or `Characters` if not.
+
+The token belongs to the account's one session, wherever the player is.
+
+### The list
+
+`Characters` holds the whole list and all looks for a new character, and replaces the ones
+before. It comes when the player gets to the list, as the answer to `MakeCharacter` and
+`NameCharacter`, and whenever something in it has changed while the player is there. `request` names
+the request that it answers, or is 0.
+
+- `number` names a character or a look on this connection. It stays the same in every list, and says
+  nothing about other accounts.
+- `in_world` says that the character is still in the world, for example after a login from elsewhere.
+  Whoever enters with it goes on where it stands.
+- `race` and `gender` say what a look is, `image` and `animation` how it is drawn.
+
+**Names.** A character's name is not the login name. Everyone who sees the player sees it, in
+`Thing.name`. It has 4 to 20 letters from A to Z in either case, digits, spaces, hyphens and
+apostrophes. It starts and ends with a letter or digit and has no two spaces in a row. The fixture
+lists examples under `character_names`. The server can refuse more names, and
+`REASON_NAME_NOT_ALLOWED` does not say why.
+
+`REASON_NAME_TAKEN` says that a character has the name, in whatever case. This is the one answer that
+tells of something the player cannot see, so the server allows only a few of them in a minute, and then
+answers `REASON_TOO_MANY_ATTEMPTS`.
+
+**A character without a name** has an empty one, for example because it is older than this
+rule. It cannot enter (`REASON_NAME_MISSING`) until `NameCharacter` has given it one. For a character that
+has a name, `NameCharacter` is refused with reason 0.
+
+### Entering and leaving
+
+- **`Enter`** leads into the world. The answer is `Arrived`, with a higher `arrival` than any before on
+  this connection.
+- **`Leave`** leads back to the list. The answer is `Characters`.
+- **Waiting.** A character that was attacked a moment ago cannot leave at once. The server then
+  sends `Leaving` with the time, once. Until the time is over the character is in the world and can be
+  hit, and the player can play on. This also happens at `Enter`, if another character of the account is
+  still in the world and has to leave first. The browser counts the seconds itself, but only
+  `Characters` or `Arrived` says that the waiting is over.
+- **`Stay`** ends the waiting. The server refuses the request that waited with `REASON_STAYED`, and the
+  player stays where they are: in the world, or at the list. If nothing waits under this number, the
+  server ignores `Stay`, because the answer may have been on its way.
+- **A break in the connection** ends the waiting too. The character stays in the world, as after
+  every break.
+
+### Requests
+
+`MakeCharacter`, `NameCharacter`, `Enter` and `Leave` have a number, `request`. The browser counts them from 1
+on each connection. The answer, `Leaving` and `Refused` name it. Requests of later parts work the same.
+
+- `Refused` gives a reason and never a text. The page finds the words. Reason 0 stands for everything
+  that a correct page does not cause, such as a number that is not in the list.
+- The browser sends one of these four only when the one before has been answered. While one waits,
+  another is a bad message. `Stay` is not one of them.
+- `MakeCharacter`, `NameCharacter` and `Enter` are bad messages in the world.
+- **Messages can cross.** What the browser sends for the world until it receives `Characters` can arrive
+  when the player is already at the list. So if there was an `Arrived` on this connection, the server ignores such
+  messages at the list: `Steps`, `UseExit`, `Corrections` and `Leave`. Without one they are bad messages.
+- After `Characters` the browser sends none of them until the next `Arrived`, and ignores `Positions` that come
+  late. It forgets its unconfirmed steps and never sends them again. The numbers of its steps go on, and so do
+  those of the things in sight.
+
+### When the server cannot save
+
+`Saving` with `failing` says that the server cannot save what players do, so that what happens now would be
+lost if it stopped. It can come at any time after `LoggedIn`, and comes again without `failing` when saving
+works. On a new connection saving works until the server says otherwise. Meanwhile the
+server lets nobody new in: `Register`, `MakeCharacter`, `NameCharacter` and `Enter` get `REASON_CANNOT_SAVE`.
+Whoever is in the world stays and can come back, and `Enter` works with a character that is `in_world`.
 
 ## The world
 
@@ -282,6 +414,7 @@ Whoever changes the client sees every message. So the server:
   in which it tells about them. Something that comes back into sight has a new number;
 - sends a message only if something changed that the player may see, or as an answer;
 - does not say why something is gone or why a tile is blocked;
+- gives a player's `Thing` the name of the character, and never tells others a login name;
 - sets `takes_along` only for an exit that is neither hidden nor in a wall that lets people pass, and
   only once the player has had its tile in sight;
 - says nothing about a wall that lets people pass. Whoever walks into it finds out by the
@@ -310,7 +443,8 @@ said above, but takes the steps that such a one confirms as confirmed. Once no s
 it uses the position it remembers, unless a newer `self` came.
 
 Steps that are not confirmed when `Arrived` comes stay valid: those after its `last_step` go
-on from the new position. On a new connection there are none.
+on from the new position. On a new connection there are none, nor after the
+[list](#entering-and-leaving).
 
 **Exits** that work by themselves (`takes_along`) need no message. `UseExit` uses one that does not: the
 stair or portal on the tile that it names. The server waits up to a second until the middle of
@@ -368,6 +502,9 @@ what reading them must give:
 | `read` | It is `message`, apart from unknown fields |
 | `ignored` | No known member |
 | `too-large`, `malformed`, `invalid` | It is refused, for this reason |
+
+The secrets in it are made up. `character_names` lists names that a character may have, and
+others that it may not.
 
 With `pad_to`, add field 1000 with zero bytes until the message has that many bytes.
 

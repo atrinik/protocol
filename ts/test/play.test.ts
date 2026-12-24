@@ -75,9 +75,15 @@ test('refuses to write what must not be sent', () => {
 
 test('errors do not quote the message', () => {
   const secret = 'correct horse';
-  const message = create(ClientMessageSchema, { message: { case: 'login', value: { name: secret, password: secret.repeat(50) } } });
-  const data = toBinary(ClientMessageSchema, message);
-  for (const cut of [data, data.subarray(0, -1)]) {
-    assert.throws(() => decodeClient(cut), (error: Error) => !error.message.includes(secret) && error.cause === undefined);
+  const long = secret.repeat(50);
+  for (const message of [
+    { case: 'login' as const, value: { name: secret, password: long } },
+    { case: 'register' as const, value: { invite: secret, name: secret, password: long } },
+    { case: 'register' as const, value: { invite: long, name: secret, password: secret } },
+  ]) {
+    const data = toBinary(ClientMessageSchema, create(ClientMessageSchema, { message }));
+    for (const cut of [data, data.subarray(0, -1)]) {
+      assert.throws(() => decodeClient(cut), (error: Error) => !error.message.includes(secret) && error.cause === undefined);
+    }
   }
 });

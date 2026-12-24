@@ -26,6 +26,11 @@ export function checkRange(what: string, value: number, minimum: number, maximum
   }
 }
 
+/** Checks what counts from 1. */
+export function checkNumber(what: string, number: number): void {
+  if (number === 0) throw new PlayMessageError('invalid', `${what} must not be 0`);
+}
+
 /** Checks how many bytes of UTF-8 a text has. */
 export function checkText(what: string, text: string, minimum: number, maximum: number): void {
   // Half a surrogate pair would be sent as another character.

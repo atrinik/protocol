@@ -20,6 +20,17 @@ enum Feature {
   FEATURE_WALKING = 2;
   // The server wants to know how often it corrects the browser.
   FEATURE_CORRECTIONS = 3;
+  // Accounts with several characters: registering, and the list to choose from.
+  FEATURE_CHARACTERS = 4;
+
+  // Set aside, so that parts made at the same time do not collide. spec/play.md,
+  // section "Numbers set aside", explains these ranges, here and below.
+  // Items
+  reserved 5 to 7;
+  // Fighting and spells
+  reserved 8 to 10;
+  // Talking, journal and trade
+  reserved 11 to 13;
 }
 
 // Everything a browser sends. A message without a known member is ignored.
@@ -33,7 +44,20 @@ message ClientMessage {
     Steps steps = 6;
     UseExit use_exit = 7;
     Corrections corrections = 8;
+    Register register = 9;
+    MakeCharacter make_character = 10;
+    NameCharacter name_character = 11;
+    Enter enter = 12;
+    Leave leave = 13;
+    Stay stay = 14;
   }
+
+  // Items
+  reserved 16 to 31;
+  // Fighting and spells
+  reserved 32 to 47;
+  // Talking, journal and trade
+  reserved 48 to 63;
 }
 
 // Everything a server sends. A message without a known member is ignored.
@@ -49,7 +73,18 @@ message ServerMessage {
     Pieces pieces = 8;
     Sight sight = 9;
     Positions positions = 10;
+    Characters characters = 11;
+    Refused refused = 12;
+    Leaving leaving = 13;
+    Saving saving = 14;
   }
+
+  // Items
+  reserved 16 to 31;
+  // Fighting and spells
+  reserved 32 to 47;
+  // Talking, journal and trade
+  reserved 48 to 63;
 }
 
 // The first message on a connection.
@@ -73,13 +108,24 @@ message Limits {
   uint32 login_seconds = 2;
   // Either side ends the connection if it has heard nothing for this long.
   uint32 silence_seconds = 3;
-  // How long the character stays in the world after the connection broke.
+  // How long the character stays in the world after the connection broke, and how
+  // long the token works.
   uint32 resume_seconds = 4;
 }
 
 message Login {
+  // The login name, which no other player gets to know.
   string name = 1;
   string password = 2;
+}
+
+// Makes an account and logs in to it.
+message Register {
+  // The code from whoever runs the server. It is a secret, like a password.
+  string invite = 1;
+  // The login name.
+  string name = 2;
+  string password = 3;
 }
 
 // Comes back after the connection broke, instead of logging in again.
@@ -87,7 +133,7 @@ message Resume {
   bytes token = 1;
 }
 
-// The answer to Login and to Resume when they succeed.
+// The answer to Login, Register and Resume when they succeed.
 message LoggedIn {
   // For the next Resume. It is a secret, like a password.
   bytes token = 1;
@@ -96,7 +142,8 @@ message LoggedIn {
 // The browser has the token of the last LoggedIn. Older tokens end now.
 message TokenReceived {}
 
-// The answer to Login and to Resume when they fail. The connection stays open.
+// The answer to Login, Register and Resume when they fail. The connection stays
+// open.
 message LoginRefused {
   Reason reason = 1;
   // With REASON_TOO_MANY_ATTEMPTS: how long to wait. Otherwise 0.
@@ -109,6 +156,18 @@ message LoginRefused {
     REASON_TOO_MANY_ATTEMPTS = 2;
     // The token has ended. The player has to log in again.
     REASON_TOKEN_ENDED = 3;
+    // The rest only answers Register.
+    // The code is unknown, too old or used up. The server does not say which, and
+    // has not looked at the name.
+    REASON_WRONG_INVITE = 4;
+    // Another account has this login name.
+    REASON_NAME_TAKEN = 5;
+    // No account can have this login name.
+    REASON_NAME_NOT_ALLOWED = 6;
+    // For example, it is too short.
+    REASON_PASSWORD_NOT_ALLOWED = 7;
+    // The server cannot save at the moment.
+    REASON_CANNOT_SAVE = 8;
   }
 }
 
@@ -132,7 +191,7 @@ message Goodbye {
     REASON_UNSPECIFIED = 0;
     // The page is too old for this server.
     REASON_FEATURE_MISSING = 1;
-    // Someone logged in with the same character, or came back elsewhere.
+    // Someone logged in to the same account, or came back elsewhere.
     REASON_TAKEN_OVER = 2;
     REASON_SHUTTING_DOWN = 3;
     REASON_SERVER_FULL = 4;
@@ -142,6 +201,132 @@ message Goodbye {
     REASON_BAD_MESSAGE = 6;
     REASON_TOO_MANY_MESSAGES = 7;
   }
+}
+
+// The player is at the list of characters now, and in no world. This is the whole
+// list and replaces the one before.
+message Characters {
+  // The MakeCharacter, NameCharacter or Leave that this answers, or 0.
+  uint32 request = 1;
+  repeated Character characters = 2;
+  // What a new character can look like.
+  repeated Look looks = 3;
+}
+
+// One of the player's own characters.
+message Character {
+  // Given out for this connection. It names the same character in every list.
+  uint32 number = 1;
+  // Without a name it needs one before it can enter.
+  string name = 2;
+  Look look = 3;
+  // 0 if there is nothing to say.
+  uint32 level = 4;
+  // The name of the place where it is.
+  string place = 5;
+  // It is still in the world. Whoever enters with it goes on where it stands.
+  bool in_world = 6;
+}
+
+message Look {
+  // For MakeCharacter, on this connection. The look of a character has none.
+  uint32 number = 1;
+  // Such as "human", as the world calls it.
+  string race = 2;
+  Gender gender = 3;
+  // The names of its picture and of its animation in the art.
+  string image = 4;
+  string animation = 5;
+
+  enum Gender {
+    GENDER_UNSPECIFIED = 0;
+    GENDER_MALE = 1;
+    GENDER_FEMALE = 2;
+  }
+}
+
+// Makes a character. The answer is Characters or Refused.
+message MakeCharacter {
+  // Counts the browser's requests on this connection, from 1.
+  uint32 request = 1;
+  string name = 2;
+  // The number of a look in Characters.looks.
+  uint32 look = 3;
+}
+
+// Gives a name to a character that has none. The answer is Characters or Refused.
+message NameCharacter {
+  uint32 request = 1;
+  // Its number in the list.
+  uint32 character = 2;
+  string name = 3;
+}
+
+// Goes into the world with a character. The answer is Arrived or Refused, perhaps
+// after Leaving.
+message Enter {
+  uint32 request = 1;
+  // Its number in the list.
+  uint32 character = 2;
+}
+
+// Goes from the world back to the list. The answer is Characters or Refused,
+// perhaps after Leaving.
+message Leave {
+  uint32 request = 1;
+}
+
+// The character in the world needs this long to leave. Until then it can still be
+// hit.
+message Leaving {
+  // The Leave, or the Enter with another character, that waits for this.
+  uint32 request = 1;
+  uint32 seconds = 2;
+}
+
+// Ends the waiting that Leaving has announced.
+message Stay {
+  // The number in Leaving.
+  uint32 request = 1;
+}
+
+// What the player asked for does not happen. Every kind of request with a number
+// can get this answer.
+message Refused {
+  uint32 request = 1;
+  Reason reason = 2;
+  // With REASON_TOO_MANY_ATTEMPTS: how long to wait. Otherwise 0.
+  uint32 retry_seconds = 3;
+
+  enum Reason {
+    REASON_UNSPECIFIED = 0;
+    REASON_TOO_MANY_ATTEMPTS = 1;
+    // The server cannot save at the moment.
+    REASON_CANNOT_SAVE = 2;
+    // The player has sent Stay.
+    REASON_STAYED = 3;
+    // Another character has this name.
+    REASON_NAME_TAKEN = 10;
+    // No character can have this name.
+    REASON_NAME_NOT_ALLOWED = 11;
+    // The character needs a name first.
+    REASON_NAME_MISSING = 12;
+    // The account has as many characters as it can have.
+    REASON_TOO_MANY_CHARACTERS = 13;
+
+    // Items
+    reserved 20 to 39;
+    // Fighting and spells
+    reserved 40 to 59;
+    // Talking, journal and trade
+    reserved 60 to 79;
+  }
+}
+
+// Whether the server can save what players do. Until this comes, it can.
+message Saving {
+  // It cannot. If the server stops now, what happened since is lost.
+  bool failing = 1;
 }
 
 // Where something is, on the plane of the last Arrived.
@@ -222,6 +407,13 @@ message Sight {
   // Every door in sight, exits that take players along, and other tiles that
   // differ from their piece.
   repeated Tile tiles = 5;
+
+  // Items
+  reserved 6 to 7;
+  // Fighting and spells
+  reserved 8 to 9;
+  // Talking, journal and trade
+  reserved 10 to 11;
 }
 
 // Something that is not in the pieces, because it moves or changes.
@@ -235,16 +427,30 @@ message Thing {
   // The names of its picture or of its animation in the art.
   string image = 5;
   string animation = 6;
-  // What to write above it.
+  // What to write above it. For a player, the name of the character.
   string name = 7;
   Body body = 8;
   bool stops_sight = 9;
+
+  // Items
+  reserved 10 to 12;
+  // Fighting and spells
+  reserved 13 to 15;
+  // Talking, journal and trade
+  reserved 16 to 18;
 
   enum Kind {
     // Anything else.
     KIND_UNSPECIFIED = 0;
     KIND_PLAYER = 1;
     KIND_CREATURE = 2;
+
+    // Items
+    reserved 3 to 5;
+    // Fighting and spells
+    reserved 6 to 8;
+    // Talking, journal and trade
+    reserved 9 to 11;
   }
 
   // How much of its tile it blocks. The numbers are those of the pieces.
