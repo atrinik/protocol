@@ -206,12 +206,18 @@ fit into one message, the server sends several with the same tick.
   something stops, and whenever something is moved in another way than by walking. It
   need not send each step of the way, because `Positions` does.
 - **`gone`**: not in sight any more. The browser ignores numbers that it does not know.
-- **`tiles`**: every door that comes into sight, open or not, and other tiles that differ from
-  their piece. A `Tile` replaces what was said about the tile before; one with nothing in it
-  is again as in the piece. It stays valid out of sight.
+- **`tiles`**: every door that comes into sight, open or not, exits that take players along, and
+  other tiles that differ from their piece. A `Tile` replaces what was said about the tile
+  before; one with nothing in it is again as in the piece. It stays valid out of sight.
 
 A tile's `door` says whether the door is open. A closed door opens by touch, unless
 `blocked` is set. `blocked` without a door stops the player, but does not stop sight.
+
+`takes_along` says that an exit on the tile, such as stairs or a portal, takes along whoever
+steps on it. It changes nothing about walking: with it, the browser can find a way that does not
+lead over the tile, unless the player chose that tile. It does not say where the exit leads. A
+tile without it can still have such an exit, because the server does not speak of hidden ones, nor
+of those that the player has not seen yet.
 
 `facing` has 256 steps for a full turn: 0 is north, 64 east, 128 south.
 
@@ -272,6 +278,8 @@ Whoever changes the client sees every message. So the server:
   in which it tells about them. Something that comes back into sight has a new number;
 - sends a message only if something changed that the player may see, or as an answer;
 - does not say why something is gone or why a tile is blocked;
+- sets `takes_along` only for an exit that is neither hidden nor in a wall that lets people pass, and
+  only once the player has had its tile in sight;
 - says nothing about a wall that lets people pass. Whoever walks into it finds out by the
   position.
 
