@@ -1775,7 +1775,8 @@ type Sight struct {
 	Moved []*Moved `protobuf:"bytes,3,rep,name=moved,proto3" json:"moved,omitempty"`
 	// Numbers of things that are not in sight any more.
 	Gone []uint32 `protobuf:"varint,4,rep,packed,name=gone,proto3" json:"gone,omitempty"`
-	// Every door in sight, and other tiles that differ from their piece.
+	// Every door in sight, exits that take players along, and other tiles that
+	// differ from their piece.
 	Tiles         []*Tile `protobuf:"bytes,5,rep,name=tiles,proto3" json:"tiles,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2030,7 +2031,9 @@ type Tile struct {
 	// This player cannot pass, not even by touching the door.
 	Blocked bool `protobuf:"varint,5,opt,name=blocked,proto3" json:"blocked,omitempty"`
 	// The picture of the door as it is now, if it is not the one in the piece.
-	Image         string `protobuf:"bytes,6,opt,name=image,proto3" json:"image,omitempty"`
+	Image string `protobuf:"bytes,6,opt,name=image,proto3" json:"image,omitempty"`
+	// An exit here takes along whoever steps on it. Hidden ones are not told.
+	TakesAlong    bool `protobuf:"varint,7,opt,name=takes_along,json=takesAlong,proto3" json:"takes_along,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2105,6 +2108,13 @@ func (x *Tile) GetImage() string {
 		return x.Image
 	}
 	return ""
+}
+
+func (x *Tile) GetTakesAlong() bool {
+	if x != nil {
+		return x.TakesAlong
+	}
+	return false
 }
 
 // Where the player and others are after a tick. That of a newer tick replaces it.
@@ -2574,14 +2584,16 @@ const file_atrinik_play_v1alpha1_play_proto_rawDesc = "" +
 	"\x05Moved\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\rR\x02id\x12;\n" +
 	"\bposition\x18\x02 \x01(\v2\x1f.atrinik.play.v1alpha1.PositionR\bposition\x12\x16\n" +
-	"\x06facing\x18\x03 \x01(\rR\x06facing\"\xdc\x01\n" +
+	"\x06facing\x18\x03 \x01(\rR\x06facing\"\xfd\x01\n" +
 	"\x04Tile\x12\x14\n" +
 	"\x05level\x18\x01 \x01(\x11R\x05level\x12\f\n" +
 	"\x01x\x18\x02 \x01(\x11R\x01x\x12\f\n" +
 	"\x01y\x18\x03 \x01(\x11R\x01y\x124\n" +
 	"\x04door\x18\x04 \x01(\x0e2 .atrinik.play.v1alpha1.Tile.DoorR\x04door\x12\x18\n" +
 	"\ablocked\x18\x05 \x01(\bR\ablocked\x12\x14\n" +
-	"\x05image\x18\x06 \x01(\tR\x05image\"<\n" +
+	"\x05image\x18\x06 \x01(\tR\x05image\x12\x1f\n" +
+	"\vtakes_along\x18\a \x01(\bR\n" +
+	"takesAlong\"<\n" +
 	"\x04Door\x12\x14\n" +
 	"\x10DOOR_UNSPECIFIED\x10\x00\x12\x0f\n" +
 	"\vDOOR_CLOSED\x10\x01\x12\r\n" +

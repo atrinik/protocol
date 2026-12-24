@@ -219,7 +219,8 @@ message Sight {
   repeated Moved moved = 3;
   // Numbers of things that are not in sight any more.
   repeated uint32 gone = 4;
-  // Every door in sight, and other tiles that differ from their piece.
+  // Every door in sight, exits that take players along, and other tiles that
+  // differ from their piece.
   repeated Tile tiles = 5;
 }
 
@@ -272,6 +273,8 @@ message Tile {
   bool blocked = 5;
   // The picture of the door as it is now, if it is not the one in the piece.
   string image = 6;
+  // An exit here takes along whoever steps on it. Hidden ones are not told.
+  bool takes_along = 7;
 
   enum Door {
     // Nothing is said about a door.
