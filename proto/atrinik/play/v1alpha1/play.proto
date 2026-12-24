@@ -481,8 +481,8 @@ message Thing {
   Body body = 8;
   bool stops_sight = 9;
 
-  // This player may try to open it: every chest, and a corpse that is not kept for
-  // others.
+  // This player may try to open it: every item on the ground, every chest, and a
+  // corpse that is not kept for others.
   bool opens = 10;
   // For an item, how many there are in the stack. 0 counts as 1.
   uint32 count = 11;
@@ -720,7 +720,8 @@ message Inventory {
   repeated Item items = 3;
   // Numbers of items that the player does not have any more.
   repeated uint32 gone = 4;
-  // The rest is missing if it has not changed.
+  // What is missing below has not changed. A whole list has money and load in its
+  // first message.
   repeated GroupWeight groups = 5;
   Money money = 6;
   Load load = 7;
@@ -804,9 +805,12 @@ message Put {
   uint32 request = 1;
   uint32 item = 2;
   uint32 count = 3;
+  // The open thing. If something else is open by now, the request is refused.
+  uint32 thing = 4;
 }
 
-// Puts an item on. Whatever is in its place comes off.
+// Puts one on, or a whole stack of ammunition or of what is thrown. Whatever is in
+// its place comes off.
 message Wear {
   uint32 request = 1;
   uint32 item = 2;
@@ -820,7 +824,7 @@ message TakeOff {
   uint32 item = 2;
 }
 
-// Puts a bag into a free slot of a group.
+// Puts one bag into a free slot of a group.
 message UseBag {
   uint32 request = 1;
   uint32 item = 2;
@@ -838,12 +842,13 @@ message UseItem {
   }
 }
 
-// A tile on the plane of the last Arrived.
 message TilePlace {
-  sint32 level = 1;
+  // Of the Arrived that led to this plane.
+  uint32 arrival = 1;
+  sint32 level = 2;
   // In whole tiles.
-  sint32 x = 2;
-  sint32 y = 3;
+  sint32 x = 3;
+  sint32 y = 4;
 }
 
 // Asks for all that the player can know about an item that is carried or in the
@@ -882,12 +887,14 @@ message Open {
   uint32 thing = 2;
 }
 
-// Closes it again. There is no answer.
+// Closes it again. The answer is always Done, also if it is not open any more.
 message Close {
-  uint32 thing = 1;
+  uint32 request = 1;
+  uint32 thing = 2;
 }
 
-// What a book or scroll says that the player reads. Done follows.
+// What a book or scroll says that the player reads. A long text comes in several.
+// Done follows.
 message Reading {
   uint32 request = 1;
   string title = 2;

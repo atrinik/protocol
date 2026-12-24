@@ -9,9 +9,11 @@ import { MAXIMUM_GONE, MAXIMUM_TEXT_BYTES, checkTile } from './world.ts';
 /** This and MAXIMUM_GONE limit the lists of one message. An inventory comes in as many messages as it needs. */
 export const MAXIMUM_ITEMS = 256;
 export const MAXIMUM_FACTS = 64;
+/** How many requests about items may wait for an answer. The page counts them, not this package. */
+export const MAXIMUM_ITEM_REQUESTS = 16;
 /** Leaves room for groups of later versions. */
 export const MAXIMUM_GROUP_WEIGHTS = 32;
-/** Limits a description and a page of a book. */
+/** Limits a description and one part of a text that is read. */
 export const MAXIMUM_LONG_TEXT_BYTES = 4 << 10;
 
 /** Checks what the browser asks to do with items. */
@@ -22,15 +24,19 @@ export function checkItemRequest({ message }: ClientMessage): void {
       return checkNumber('thing or item', message.value.what.value ?? 0);
     case 'takeAll':
     case 'open':
+    case 'close':
       checkNumber('request', message.value.request);
       return checkNumber('thing', message.value.thing);
     case 'drop':
-    case 'put':
     case 'wear':
     case 'takeOff':
     case 'examine':
       checkNumber('request', message.value.request);
       return checkNumber('item', message.value.item);
+    case 'put':
+      checkNumber('request', message.value.request);
+      checkNumber('item', message.value.item);
+      return checkNumber('thing', message.value.thing);
     case 'dropMoney':
       checkNumber('request', message.value.request);
       if (message.value.copper === 0n) throw invalid('copper must not be 0');
@@ -41,8 +47,6 @@ export function checkItemRequest({ message }: ClientMessage): void {
       return checkNumber('group', message.value.group);
     case 'useItem':
       return checkUseItem(message.value);
-    case 'close':
-      return checkNumber('thing', message.value.thing);
   }
 }
 
@@ -54,6 +58,7 @@ function checkUseItem({ request, item, on }: UseItem): void {
     case 'onThing':
       return checkNumber('what it is used on', on.value);
     case 'onTile':
+      checkNumber('arrival', on.value.arrival);
       checkTile('tile x', on.value.x);
       return checkTile('tile y', on.value.y);
   }

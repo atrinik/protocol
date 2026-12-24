@@ -3554,8 +3554,8 @@ type Thing struct {
 	Name       string     `protobuf:"bytes,7,opt,name=name,proto3" json:"name,omitempty"`
 	Body       Thing_Body `protobuf:"varint,8,opt,name=body,proto3,enum=atrinik.play.v1alpha1.Thing_Body" json:"body,omitempty"`
 	StopsSight bool       `protobuf:"varint,9,opt,name=stops_sight,json=stopsSight,proto3" json:"stops_sight,omitempty"`
-	// This player may try to open it: every chest, and a corpse that is not kept for
-	// others.
+	// This player may try to open it: every item on the ground, every chest, and a
+	// corpse that is not kept for others.
 	Opens bool `protobuf:"varint,10,opt,name=opens,proto3" json:"opens,omitempty"`
 	// For an item, how many there are in the stack. 0 counts as 1.
 	Count uint32 `protobuf:"varint,11,opt,name=count,proto3" json:"count,omitempty"`
@@ -4471,7 +4471,8 @@ type Inventory struct {
 	Items []*Item `protobuf:"bytes,3,rep,name=items,proto3" json:"items,omitempty"`
 	// Numbers of items that the player does not have any more.
 	Gone []uint32 `protobuf:"varint,4,rep,packed,name=gone,proto3" json:"gone,omitempty"`
-	// The rest is missing if it has not changed.
+	// What is missing below has not changed. A whole list has money and load in its
+	// first message.
 	Groups        []*GroupWeight `protobuf:"bytes,5,rep,name=groups,proto3" json:"groups,omitempty"`
 	Money         *Money         `protobuf:"bytes,6,opt,name=money,proto3" json:"money,omitempty"`
 	Load          *Load          `protobuf:"bytes,7,opt,name=load,proto3" json:"load,omitempty"`
@@ -5173,10 +5174,12 @@ func (x *DropMoney) GetCopper() uint64 {
 
 // Puts something into the open thing.
 type Put struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Request       uint32                 `protobuf:"varint,1,opt,name=request,proto3" json:"request,omitempty"`
-	Item          uint32                 `protobuf:"varint,2,opt,name=item,proto3" json:"item,omitempty"`
-	Count         uint32                 `protobuf:"varint,3,opt,name=count,proto3" json:"count,omitempty"`
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	Request uint32                 `protobuf:"varint,1,opt,name=request,proto3" json:"request,omitempty"`
+	Item    uint32                 `protobuf:"varint,2,opt,name=item,proto3" json:"item,omitempty"`
+	Count   uint32                 `protobuf:"varint,3,opt,name=count,proto3" json:"count,omitempty"`
+	// The open thing. If something else is open by now, the request is refused.
+	Thing         uint32 `protobuf:"varint,4,opt,name=thing,proto3" json:"thing,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -5232,7 +5235,15 @@ func (x *Put) GetCount() uint32 {
 	return 0
 }
 
-// Puts an item on. Whatever is in its place comes off.
+func (x *Put) GetThing() uint32 {
+	if x != nil {
+		return x.Thing
+	}
+	return 0
+}
+
+// Puts one on, or a whole stack of ammunition or of what is thrown. Whatever is in
+// its place comes off.
 type Wear struct {
 	state   protoimpl.MessageState `protogen:"open.v1"`
 	Request uint32                 `protobuf:"varint,1,opt,name=request,proto3" json:"request,omitempty"`
@@ -5347,7 +5358,7 @@ func (x *TakeOff) GetItem() uint32 {
 	return 0
 }
 
-// Puts a bag into a free slot of a group.
+// Puts one bag into a free slot of a group.
 type UseBag struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Request       uint32                 `protobuf:"varint,1,opt,name=request,proto3" json:"request,omitempty"`
@@ -5524,13 +5535,14 @@ func (*UseItem_OnThing) isUseItem_On() {}
 
 func (*UseItem_OnTile) isUseItem_On() {}
 
-// A tile on the plane of the last Arrived.
 type TilePlace struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	Level int32                  `protobuf:"zigzag32,1,opt,name=level,proto3" json:"level,omitempty"`
+	// Of the Arrived that led to this plane.
+	Arrival uint32 `protobuf:"varint,1,opt,name=arrival,proto3" json:"arrival,omitempty"`
+	Level   int32  `protobuf:"zigzag32,2,opt,name=level,proto3" json:"level,omitempty"`
 	// In whole tiles.
-	X             int32 `protobuf:"zigzag32,2,opt,name=x,proto3" json:"x,omitempty"`
-	Y             int32 `protobuf:"zigzag32,3,opt,name=y,proto3" json:"y,omitempty"`
+	X             int32 `protobuf:"zigzag32,3,opt,name=x,proto3" json:"x,omitempty"`
+	Y             int32 `protobuf:"zigzag32,4,opt,name=y,proto3" json:"y,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -5563,6 +5575,13 @@ func (x *TilePlace) ProtoReflect() protoreflect.Message {
 // Deprecated: Use TilePlace.ProtoReflect.Descriptor instead.
 func (*TilePlace) Descriptor() ([]byte, []int) {
 	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{59}
+}
+
+func (x *TilePlace) GetArrival() uint32 {
+	if x != nil {
+		return x.Arrival
+	}
+	return 0
 }
 
 func (x *TilePlace) GetLevel() int32 {
@@ -5866,10 +5885,11 @@ func (x *Open) GetThing() uint32 {
 	return 0
 }
 
-// Closes it again. There is no answer.
+// Closes it again. The answer is always Done, also if it is not open any more.
 type Close struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Thing         uint32                 `protobuf:"varint,1,opt,name=thing,proto3" json:"thing,omitempty"`
+	Request       uint32                 `protobuf:"varint,1,opt,name=request,proto3" json:"request,omitempty"`
+	Thing         uint32                 `protobuf:"varint,2,opt,name=thing,proto3" json:"thing,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -5904,6 +5924,13 @@ func (*Close) Descriptor() ([]byte, []int) {
 	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{64}
 }
 
+func (x *Close) GetRequest() uint32 {
+	if x != nil {
+		return x.Request
+	}
+	return 0
+}
+
 func (x *Close) GetThing() uint32 {
 	if x != nil {
 		return x.Thing
@@ -5911,7 +5938,8 @@ func (x *Close) GetThing() uint32 {
 	return 0
 }
 
-// What a book or scroll says that the player reads. Done follows.
+// What a book or scroll says that the player reads. A long text comes in several.
+// Done follows.
 type Reading struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Request       uint32                 `protobuf:"varint,1,opt,name=request,proto3" json:"request,omitempty"`
@@ -6348,11 +6376,12 @@ const file_atrinik_play_v1alpha1_play_proto_rawDesc = "" +
 	"\x05count\x18\x03 \x01(\rR\x05count\"=\n" +
 	"\tDropMoney\x12\x18\n" +
 	"\arequest\x18\x01 \x01(\rR\arequest\x12\x16\n" +
-	"\x06copper\x18\x02 \x01(\x04R\x06copper\"I\n" +
+	"\x06copper\x18\x02 \x01(\x04R\x06copper\"_\n" +
 	"\x03Put\x12\x18\n" +
 	"\arequest\x18\x01 \x01(\rR\arequest\x12\x12\n" +
 	"\x04item\x18\x02 \x01(\rR\x04item\x12\x14\n" +
-	"\x05count\x18\x03 \x01(\rR\x05count\"e\n" +
+	"\x05count\x18\x03 \x01(\rR\x05count\x12\x14\n" +
+	"\x05thing\x18\x04 \x01(\rR\x05thing\"e\n" +
 	"\x04Wear\x12\x18\n" +
 	"\arequest\x18\x01 \x01(\rR\arequest\x12\x12\n" +
 	"\x04item\x18\x02 \x01(\rR\x04item\x12/\n" +
@@ -6370,11 +6399,12 @@ const file_atrinik_play_v1alpha1_play_proto_rawDesc = "" +
 	"\aon_item\x18\x03 \x01(\rH\x00R\x06onItem\x12\x1b\n" +
 	"\bon_thing\x18\x04 \x01(\rH\x00R\aonThing\x12;\n" +
 	"\aon_tile\x18\x05 \x01(\v2 .atrinik.play.v1alpha1.TilePlaceH\x00R\x06onTileB\x04\n" +
-	"\x02on\"=\n" +
-	"\tTilePlace\x12\x14\n" +
-	"\x05level\x18\x01 \x01(\x11R\x05level\x12\f\n" +
-	"\x01x\x18\x02 \x01(\x11R\x01x\x12\f\n" +
-	"\x01y\x18\x03 \x01(\x11R\x01y\"7\n" +
+	"\x02on\"W\n" +
+	"\tTilePlace\x12\x18\n" +
+	"\aarrival\x18\x01 \x01(\rR\aarrival\x12\x14\n" +
+	"\x05level\x18\x02 \x01(\x11R\x05level\x12\f\n" +
+	"\x01x\x18\x03 \x01(\x11R\x01x\x12\f\n" +
+	"\x01y\x18\x04 \x01(\x11R\x01y\"7\n" +
 	"\aExamine\x12\x18\n" +
 	"\arequest\x18\x01 \x01(\rR\arequest\x12\x12\n" +
 	"\x04item\x18\x02 \x01(\rR\x04item\"\xa8\x01\n" +
@@ -6391,9 +6421,10 @@ const file_atrinik_play_v1alpha1_play_proto_rawDesc = "" +
 	"\x05value\"6\n" +
 	"\x04Open\x12\x18\n" +
 	"\arequest\x18\x01 \x01(\rR\arequest\x12\x14\n" +
-	"\x05thing\x18\x02 \x01(\rR\x05thing\"\x1d\n" +
-	"\x05Close\x12\x14\n" +
-	"\x05thing\x18\x01 \x01(\rR\x05thing\"M\n" +
+	"\x05thing\x18\x02 \x01(\rR\x05thing\"7\n" +
+	"\x05Close\x12\x18\n" +
+	"\arequest\x18\x01 \x01(\rR\arequest\x12\x14\n" +
+	"\x05thing\x18\x02 \x01(\rR\x05thing\"M\n" +
 	"\aReading\x12\x18\n" +
 	"\arequest\x18\x01 \x01(\rR\arequest\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12\x12\n" +

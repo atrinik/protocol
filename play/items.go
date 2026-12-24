@@ -12,9 +12,12 @@ const (
 	// inventory comes in as many messages as it needs.
 	MaximumItems = 256
 	MaximumFacts = 64
+	// MaximumItemRequests is how many requests about items may wait for an
+	// answer. The server counts them, not this package.
+	MaximumItemRequests = 16
 	// MaximumGroupWeights leaves room for groups of later versions.
 	MaximumGroupWeights = 32
-	// MaximumLongTextBytes limits a description and a page of a book.
+	// MaximumLongTextBytes limits a description and one part of a text that is read.
 	MaximumLongTextBytes = 4 << 10
 )
 
@@ -34,7 +37,7 @@ func checkItemRequest(message *playv1alpha1.ClientMessage) error {
 		}
 		return checkNumber("request", kind.DropMoney.GetRequest())
 	case *playv1alpha1.ClientMessage_Put:
-		return first(checkNumber("request", kind.Put.GetRequest()), checkNumber("item", kind.Put.GetItem()))
+		return first(checkNumber("request", kind.Put.GetRequest()), checkNumber("item", kind.Put.GetItem()), checkNumber("thing", kind.Put.GetThing()))
 	case *playv1alpha1.ClientMessage_Wear:
 		return first(checkNumber("request", kind.Wear.GetRequest()), checkNumber("item", kind.Wear.GetItem()))
 	case *playv1alpha1.ClientMessage_TakeOff:
@@ -51,7 +54,7 @@ func checkItemRequest(message *playv1alpha1.ClientMessage) error {
 	case *playv1alpha1.ClientMessage_Open:
 		return first(checkNumber("request", kind.Open.GetRequest()), checkNumber("thing", kind.Open.GetThing()))
 	case *playv1alpha1.ClientMessage_Close:
-		return checkNumber("thing", kind.Close.GetThing())
+		return first(checkNumber("request", kind.Close.GetRequest()), checkNumber("thing", kind.Close.GetThing()))
 	}
 	return nil
 }
@@ -66,7 +69,7 @@ func checkUseItem(use *playv1alpha1.UseItem) error {
 	case *playv1alpha1.UseItem_OnThing:
 		return checkNumber("on_thing", on.OnThing)
 	case *playv1alpha1.UseItem_OnTile:
-		return first(checkTile("tile x", on.OnTile.GetX()), checkTile("tile y", on.OnTile.GetY()))
+		return first(checkNumber("arrival", on.OnTile.GetArrival()), checkTile("tile x", on.OnTile.GetX()), checkTile("tile y", on.OnTile.GetY()))
 	}
 	return nil
 }
