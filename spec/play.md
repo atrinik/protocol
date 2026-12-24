@@ -290,7 +290,7 @@ The protocol cannot check this; tests of the server must.
    before may be lost.
 4. The browser starts from this position, applies its steps after `last_step`, and compares.
 5. When the player stops, the browser sends steps with 0, 0 until one of them is confirmed.
-   Then those after it count as confirmed too.
+   If only steps with 0, 0 follow the confirmed one, they count as confirmed too.
 
 A position of `own_id` from `Sight` does not say which steps it includes. While steps wait
 for an answer, the browser only remembers it: it ignores every `self` of an older tick, as
