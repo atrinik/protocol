@@ -220,19 +220,28 @@ An unknown `kind`, `body` or `door` counts as 0.
 ### What blocks the way
 
 This belongs to `FEATURE_WALKING`: both sides must give the rule for walking the same.
+A piece says two things about its things by their tags. The server's rules for pieces must
+give the tag `ground` to everything that people can stand on, such as a wooden floor, and
+`door` to everything that it can open.
 
 - The **height** of a tile is that of its ground in the piece.
+- A tile has **ground** if a ground layer of the piece has something there, or a thing with the
+  tag `ground` is on it.
 - A tile is **solid** if it has no piece or no ground, if anything of the piece on it has a square
-  body, the ground included, if a thing with `BODY_SQUARE` is on it, or if it is `blocked`.
+  body, the ground included, if a thing with `BODY_SQUARE` is on it, if it is `blocked`, or if
+  it has `DOOR_CLOSED`, whatever body the door has in the piece.
 - It has a **round** thing of `thing_radius` if anything of the piece on it has a round body, or a
   thing with `BODY_ROUND` is on it. That stands in the middle of the tile, wherever the
   thing itself is.
+- The player's own character never counts. Other players are sent without a body, because
+  players pass through each other.
 - On a tile with `DOOR_OPEN`, whatever has the tag `door` in the piece counts neither for the way
   nor for sight. Everything else on the tile still does.
 - A closed door that is not `blocked` is solid for the step that touches it, and open from the
   next step. The browser opens it by itself at once. When `self` confirms the step that touched
   it, only what the server has said counts again.
-- A door that the server has said nothing about is solid, and touching it opens nothing.
+- A door that the server has said nothing about blocks as its body in the piece says, and touching
+  it opens nothing.
 
 ### Positions
 
@@ -247,9 +256,10 @@ browser ignores:
   from `Sight`, and to `self`.
 
 `sights` counts the `Sight` messages since `Arrived` that the server sent before this one.
-Those of a tick go before the `Positions` of that tick. If the browser has received fewer,
-it keeps `self` until they have arrived, or until a newer one replaces it. So it always
-knows which doors were open when it compares.
+Those of a tick go before the `Positions` of that tick. The browser uses the newest `self`
+whose `Sight` messages have all arrived, and keeps newer ones aside until theirs have; until
+then they do not make an older one too old. So it always knows which doors were open when it
+compares.
 
 ### What the server must not tell
 
@@ -280,6 +290,7 @@ The protocol cannot check this; tests of the server must.
    before may be lost.
 4. The browser starts from this position, applies its steps after `last_step`, and compares.
 5. When the player stops, the browser sends steps with 0, 0 until one of them is confirmed.
+   Then those after it count as confirmed too.
 
 A position of `own_id` from `Sight` does not say which steps it includes. While steps wait
 for an answer, the browser only remembers it: it ignores every `self` of an older tick, as
@@ -292,7 +303,7 @@ on from the new position. On a new connection there are none.
 **Exits** that work by themselves need no message. `UseExit` uses one that does not: the
 stair or portal on the tile that it names. The server waits up to a second until the middle of
 the body is on that tile, because the steps there may still be on their way. Only the newest
-`UseExit` waits, and none survives an `Arrived` or a use. So a second press cannot take the
+`UseExit` waits, one with another `arrival` than the last is ignored, and none survives an `Arrived` or a use. So a second press cannot take the
 player back. If there is no exit, or the player may not use it, nothing happens and nothing is said.
 
 ## Signs of life
