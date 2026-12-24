@@ -13,3 +13,6 @@
 
 # Small wire conformance bytes are ordinary Git binary blobs, not text or LFS.
 fixtures/*.bin binary
+
+# protoc-gen-es ends its files with a blank line.
+ts/src/gen/** whitespace=-blank-at-eof

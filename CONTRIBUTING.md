@@ -33,4 +33,4 @@ tools/generate.sh
 tools/validate.sh
 ```
 
-Review generated diffs; never edit generated Go/Rust contracts directly.
+Review generated diffs; never edit generated Go/Rust/TypeScript contracts directly.

@@ -42,6 +42,13 @@ use a public synthetic P-256 scalar of 1 and fixed 2026–2036 certificate dates
 with deterministic ECDSA signatures; they contain no production identity.
 Go/Rust bindings were regenerated using the repository's exact pinned tools.
 
+The browser play protocol (`atrinik.play.v1alpha1`: schema, `spec/play.md`, Go and
+TypeScript code, tests and `fixtures/play-v1alpha1.json`) is new MIT work from the design
+in [`atrinik/server`](https://github.com/atrinik/server/blob/main/decisions/0006-walk-around.md).
+No Classic source was read for it. The example bytes were written by hand-made code
+without a Protobuf library and contain no real account, token or password. Its Go and
+TypeScript bindings come from the pinned protoc-gen-go and protoc-gen-es.
+
 `tools/generate-access-fixtures` reproducibly derives current signed publisher
 vectors from this repository's immutable MIT v1 fixture templates, the embedded
 public synthetic certificate, and scalar1. It uses the pinned Go standard

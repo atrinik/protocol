@@ -5,7 +5,19 @@ plugins:
     out: gen/go
     opt:
       - paths=source_relative
+  # The browser play protocol has no Rust consumer, so it stays out of the crate.
   - local: protoc-gen-prost
     out: crates/atrinik-protocol/src/generated
     opt:
       - bytes=.
+    exclude_types:
+      - atrinik.play.v1alpha1
+  # TypeScript is generated for the browser play protocol only.
+  - local: ts/node_modules/.bin/protoc-gen-es
+    out: ts/src/gen
+    opt:
+      - target=ts
+      - import_extension=ts
+      - erasable_syntax=true
+    types:
+      - atrinik.play.v1alpha1

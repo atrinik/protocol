@@ -22,6 +22,7 @@
     "registry+https://github.com/rust-lang/crates.io-index",
     "sparse+https://index.crates.io/"
   ],
+  "allowed_npm_registry": "https://registry.npmjs.org/",
   "forbidden_go_modules": [
     "github.com/atrinik/classic"
   ],
@@ -77,6 +78,42 @@
       "review_cadence": "monthly and on every dependency update",
       "eol_response": "upgrade, replace, or remove before the unsupported release ships",
       "validation": "go.sum, go list, vet, race/fuzz tests, Syft SBOM"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@bufbuild/protobuf",
+      "source": "https://www.npmjs.com/package/@bufbuild/protobuf",
+      "owner": "protocol maintainers",
+      "review_cadence": "monthly and on every dependency update",
+      "eol_response": "upgrade, replace, or remove before the unsupported release ships",
+      "validation": "package-lock.json, generated-binding drift, shared examples, tests, Syft SBOM"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@bufbuild/protoc-gen-es",
+      "source": "https://www.npmjs.com/package/@bufbuild/protoc-gen-es",
+      "owner": "protocol maintainers",
+      "review_cadence": "monthly and on every dependency update",
+      "eol_response": "upgrade, replace, or remove before the unsupported release ships",
+      "validation": "package-lock.json, generated-binding drift, shared examples, tests"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@types/node",
+      "source": "https://www.npmjs.com/package/@types/node",
+      "owner": "protocol maintainers",
+      "review_cadence": "monthly and on every dependency update",
+      "eol_response": "upgrade, replace, or remove before the unsupported release ships",
+      "validation": "package-lock.json, type check"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "typescript",
+      "source": "https://www.npmjs.com/package/typescript",
+      "owner": "protocol maintainers",
+      "review_cadence": "monthly and on every dependency update",
+      "eol_response": "upgrade, replace, or remove before the unsupported release ships",
+      "validation": "package-lock.json, type check, released package test"
     }
   ]
 }

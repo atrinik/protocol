@@ -3,7 +3,11 @@
 This repository is the independently releasable MIT source of truth for Game
 Protocol 1: Protobuf schemas, normative QUIC/framing/value specifications,
 generated Go and Rust contracts, descriptors, and language-neutral fixtures.
-It is a new protocol and has no classic packet-ID, C/Python, MAP2, ADS, gRPC,
+It also holds the [browser play protocol](spec/play.md), `atrinik.play.v1alpha1`,
+between browsers and the new Atrinik server, in Go and TypeScript. That one is not
+stable yet.
+
+Game Protocol 1 is a new protocol and has no classic packet-ID, C/Python, MAP2, ADS, gRPC,
 or GPL compatibility path.
 
 ## Development model
@@ -41,6 +45,10 @@ game world.
 - `gen` contains reproducible generated Go bindings and descriptors. Generated
   Rust bindings live inside `crates/atrinik-protocol/src/generated` so the
   registry package is self-contained.
+- `proto/atrinik/play/v1alpha1`, `play`, `ts` and `spec/play.md` are the browser play
+  protocol: schema, Go package, TypeScript package and rules. Each release has the
+  TypeScript as `atrinik-play-protocol-VERSION.tgz`; it is not published to npm. There is
+  no Rust for it.
 - `framing`, `validation`, and `metaserver` are the small Go consumer support
   packages.
 - `crates/atrinik-protocol` is the Rust consumer package.
@@ -74,7 +82,8 @@ Go/Rust model types and byte-identical conformance fixtures.
 ## Toolchain and validation
 
 The supported tools are Go 1.26.6, Rust 1.97.1, Protobuf 35.0, Buf 1.72.0,
-protoc-gen-go 1.36.11, and protoc-gen-prost 0.5.0. The reusable Atrinik Linux
+protoc-gen-go 1.36.11, protoc-gen-prost 0.5.0, and Node.js 26.15.0. The TypeScript
+generator and compiler come from `ts/package-lock.json`. The reusable Atrinik Linux
 devcontainer supplies them. A clean clone needs no sibling checkout.
 
 ```sh
@@ -83,7 +92,7 @@ tools/validate.sh
 ```
 
 `tools/generate.sh` is the only supported generated-output command. It checks
-tool versions, formats/lints schemas, regenerates both languages, and rebuilds
+tool versions, formats/lints schemas, regenerates all three languages, and rebuilds
 the descriptor. `tools/validate.sh` additionally checks the breaking baseline,
 generated drift, Go vet/unit/race/fuzz compilation, Rust format/Clippy/tests/doc
 tests/Windows cross-build, dependency licenses, fixtures, and release dry-run.

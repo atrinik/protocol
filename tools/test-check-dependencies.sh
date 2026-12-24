@@ -44,9 +44,12 @@ chmod +x "${fixture_directory}/bin/cargo" "${fixture_directory}/bin/go"
 export MOCK_CARGO_METADATA="${fixture_directory}/cargo.json"
 export MOCK_GO_METADATA="${fixture_directory}/go.jsons"
 export MOCK_GO_MANIFEST="${fixture_directory}/go-mod.json"
+export NPM_DIRECTORY="${fixture_directory}/npm"
 export PATH="${fixture_directory}/bin:${PATH}"
+mkdir "${NPM_DIRECTORY}"
 
 write_valid_fixtures() {
+  cp ts/package.json ts/package-lock.json "${NPM_DIRECTORY}/"
   cat >"${MOCK_CARGO_METADATA}" <<'EOF'
 {
   "workspace_members": ["atrinik-protocol 0.1.0 (path+file:///src)"],
@@ -154,3 +157,24 @@ jq '(.Require[] | select(.Path == "golang.org/x/text") | .Indirect) = false' \
   "${MOCK_GO_MANIFEST}" >"${MOCK_GO_MANIFEST}.new"
 mv "${MOCK_GO_MANIFEST}.new" "${MOCK_GO_MANIFEST}"
 expect_failure "an unreviewed direct dependency"
+
+change_npm() {
+  write_valid_fixtures
+  jq "$2" "${NPM_DIRECTORY}/$1" >"${NPM_DIRECTORY}/new"
+  mv "${NPM_DIRECTORY}/new" "${NPM_DIRECTORY}/$1"
+}
+
+change_npm package-lock.json \
+  '.packages["node_modules/@bufbuild/protobuf"].license = "GPL-3.0-only"'
+expect_failure "a forbidden npm license"
+
+change_npm package-lock.json \
+  '.packages["node_modules/@bufbuild/protobuf"].resolved = "https://example.invalid/protobuf.tgz"'
+expect_failure "an npm package from elsewhere"
+
+change_npm package-lock.json \
+  'del(.packages["node_modules/@bufbuild/protobuf"].integrity)'
+expect_failure "an npm package without a checksum"
+
+change_npm package.json '.dependencies["left-pad"] = "1.3.0"'
+expect_failure "an unreviewed npm dependency"

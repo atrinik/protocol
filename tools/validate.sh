@@ -7,9 +7,9 @@ cd "${repository}"
 python3 tools/crate_prepare.py check-version --base "${CRATE_BASE_REVISION:-$(git rev-parse HEAD)}"
 tools/generate.sh
 buf breaking --against compatibility/baseline.binpb
-git diff --exit-code -- proto gen crates/atrinik-protocol/src/generated
+git diff --exit-code -- proto gen crates/atrinik-protocol/src/generated ts/src/gen
 
-test -z "$(gofmt -l framing metaserver validation tools/generate-access-fixtures)"
+test -z "$(gofmt -l framing metaserver play validation tools/generate-access-fixtures tools/play-messages)"
 go mod verify
 go run ./tools/generate-access-fixtures --check
 go vet ./...
@@ -17,6 +17,7 @@ go test ./...
 go test -race ./...
 # Use execution budgets to avoid the Go fuzz deadline race (https://go.dev/issue/75804).
 go test -run '^$' -fuzz '^Fuzz' -fuzztime=120000x ./framing
+go test -run '^$' -fuzz '^FuzzDecode$' -fuzztime=120000x ./play
 go test -run '^$' -fuzz '^FuzzPublisher$' -fuzztime=120000x ./metaserver
 go test -run '^$' -fuzz '^FuzzDirectoryJSON$' -fuzztime=120000x ./metaserver
 go test -run '^$' -fuzz '^FuzzGamePublishJSON$' -fuzztime=120000x ./metaserver
@@ -24,6 +25,11 @@ go test -run '^$' -fuzz '^FuzzGamePublishJSON$' -fuzztime=120000x ./metaserver/v
 go test -run '^$' -fuzz '^FuzzClassicV3PublishJSON$' -fuzztime=120000x ./metaserver/v2
 go test -run '^$' -fuzz '^FuzzDirectoryJSON$' -fuzztime=120000x ./metaserver/v2
 go test -run '^$' -fuzz '^FuzzClassicV2PublishJSON$' -fuzztime=120000x ./metaserver
+
+cmp LICENSE ts/LICENSE
+npm run --prefix ts typecheck
+npm test --prefix ts
+tools/try-play-messages.sh
 
 # Fetch every locked target dependency before the offline graph-policy checks.
 cargo fetch --locked
@@ -62,6 +68,7 @@ jq empty \
   schema/metaserver-game-publisher-v2.schema.json \
   schema/metaserver-classic-publisher-v3.schema.json \
   fixtures/framing.json \
+  fixtures/play-v1alpha1.json \
   fixtures/metaserver-directory-v1.json \
   fixtures/metaserver-directory-v1/*.json \
   fixtures/metaserver-game-publisher-v1.json \
@@ -81,6 +88,7 @@ protocol_crate_listing=
 protocol_crate_extract=
 protocol_crate_target=
 wrong_revision_release_output=
+play_consumer=
 cleanup_release_validation() {
   if [[ -n ${protocol_crate_listing} ]]; then
     rm -f -- "${protocol_crate_listing}"
@@ -93,6 +101,9 @@ cleanup_release_validation() {
   fi
   if [[ -n ${wrong_revision_release_output} ]]; then
     rm -rf -- "${wrong_revision_release_output}"
+  fi
+  if [[ -n ${play_consumer} ]]; then
+    rm -rf -- "${play_consumer}"
   fi
   if [[ -n ${release_output} ]]; then
     rm -rf -- "${release_output}"
@@ -109,6 +120,21 @@ python3 tools/test_release_checksums.py "${release_output}"
   cd "${release_output}"
   sha256sum --check SHA256SUMS
 )
+# Someone who has only the released npm package can install and use it.
+play_consumer=$(mktemp -d /tmp/atrinik-play-consumer.XXXXXX)
+printf '{"private":true,"type":"module"}\n' >"${play_consumer}/package.json"
+npm install --prefix "${play_consumer}" --ignore-scripts --no-audit --no-fund \
+  --prefer-offline --loglevel=error \
+  "${release_output}/atrinik-play-protocol-999.0.0-validation.tgz"
+cat >"${play_consumer}/use.js" <<'JAVASCRIPT'
+import { decodeServer, encodeClient } from "@atrinik/play-protocol";
+const alive = encodeClient({ message: { case: "alive", value: { number: 7 } } });
+const check = decodeServer(Uint8Array.of(0x22, 2, 8, 7));
+if (Buffer.from(alive).toString("hex") !== "2a020807" || check.message.value.number !== 7) {
+  throw new Error("the released package does not work");
+}
+JAVASCRIPT
+node "${play_consumer}/use.js"
 protocol_crate_version=$(cargo metadata --locked --offline --no-deps \
   --format-version 1 \
   | jq -er '.packages[] | select(.name == "atrinik-protocol") | .version')

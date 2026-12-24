@@ -11,12 +11,13 @@ jq -e '
   and (.forbidden_spdx | length > 0)
   and (.allowed_cargo_sources | length > 0)
   and (.forbidden_go_modules | length > 0)
+  and (.allowed_npm_registry | test("^https://.+/$"))
   and all(.allowed_spdx[]; . as $license
     | ($policy.forbidden_spdx | index($license)) == null)
   and ((.direct_dependencies | map([.ecosystem, .name] | join(":"))
     | unique | length) == (.direct_dependencies | length))
   and all(.direct_dependencies[];
-    (.ecosystem == "cargo" or .ecosystem == "go")
+    (.ecosystem == "cargo" or .ecosystem == "go" or .ecosystem == "npm")
     and ([.name, .source, .owner, .review_cadence,
       .eol_response, .validation] | all(. != ""))
     and (has("version") | not)
@@ -24,11 +25,7 @@ jq -e '
   )
 ' policy/dependencies.json >/dev/null
 
-cargo_metadata=$(mktemp /tmp/atrinik-protocol-cargo-metadata.XXXXXX)
-trap 'rm -f -- "${cargo_metadata}"' EXIT
-cargo metadata --locked --offline --format-version 1 >"${cargo_metadata}"
-
-if ! jq -e --slurpfile policy policy/dependencies.json '
+license_expression='
   def valid_license_expression($expression; $allowed; $forbidden):
     ($expression
       | gsub("\\("; " ( ")
@@ -57,7 +54,13 @@ if ! jq -e --slurpfile policy policy/dependencies.json '
         .valid = false
       end
     ) | .valid and (.expect_operand | not) and .depth == 0);
+'
 
+cargo_metadata=$(mktemp /tmp/atrinik-protocol-cargo-metadata.XXXXXX)
+trap 'rm -f -- "${cargo_metadata}"' EXIT
+cargo metadata --locked --offline --format-version 1 >"${cargo_metadata}"
+
+if ! jq -e --slurpfile policy policy/dependencies.json "${license_expression}"'
   . as $metadata
   | ($metadata.workspace_members | unique) as $workspace_members
   | ([
@@ -122,3 +125,25 @@ jq -e --slurpfile policy policy/dependencies.json \
         and ($module.Path | startswith($forbidden + "/") | not))
     end)
 ' "${go_metadata}" >/dev/null
+
+# The npm lockfile names a source, checksum and license for every package.
+npm_directory=${NPM_DIRECTORY:-ts}
+if ! jq -e --slurpfile policy policy/dependencies.json \
+  --slurpfile manifest "${npm_directory}/package.json" "${license_expression}"'
+  ([$manifest[0].dependencies, $manifest[0].devDependencies | keys[]]
+    | unique) as $manifest_dependencies
+  | ([$policy[0].direct_dependencies[]
+      | select(.ecosystem == "npm") | .name] | unique) as $policy_dependencies
+  | ($manifest_dependencies == $policy_dependencies)
+  and .lockfileVersion == 3
+  and all(.packages | to_entries[] | select(.key != "") | .value;
+    (.link != true)
+    and ((.resolved // "") | startswith($policy[0].allowed_npm_registry))
+    and ((.integrity // "") | test("^sha512-[A-Za-z0-9+/=]+$"))
+    and ((.license // "") as $expression
+      | valid_license_expression($expression;
+          $policy[0].allowed_spdx; $policy[0].forbidden_spdx)))
+' "${npm_directory}/package-lock.json" >/dev/null; then
+  echo "npm graph violates the dependency source, inventory, or license policy." >&2
+  exit 1
+fi
