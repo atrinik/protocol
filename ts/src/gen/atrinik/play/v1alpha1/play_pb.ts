@@ -1200,8 +1200,8 @@ export const UseExitSchema: GenMessage<UseExit> = /*@__PURE__*/
   messageDesc(file_atrinik_play_v1alpha1_play, 27);
 
 /**
- * How often the player was not where the browser had foreseen, since the last
- * report on this connection. Each correction counts once, by its distance.
+ * How often the server had the player elsewhere than the browser had foreseen,
+ * since the last report on this connection. spec/play.md says what counts.
  *
  * @generated from message atrinik.play.v1alpha1.Corrections
  */

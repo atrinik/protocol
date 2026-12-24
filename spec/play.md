@@ -41,7 +41,7 @@ around the player, and walking. Items, fighting and chat follow.
 | After `AliveCheck` | `Alive` with the same number, at once | nothing |
 | After the first `Arrived` | `Steps` | `Positions` with `self` |
 | After the first `Arrived` | `UseExit` | nothing, or what comes of it |
-| After the first `Arrived`, at most once a minute | `Corrections` | nothing |
+| After the first `Arrived` | `Corrections` | nothing |
 
 - The first message must be `ClientHello`. Anything else, unknown kinds included, is a bad
   message. The server also ends a connection that sends nothing: it waits no longer for
@@ -311,18 +311,27 @@ player back. If there is no exit, or the player may not use it, nothing happens 
 
 ### Corrections
 
-Normally the position in step 4 is the one that the browser had foreseen, to the last bit. If not,
-that is a correction. The browser counts them, by the distance on the ground between the two
-positions, so that whoever runs the server learns whether walking feels right.
+With `FEATURE_CORRECTIONS`, the browser counts how often the server has the player elsewhere than
+foreseen, so that whoever runs the server learns whether walking feels right.
 
-- It sends the counts at most once a minute, the first time a minute after the first
-  `Arrived`, and starts again from 0. Without corrections it sends nothing.
-- Beyond 1200 it stops counting until the next report. On a new connection it starts from 0.
-- `Arrived` and exits are not corrections, and neither is a push while no step is waiting.
-- The message says nothing about where or why, and must not become part of what the game decides:
-  a changed client can send any numbers.
-- Clocks differ a little, so the server takes a report from 50 seconds after the one before.
-  It ignores one that comes sooner. That is not a bad message.
+- **What is compared:** the position in a `self` that the browser uses, and the position that the
+  browser had foreseen after the same step, `last_step`. This is before it applies the waiting
+  steps again. What it foresees then replaces what it had foreseen before, so one correction
+  counts once, however many steps are waiting.
+- **What counts:** every difference, by its distance in `x` and `y` together. Usually there is none,
+  to the last bit.
+- **What does not count:** a position for which the browser had foreseen nothing, for example because
+  pieces were missing; one on another level; and the first `self` after an `Arrived`, or after a
+  `Sight` that moved `own_id`. Those are exits, pushes and stops. A correction at the same moment is
+  left out with them.
+- **When:** each minute after the first `Arrived` the browser sends what it has counted since the last
+  report, and starts again from 0. If that is nothing, it sends nothing. At 1200 it stops counting
+  until the next report. A new connection starts from 0.
+- **Too soon:** the server counts a report only if 30 seconds have passed since the first `Arrived` and
+  since the last report that it counted. It ignores any other; that is not a bad message. Before
+  the first `Arrived`, or without the feature, a report is a bad message.
+- **It decides nothing.** A changed client can send any numbers. The message does not say where or why,
+  and the server keeps only totals of all players.
 
 ## Signs of life
 

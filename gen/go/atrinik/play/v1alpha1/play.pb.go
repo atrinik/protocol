@@ -2367,8 +2367,8 @@ func (x *UseExit) GetY() int32 {
 	return 0
 }
 
-// How often the player was not where the browser had foreseen, since the last
-// report on this connection. Each correction counts once, by its distance.
+// How often the server had the player elsewhere than the browser had foreseen,
+// since the last report on this connection. spec/play.md says what counts.
 type Corrections struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Less than 1/8 tile.

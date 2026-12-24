@@ -319,8 +319,8 @@ message UseExit {
   sint32 y = 4;
 }
 
-// How often the player was not where the browser had foreseen, since the last
-// report on this connection. Each correction counts once, by its distance.
+// How often the server had the player elsewhere than the browser had foreseen,
+// since the last report on this connection. spec/play.md says what counts.
 message Corrections {
   // Less than 1/8 tile.
   uint32 tiny = 1;
