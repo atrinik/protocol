@@ -147,7 +147,6 @@ Anywhere else a part takes the next free number, and the one merged later moves 
 | `quality_percent`, `condition_percent` | 0 to 100. Both 0, and `is_magical` not set, if the item is not `identified` |
 | `Bag.weight_percent` | 1 to 100 |
 | `Take` | with `thing` or `item` |
-| Requests about items that wait for an answer | at most 16 |
 | `ItemDetails.facts` | at most 64, each with a name and a value |
 | `ItemDetails.description`, `Reading.text` | at most 4096 bytes of UTF-8 |
 | `Arrived.self`, `Arrived.walking`, and every `position` | must be there |
@@ -547,7 +546,7 @@ But what is worn, lit or in a bag slot is always a stack of its own:
 - `Wear` takes one of a stack, but the whole stack of ammunition and of what is thrown. `UseBag` takes one, and
   so does `UseItem`, for example to light one of several lamps.
 - That one gets a new number if others remain. So `Wear` twice with the number of two equal rings, one for each hand, wears both.
-- When it comes off or goes out, it joins the equal ones again. If there are any, its number is `gone`.
+- When it comes off or goes out, it joins the equal ones again, unless it is not identified. If there are any, its number is `gone`.
 
 ### On the ground
 
@@ -572,6 +571,8 @@ are not kept for others.
 - `Close` closes it from the browser's side. The answer is always `Done`, also if that thing is not open any more, and
   then nothing else closes.
 - `Arrived` closes it too, without a message.
+- `Closed`, `Arrived` and another `is_start` also end a list of `Contents` that has not all come. Nothing more of it
+  comes, and the browser forgets its parts. If this happens to the list for an `Open`, the answer is `REASON_GONE`.
 - **What is open is only what the server's messages say, in their order.** The page can hide a window as soon as the
   player closes it, but goes on reading `Contents` until the answer to `Close`. So nothing is mixed up if the same thing is closed and
   opened again at once.
@@ -581,8 +582,8 @@ are not kept for others.
 These have a `request`, counted together with those under [Characters](#requests). The browser need not wait for one
 answer before it sends the next, but at most 16 of them may wait. More are too many messages, and the server ends the
 connection with `REASON_TOO_MANY_MESSAGES`. It works through them in order, and begins the next only when the answer to the one before is
-on its way, with all parts of a list. So a slow connection holds up only its own requests. `Leave` is apart from this order: while
-it waits, requests about items go on. Each gets exactly one
+on its way, with all parts of a list. So a slow connection holds up only its own requests. `Leave` begins in this order
+too, but while it waits, requests about items go on. Each gets exactly one
 answer: `Refused`, `ItemDetails` for `Examine`, and otherwise `Done`. What a request has changed is
 sent before `Done`. If the player leaves the world or the connection breaks, the open ones get no answer.
 
