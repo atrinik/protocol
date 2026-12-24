@@ -4355,7 +4355,8 @@ export type Speech = Message<"atrinik.play.v1alpha1.Speech"> & {
   number: number;
 
   /**
-   * Who says it. Another one can join in, so this can change.
+   * Who says it. Another one can join in, so this can change. It can also be the
+   * own character.
    *
    * @generated from field: uint32 thing = 2;
    */
@@ -4390,7 +4391,7 @@ export type Speech = Message<"atrinik.play.v1alpha1.Speech"> & {
   answers: Choice[];
 
   /**
-   * The character asks for something to type.
+   * The character openly asks for something to type.
    *
    * @generated from field: bool asks_for_words = 7;
    */
@@ -4739,7 +4740,7 @@ export type QuestPart = Message<"atrinik.play.v1alpha1.QuestPart"> & {
   state: QuestState;
 
   /**
-   * What it needs, if anything.
+   * What it needs, if anything. Only while it is running.
    *
    * @generated from field: atrinik.play.v1alpha1.Need need = 7;
    */
@@ -4913,7 +4914,8 @@ export type Offer = Message<"atrinik.play.v1alpha1.Offer"> & {
   id: number;
 
   /**
-   * In thousandths of a copper coin, for one. 0 if it costs no money. A service
+   * In thousandths of a copper coin, for one, at most 2^48 - 1 like every price.
+   * 0 if it costs no money. A service
    * for an item has its prices in Trade.prices.
    *
    * @generated from field: uint64 price = 2;

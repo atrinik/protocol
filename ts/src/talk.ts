@@ -21,6 +21,9 @@ export const MAXIMUM_QUESTS = 64;
 export const MAXIMUM_OFFERS = 256;
 export const MAXIMUM_PRICES = 1024;
 export const MAXIMUM_COSTS = 16;
+/** These two keep the sum of a purchase within 64 bits. */
+export const MAXIMUM_ACCEPTED = 65_535;
+export const MAXIMUM_PRICE = 2n ** 48n - 1n;
 /** The longest time for a hint. */
 const MAXIMUM_HINT_SECONDS = 3600;
 
@@ -43,11 +46,13 @@ export function checkTalkRequest({ message }: ClientMessage): void {
     case 'accept':
       checkNumber('request', message.value.request);
       checkNumber('offer', message.value.offer);
-      return checkNumber('count', message.value.count);
+      checkRange('count', message.value.count, 1, MAXIMUM_ACCEPTED);
+      return checkPrice(message.value.price);
     case 'sell':
       checkNumber('request', message.value.request);
       checkNumber('thing', message.value.thing);
-      return checkNumber('item', message.value.item);
+      checkNumber('item', message.value.item);
+      return checkPrice(message.value.price);
   }
 }
 
@@ -108,11 +113,15 @@ export function checkTrade({ thing, title, offers, offersGone, prices, pricesGon
   checkRange('prices', prices.length, 0, MAXIMUM_PRICES);
   checkGone(pricesGone);
   offers.forEach(checkOffer);
-  for (const { item } of prices) checkNumber('item', item);
+  for (const { item, price } of prices) {
+    checkNumber('item', item);
+    checkPrice(price);
+  }
 }
 
-function checkOffer({ id, costs, gets }: Offer): void {
+function checkOffer({ id, price, costs, gets }: Offer): void {
   checkNumber('offer', id);
+  checkPrice(price);
   checkRange('costs', costs.length, 0, MAXIMUM_COSTS);
   costs.forEach(checkItem);
   switch (gets.case) {
@@ -131,6 +140,10 @@ function checkOffer({ id, costs, gets }: Offer): void {
 
 function checkQuestState(state: QuestState): void {
   if (state === QuestState.UNSPECIFIED) throw invalid('a quest or part without a state must not be told');
+}
+
+function checkPrice(price: bigint): void {
+  if (price > MAXIMUM_PRICE) throw invalid('price is too high');
 }
 
 function checkGone(gone: readonly number[]): void {

@@ -190,6 +190,8 @@ Anywhere else a part takes the next free number, and the one merged later moves 
 | `Need.have` | at most `count` |
 | `Trade.offers`, `Trade.prices` | at most 256, at most 1024 |
 | `Journal.quests_gone`, `Trade.offers_gone`, `Trade.prices_gone` | at most 1024 each |
+| `Accept.count` | at most 65,535 |
+| Every `price` | at most 2^48 - 1 |
 | `Offer` | with `item`, `spell` or `service`, and at most 16 `costs` |
 | Every other text about the world, characters, looks, items, fighting, talk and trade | at most 128 bytes of UTF-8; empty means none |
 
@@ -769,7 +771,7 @@ together. Each gets `Done` or `Refused`. Only `Shoot` and `Cast` can get theirs 
 - **`acts`**: that somebody in sight, also the player, strikes, shoots or casts. It does not say at whom, nor whether it hit.
 - **`shots`**: something flies in a straight line from one place to another and takes `ticks` for it. Where it ends is certain when it
   starts; the server says what it does there when it arrives. The page turns the picture along the way.
-- **Order:** what the world does in a tick comes as `Fight`, `Died`, `Arrived` if there is one, `Sight`, `Inventory`, `Own`, `Targeted`, `Journal`. Where the other
+- **Order:** what the world does in a tick comes as `Fight`, `Died`, `Arrived` if there is one, `Sight`, `Inventory`, `Own`, `Targeted`, `Journal`, `Trade`. Where the other
   messages go is said with each of them. What a request changes comes with that request, before its answer, one request after the other. So whoever dies in it is still known in `Fight`, and an attacker is known before it becomes the target. Somebody
   who comes into sight only in this tick is not in it. The browser ignores numbers that it does not know.
 - Unknown values of `result` and `kind` show nothing.
@@ -799,31 +801,36 @@ it does not come.
 With `FEATURE_TALKING` a player can talk to those in the world who have `can_talk`. The server works through what they say
 and sends the finished text, with the answers that this player may give now.
 
-- **`Talk`** begins with somebody who is at most 3 tiles away and in line of sight, otherwise `REASON_OUT_OF_REACH`. The server sends `Speech`, and then `Done`.
-- **`Answer`** names the `Speech` that it answers, and one of its answers. The server sends the next `Speech`, or `TalkEnded` if
-  nothing follows, and then `Done`. Whatever the answer has caused is sent before that too.
-- **A second click does no harm.** An answer to any but the newest `Speech` gets `REASON_GONE`, and so does a number that is not in it.
-- **`typed`** says something in the player's own words. `asks_for_words` is set if the character openly asks for it, but the page
-  may offer it at any time. Words that lead nowhere get `REASON_NOT_UNDERSTOOD`, also if they would mean something at
+- **`Talk`** begins with somebody who is at most 3 tiles away and in line of sight. Otherwise it is `REASON_OUT_OF_REACH`, or
+  `REASON_GONE` for a thing out of sight, as with items. The server sends `Speech`, and then `Done`.
+- **`Answer`** names the `Speech` that it answers, and one of its answers. What it causes is sent first, then the texts in
+  `Line`, then **always** the next `Speech`, or `TalkEnded` if nothing follows, and then `Done`.
+- **A second click does no harm.** An accepted answer uses up its `Speech`. An answer to any but the newest `Speech` gets `REASON_GONE`, and so
+  does a number that is not in it, or any answer when no talk is open.
+- **`typed`** says something in the player's own words. `asks_for_words` is set only if the world says that the character openly asks
+  for it, never because there are words that it would understand. The page may offer it at any time. Words that lead nowhere get `REASON_NOT_UNDERSTOOD`, also if they would mean something at
   another time.
 - **`REASON_NOT_POSSIBLE`**: the answer cannot be given now, for example because an item for it is gone. Nothing has changed, and
-  the talk goes on with the same `Speech`. `Talk` with somebody who has nothing to say gets `REASON_NOTHING_TO_SAY`.
+  the talk goes on with the same `Speech`. `Talk` with somebody who has nothing to say or without `can_talk` gets `REASON_NOTHING_TO_SAY`.
 - **`EndTalk`** ends the talk. The answer is always `Done`. `TalkEnded` comes when the server ends it, for example because
-  the player has walked away. `Arrived` ends it without a message.
+  the player has walked away. `Arrived`, `Characters` and a new connection end it without a message.
+- **If an answer moves the player**, its `Speech` comes after `Arrived` and `Sight`, so that it can be read at the new place. Its `thing` is then the player's own
+  character, and walking away does not end this talk.
+- The server can also begin a talk by itself, for example when a guard stops the player. Then `Speech` answers no request.
 - Only one talk is open. The first `Speech` of another one closes the one before; if `Talk` is refused, that one stays open. **What is
   open is only what the server's messages say, in their order**, as with [Opening](#opening).
-- `Done` without `Speech` or `TalkEnded` before it is possible too: somebody only did something, or a trade window opened.
+- `Talk` can also get `Done` without a `Speech` before it: somebody only did something, or a trade window opened.
 
 **A speech** consists of `parts`, in the order in which to show them: text, and items that are shown, received or handed
-over. The last two say what has happened, never what an answer will do. The items have numbers like all others, but
-nothing can be done with them; what was received is in `Inventory`. An unknown `kind` is shown as its text and item. If `shows_player` is set, the window shows the
+over. The last two say what has happened, never what an answer will do. The items have numbers of
+their own, never that of a carried one, until the next `Speech` or the end of the talk. Nothing can be done with them; what was received is in `Inventory`. An unknown `kind` is shown as its text and item. If `shows_player` is set, the window shows the
 picture of the player's character, and otherwise that of `thing`.
 
 **Texts** can contain marks of the world, such as `[b]`. The page leaves out those that it does not know. It never treats a text as
 HTML.
 
 **`Line`** is a text outside of the window: for this player, said aloud for all who are near, or a hint on how to play. It can
-come without a talk, and changes nothing.
+come without a talk, and changes nothing. What is said aloud is sent only to those who see the speaker.
 
 ## The journal
 
@@ -835,6 +842,8 @@ missing has not changed. A quest or part replaces all that was said about its nu
 - A quest comes before its parts, or in the same message, and a part before those that are `inside` it.
 - They are shown in the order in which they were told first. The whole journal has them in the order of the quest.
 - `need` says how many the part needs and how many the player has. An unknown `kind` is shown like an item.
+  It is sent only while the part is running, because what was needed is taken at the end.
+- `inside` is 0 as long as the part around it has not begun. If that begins later, the part is sent again.
 - `quests_gone` names quests that can begin again. Then they have new numbers.
 - An unknown `state` counts as running.
 
@@ -843,9 +852,9 @@ missing has not changed. A quest or part replaces all that was said about its nu
 With `FEATURE_TRADE` there is one window for goods, barter and services. The server opens it, as what follows from `Talk` or `Answer`.
 
 - **`Trade`** with `is_start` opens the window and closes the one before. `has_more` works as in `Inventory`, and what ends an unfinished
-  list is as with `Contents`. Later ones say only what is new, different or gone, for example when others buy.
+  list is as with `Contents`. But the `Talk` or `Answer` that opened it gets `Done` even then, because it has happened. Later ones say only what is new, different or gone, for example when others buy.
 - **`EndTrade`** closes it from the browser's side, and the answer is always `Done`. `TradeEnded` says that the server has closed it, and
-  `Arrived` closes it without a message. Talk and trade end apart from each other, but walking away ends both.
+  `Arrived`, `Characters` and a new connection close it without a message. The numbers of its offers end with it. Talk and trade end apart from each other, but walking away ends both.
 
 **An offer** gives an item, a spell or a service, for money, items, or both.
 
@@ -856,11 +865,13 @@ With `FEATURE_TRADE` there is one window for goods, barter and services. The ser
 - An unknown service counts as 0. An offer with none of the three that the browser knows is a bad message, so new ones need a new feature.
 
 **`prices`** say what the player's own items bring here, and with `offer`, what a service with `for_item` costs for them. What a message says about an item
-replaces all prices that it had. An item without a price for something is not taken for it. The server sends them for all that
-is carried, and again when `Inventory` has changed. When the number of an item ends, so do its prices.
+replaces all prices that it had, so all prices of one item are in the same message. An item without a price for something is not taken for it. What is worn has prices only for
+services. The server sends them for all that is carried, and again when `Inventory` has changed. When the number of an item ends, so do its prices.
 
 **Money** is counted in thousandths of a copper coin, because one of many cheap things can be worth less than a coin. The sum is price times
-count. What the player pays is rounded up to whole coins, and what the player gets is rounded down.
+count. What the player pays is rounded up to whole coins, and what the player gets is rounded down. Selling for less than one coin
+is refused with `REASON_NOT_TAKEN`, so nothing is given away by accident. The server must not let a product wrap, neither of money nor of `costs`: more than it can count is more than
+the player has.
 
 **`Accept`** takes an offer `count` times, and `Sell` sells `count` of an item. As with items, a `count` of 0 or too high in `Sell`
 means all.
@@ -872,7 +883,9 @@ means all.
 - `REASON_GONE`: the offer or item is not there any more, not so many of the item, or another window or none is open.
 - `REASON_TOO_LITTLE_MONEY`, `REASON_MISSING_ITEMS`, `REASON_SOLD_OUT` if there are not so many left, `REASON_NOT_TAKEN` for an item without a
   price, `REASON_ALREADY_KNOWN` for a spell. `REASON_TOO_HEAVY` and `REASON_TOO_MANY_ITEMS` are as with items.
-- What is worn is neither sold nor taken as payment, and quest items never are.
+- What is worn is neither sold nor taken as payment, and quest items never are. `Sell` gets `REASON_NOT_TAKEN` for them.
+- **Items as payment** are those that look like the one in `costs`, apart from quality and condition, the worst first. Items that are
+  unidentified, magical or cursed are never taken, and nothing says whether one would have fit.
 
 ## What a player may not know from talk, journal and trade
 
@@ -882,6 +895,8 @@ means all.
 - What an answer will do is not told before. `REASON_NOT_POSSIBLE` does not say why.
 - **Quests and parts that have not begun** are not told, nor that there are more. Numbers are given out without gaps, in the order
   in which the server tells about them. The names that the world has for quests, parts and topics are never sent.
+- `Need.have` goes by what the player can see of an item. So it does not say what an unidentified one is.
+- `KIND_HANDED_OVER` tells nothing new: the player has just had the item.
 - Offers that this player cannot have because of a condition are not sent.
 - **An item that is not identified** has the prices of its plain kind, for selling and for every service. So prices show neither magic nor
   curse. That there is no price must not show it either: a service against curses has a price for each item that is not identified. The rules for [items](#what-a-player-may-not-know-about-items) are valid for those in talk and trade too.

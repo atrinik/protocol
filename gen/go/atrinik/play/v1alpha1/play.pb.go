@@ -8697,7 +8697,8 @@ type Speech struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Counts from 1 on this connection.
 	Number uint32 `protobuf:"varint,1,opt,name=number,proto3" json:"number,omitempty"`
-	// Who says it. Another one can join in, so this can change.
+	// Who says it. Another one can join in, so this can change. It can also be the
+	// own character.
 	Thing uint32 `protobuf:"varint,2,opt,name=thing,proto3" json:"thing,omitempty"`
 	// Of the window.
 	Title string `protobuf:"bytes,3,opt,name=title,proto3" json:"title,omitempty"`
@@ -8707,7 +8708,7 @@ type Speech struct {
 	Parts []*SpeechPart `protobuf:"bytes,5,rep,name=parts,proto3" json:"parts,omitempty"`
 	// Those that this player can give now. Without one, only the end is left.
 	Answers []*Choice `protobuf:"bytes,6,rep,name=answers,proto3" json:"answers,omitempty"`
-	// The character asks for something to type.
+	// The character openly asks for something to type.
 	AsksForWords  bool `protobuf:"varint,7,opt,name=asks_for_words,json=asksForWords,proto3" json:"asks_for_words,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -9192,7 +9193,7 @@ type QuestPart struct {
 	Name   string     `protobuf:"bytes,4,opt,name=name,proto3" json:"name,omitempty"`
 	Text   string     `protobuf:"bytes,5,opt,name=text,proto3" json:"text,omitempty"`
 	State  QuestState `protobuf:"varint,6,opt,name=state,proto3,enum=atrinik.play.v1alpha1.QuestState" json:"state,omitempty"`
-	// What it needs, if anything.
+	// What it needs, if anything. Only while it is running.
 	Need          *Need `protobuf:"bytes,7,opt,name=need,proto3" json:"need,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -9469,7 +9470,8 @@ type Offer struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Given out for this connection, and never again. It always gives the same.
 	Id uint32 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
-	// In thousandths of a copper coin, for one. 0 if it costs no money. A service
+	// In thousandths of a copper coin, for one, at most 2^48 - 1 like every price.
+	// 0 if it costs no money. A service
 	// for an item has its prices in Trade.prices.
 	Price uint64 `protobuf:"varint,2,opt,name=price,proto3" json:"price,omitempty"`
 	// What it costs besides, for one.

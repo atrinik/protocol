@@ -21,6 +21,9 @@ const (
 	MaximumOffers = 256
 	MaximumPrices = 1024
 	MaximumCosts  = 16
+	// These two keep the sum of a purchase within 64 bits.
+	MaximumAccepted = 65535
+	MaximumPrice    = 1<<48 - 1
 )
 
 // checkTalkRequest checks what the browser asks for in a talk or a trade.
@@ -42,13 +45,15 @@ func checkTalkRequest(message *playv1alpha1.ClientMessage) error {
 		return first(
 			checkNumber("request", kind.Accept.GetRequest()),
 			checkNumber("offer", kind.Accept.GetOffer()),
-			checkNumber("count", kind.Accept.GetCount()),
+			checkRange("count", int(kind.Accept.GetCount()), 1, MaximumAccepted),
+			checkPrice(kind.Accept.GetPrice()),
 		)
 	case *playv1alpha1.ClientMessage_Sell:
 		return first(
 			checkNumber("request", kind.Sell.GetRequest()),
 			checkNumber("thing", kind.Sell.GetThing()),
 			checkNumber("item", kind.Sell.GetItem()),
+			checkPrice(kind.Sell.GetPrice()),
 		)
 	case *playv1alpha1.ClientMessage_EndTrade:
 		return checkNumber("request", kind.EndTrade.GetRequest())
@@ -169,7 +174,7 @@ func checkTrade(trade *playv1alpha1.Trade) error {
 		}
 	}
 	for _, price := range trade.GetPrices() {
-		if err := checkNumber("item", price.GetItem()); err != nil {
+		if err := first(checkNumber("item", price.GetItem()), checkPrice(price.GetPrice())); err != nil {
 			return err
 		}
 	}
@@ -177,7 +182,7 @@ func checkTrade(trade *playv1alpha1.Trade) error {
 }
 
 func checkOffer(offer *playv1alpha1.Offer) error {
-	if err := first(checkNumber("offer", offer.GetId()), checkRange("costs", len(offer.GetCosts()), 0, MaximumCosts)); err != nil {
+	if err := first(checkNumber("offer", offer.GetId()), checkPrice(offer.GetPrice()), checkRange("costs", len(offer.GetCosts()), 0, MaximumCosts)); err != nil {
 		return err
 	}
 	for _, cost := range offer.GetCosts() {
@@ -198,6 +203,13 @@ func checkOffer(offer *playv1alpha1.Offer) error {
 		)
 	}
 	return invalid("an offer gives nothing")
+}
+
+func checkPrice(price uint64) error {
+	if price > MaximumPrice {
+		return invalid("price is too high")
+	}
+	return nil
 }
 
 func checkGone(gone []uint32) error {

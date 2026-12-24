@@ -14,7 +14,6 @@ import (
 )
 
 // The limits are written out, so that both languages are held to the same ones.
-// The limits are written out, so that both languages are held to the same ones.
 func TestLongListsInTalkAndTrade(t *testing.T) {
 	running := playv1alpha1.QuestState_QUEST_STATE_RUNNING
 	speech := func(speech *playv1alpha1.Speech) *playv1alpha1.ServerMessage {

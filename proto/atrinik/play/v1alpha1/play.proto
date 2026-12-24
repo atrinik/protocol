@@ -1235,7 +1235,8 @@ message EndTalk {
 message Speech {
   // Counts from 1 on this connection.
   uint32 number = 1;
-  // Who says it. Another one can join in, so this can change.
+  // Who says it. Another one can join in, so this can change. It can also be the
+  // own character.
   uint32 thing = 2;
   // Of the window.
   string title = 3;
@@ -1245,7 +1246,7 @@ message Speech {
   repeated SpeechPart parts = 5;
   // Those that this player can give now. Without one, only the end is left.
   repeated Choice answers = 6;
-  // The character asks for something to type.
+  // The character openly asks for something to type.
   bool asks_for_words = 7;
 }
 
@@ -1340,7 +1341,7 @@ message QuestPart {
   string name = 4;
   string text = 5;
   QuestState state = 6;
-  // What it needs, if anything.
+  // What it needs, if anything. Only while it is running.
   Need need = 7;
 }
 
@@ -1386,7 +1387,8 @@ message Trade {
 message Offer {
   // Given out for this connection, and never again. It always gives the same.
   uint32 id = 1;
-  // In thousandths of a copper coin, for one. 0 if it costs no money. A service
+  // In thousandths of a copper coin, for one, at most 2^48 - 1 like every price.
+  // 0 if it costs no money. A service
   // for an item has its prices in Trade.prices.
   uint64 price = 2;
   // What it costs besides, for one.
