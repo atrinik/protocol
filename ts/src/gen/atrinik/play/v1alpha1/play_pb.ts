@@ -16,7 +16,7 @@ import type { Message, UnknownEnum } from "@bufbuild/protobuf";
  * Describes the file atrinik/play/v1alpha1/play.proto.
  */
 export const file_atrinik_play_v1alpha1_play: GenFile = /*@__PURE__*/
-  fileDesc("CiBhdHJpbmlrL3BsYXkvdjFhbHBoYTEvcGxheS5wcm90bxIVYXRyaW5pay5wbGF5LnYxYWxwaGExIp4CCg1DbGllbnRNZXNzYWdlEjMKBWhlbGxvGAEgASgLMiIuYXRyaW5pay5wbGF5LnYxYWxwaGExLkNsaWVudEhlbGxvSAASLQoFbG9naW4YAiABKAsyHC5hdHJpbmlrLnBsYXkudjFhbHBoYTEuTG9naW5IABIvCgZyZXN1bWUYAyABKAsyHS5hdHJpbmlrLnBsYXkudjFhbHBoYTEuUmVzdW1lSAASPgoOdG9rZW5fcmVjZWl2ZWQYBCABKAsyJC5hdHJpbmlrLnBsYXkudjFhbHBoYTEuVG9rZW5SZWNlaXZlZEgAEi0KBWFsaXZlGAUgASgLMhwuYXRyaW5pay5wbGF5LnYxYWxwaGExLkFsaXZlSABCCQoHbWVzc2FnZSKwAgoNU2VydmVyTWVzc2FnZRIzCgVoZWxsbxgBIAEoCzIiLmF0cmluaWsucGxheS52MWFscGhhMS5TZXJ2ZXJIZWxsb0gAEjQKCWxvZ2dlZF9pbhgCIAEoCzIfLmF0cmluaWsucGxheS52MWFscGhhMS5Mb2dnZWRJbkgAEjwKDWxvZ2luX3JlZnVzZWQYAyABKAsyIy5hdHJpbmlrLnBsYXkudjFhbHBoYTEuTG9naW5SZWZ1c2VkSAASOAoLYWxpdmVfY2hlY2sYBCABKAsyIS5hdHJpbmlrLnBsYXkudjFhbHBoYTEuQWxpdmVDaGVja0gAEjEKB2dvb2RieWUYBSABKAsyHi5hdHJpbmlrLnBsYXkudjFhbHBoYTEuR29vZGJ5ZUgAQgkKB21lc3NhZ2UiPwoLQ2xpZW50SGVsbG8SMAoIZmVhdHVyZXMYASADKA4yHi5hdHJpbmlrLnBsYXkudjFhbHBoYTEuRmVhdHVyZSJuCgtTZXJ2ZXJIZWxsbxIwCghmZWF0dXJlcxgBIAMoDjIeLmF0cmluaWsucGxheS52MWFscGhhMS5GZWF0dXJlEi0KBmxpbWl0cxgCIAEoCzIdLmF0cmluaWsucGxheS52MWFscGhhMS5MaW1pdHMiawoGTGltaXRzEhkKEW1heF9tZXNzYWdlX2J5dGVzGAEgASgNEhUKDWxvZ2luX3NlY29uZHMYAiABKA0SFwoPc2lsZW5jZV9zZWNvbmRzGAMgASgNEhYKDnJlc3VtZV9zZWNvbmRzGAQgASgNIicKBUxvZ2luEgwKBG5hbWUYASABKAkSEAoIcGFzc3dvcmQYAiABKAkiFwoGUmVzdW1lEg0KBXRva2VuGAEgASgMIhkKCExvZ2dlZEluEg0KBXRva2VuGAEgASgMIg8KDVRva2VuUmVjZWl2ZWQi3AEKDExvZ2luUmVmdXNlZBI6CgZyZWFzb24YASABKA4yKi5hdHJpbmlrLnBsYXkudjFhbHBoYTEuTG9naW5SZWZ1c2VkLlJlYXNvbhIVCg1yZXRyeV9zZWNvbmRzGAIgASgNInkKBlJlYXNvbhIWChJSRUFTT05fVU5TUEVDSUZJRUQQABIhCh1SRUFTT05fV1JPTkdfTkFNRV9PUl9QQVNTV09SRBABEhwKGFJFQVNPTl9UT09fTUFOWV9BVFRFTVBUUxACEhYKElJFQVNPTl9UT0tFTl9FTkRFRBADIhwKCkFsaXZlQ2hlY2sSDgoGbnVtYmVyGAEgASgNIhcKBUFsaXZlEg4KBm51bWJlchgBIAEoDSLSAgoHR29vZGJ5ZRI1CgZyZWFzb24YASABKA4yJS5hdHJpbmlrLnBsYXkudjFhbHBoYTEuR29vZGJ5ZS5SZWFzb24SOAoQbWlzc2luZ19mZWF0dXJlcxgCIAMoDjIeLmF0cmluaWsucGxheS52MWFscGhhMS5GZWF0dXJlItUBCgZSZWFzb24SFgoSUkVBU09OX1VOU1BFQ0lGSUVEEAASGgoWUkVBU09OX0ZFQVRVUkVfTUlTU0lORxABEhUKEVJFQVNPTl9UQUtFTl9PVkVSEAISGAoUUkVBU09OX1NIVVRUSU5HX0RPV04QAxIWChJSRUFTT05fU0VSVkVSX0ZVTEwQBBIYChRSRUFTT05fTE9HSU5fVElNRU9VVBAFEhYKElJFQVNPTl9CQURfTUVTU0FHRRAGEhwKGFJFQVNPTl9UT09fTUFOWV9NRVNTQUdFUxAHKiIKB0ZlYXR1cmUSFwoTRkVBVFVSRV9VTlNQRUNJRklFRBAAQkdaRWdpdGh1Yi5jb20vYXRyaW5pay9wcm90b2NvbC9nZW4vZ28vYXRyaW5pay9wbGF5L3YxYWxwaGExO3BsYXl2MWFscGhhMWIGcHJvdG8z");
+  fileDesc("CiBhdHJpbmlrL3BsYXkvdjFhbHBoYTEvcGxheS5wcm90bxIVYXRyaW5pay5wbGF5LnYxYWxwaGExIoEDCg1DbGllbnRNZXNzYWdlEjMKBWhlbGxvGAEgASgLMiIuYXRyaW5pay5wbGF5LnYxYWxwaGExLkNsaWVudEhlbGxvSAASLQoFbG9naW4YAiABKAsyHC5hdHJpbmlrLnBsYXkudjFhbHBoYTEuTG9naW5IABIvCgZyZXN1bWUYAyABKAsyHS5hdHJpbmlrLnBsYXkudjFhbHBoYTEuUmVzdW1lSAASPgoOdG9rZW5fcmVjZWl2ZWQYBCABKAsyJC5hdHJpbmlrLnBsYXkudjFhbHBoYTEuVG9rZW5SZWNlaXZlZEgAEi0KBWFsaXZlGAUgASgLMhwuYXRyaW5pay5wbGF5LnYxYWxwaGExLkFsaXZlSAASLQoFc3RlcHMYBiABKAsyHC5hdHJpbmlrLnBsYXkudjFhbHBoYTEuU3RlcHNIABIyCgh1c2VfZXhpdBgHIAEoCzIeLmF0cmluaWsucGxheS52MWFscGhhMS5Vc2VFeGl0SABCCQoHbWVzc2FnZSKpBAoNU2VydmVyTWVzc2FnZRIzCgVoZWxsbxgBIAEoCzIiLmF0cmluaWsucGxheS52MWFscGhhMS5TZXJ2ZXJIZWxsb0gAEjQKCWxvZ2dlZF9pbhgCIAEoCzIfLmF0cmluaWsucGxheS52MWFscGhhMS5Mb2dnZWRJbkgAEjwKDWxvZ2luX3JlZnVzZWQYAyABKAsyIy5hdHJpbmlrLnBsYXkudjFhbHBoYTEuTG9naW5SZWZ1c2VkSAASOAoLYWxpdmVfY2hlY2sYBCABKAsyIS5hdHJpbmlrLnBsYXkudjFhbHBoYTEuQWxpdmVDaGVja0gAEjEKB2dvb2RieWUYBSABKAsyHi5hdHJpbmlrLnBsYXkudjFhbHBoYTEuR29vZGJ5ZUgAEjEKB2Fycml2ZWQYBiABKAsyHi5hdHJpbmlrLnBsYXkudjFhbHBoYTEuQXJyaXZlZEgAEi0KBXBsYWNlGAcgASgLMhwuYXRyaW5pay5wbGF5LnYxYWxwaGExLlBsYWNlSAASLwoGcGllY2VzGAggASgLMh0uYXRyaW5pay5wbGF5LnYxYWxwaGExLlBpZWNlc0gAEi0KBXNpZ2h0GAkgASgLMhwuYXRyaW5pay5wbGF5LnYxYWxwaGExLlNpZ2h0SAASNQoJcG9zaXRpb25zGAogASgLMiAuYXRyaW5pay5wbGF5LnYxYWxwaGExLlBvc2l0aW9uc0gAQgkKB21lc3NhZ2UiPwoLQ2xpZW50SGVsbG8SMAoIZmVhdHVyZXMYASADKA4yHi5hdHJpbmlrLnBsYXkudjFhbHBoYTEuRmVhdHVyZSJuCgtTZXJ2ZXJIZWxsbxIwCghmZWF0dXJlcxgBIAMoDjIeLmF0cmluaWsucGxheS52MWFscGhhMS5GZWF0dXJlEi0KBmxpbWl0cxgCIAEoCzIdLmF0cmluaWsucGxheS52MWFscGhhMS5MaW1pdHMiawoGTGltaXRzEhkKEW1heF9tZXNzYWdlX2J5dGVzGAEgASgNEhUKDWxvZ2luX3NlY29uZHMYAiABKA0SFwoPc2lsZW5jZV9zZWNvbmRzGAMgASgNEhYKDnJlc3VtZV9zZWNvbmRzGAQgASgNIicKBUxvZ2luEgwKBG5hbWUYASABKAkSEAoIcGFzc3dvcmQYAiABKAkiFwoGUmVzdW1lEg0KBXRva2VuGAEgASgMIhkKCExvZ2dlZEluEg0KBXRva2VuGAEgASgMIg8KDVRva2VuUmVjZWl2ZWQi3AEKDExvZ2luUmVmdXNlZBI6CgZyZWFzb24YASABKA4yKi5hdHJpbmlrLnBsYXkudjFhbHBoYTEuTG9naW5SZWZ1c2VkLlJlYXNvbhIVCg1yZXRyeV9zZWNvbmRzGAIgASgNInkKBlJlYXNvbhIWChJSRUFTT05fVU5TUEVDSUZJRUQQABIhCh1SRUFTT05fV1JPTkdfTkFNRV9PUl9QQVNTV09SRBABEhwKGFJFQVNPTl9UT09fTUFOWV9BVFRFTVBUUxACEhYKElJFQVNPTl9UT0tFTl9FTkRFRBADIhwKCkFsaXZlQ2hlY2sSDgoGbnVtYmVyGAEgASgNIhcKBUFsaXZlEg4KBm51bWJlchgBIAEoDSLSAgoHR29vZGJ5ZRI1CgZyZWFzb24YASABKA4yJS5hdHJpbmlrLnBsYXkudjFhbHBoYTEuR29vZGJ5ZS5SZWFzb24SOAoQbWlzc2luZ19mZWF0dXJlcxgCIAMoDjIeLmF0cmluaWsucGxheS52MWFscGhhMS5GZWF0dXJlItUBCgZSZWFzb24SFgoSUkVBU09OX1VOU1BFQ0lGSUVEEAASGgoWUkVBU09OX0ZFQVRVUkVfTUlTU0lORxABEhUKEVJFQVNPTl9UQUtFTl9PVkVSEAISGAoUUkVBU09OX1NIVVRUSU5HX0RPV04QAxIWChJSRUFTT05fU0VSVkVSX0ZVTEwQBBIYChRSRUFTT05fTE9HSU5fVElNRU9VVBAFEhYKElJFQVNPTl9CQURfTUVTU0FHRRAGEhwKGFJFQVNPTl9UT09fTUFOWV9NRVNTQUdFUxAHIkUKCFBvc2l0aW9uEg0KBWxldmVsGAEgASgREgkKAXgYAiABKBESCQoBeRgDIAEoERIUCgxhYm92ZV9ncm91bmQYBCABKBEiuAEKB0Fycml2ZWQSDAoEdGljaxgBIAEoDRIPCgdhcnJpdmFsGAIgASgNEg0KBXBsYW5lGAMgASgJEhMKC2NodW5rX3RpbGVzGAQgASgNEg4KBm93bl9pZBgFIAEoDRIpCgRzZWxmGAYgASgLMhsuYXRyaW5pay5wbGF5LnYxYWxwaGExLlNlbGYSLwoHd2Fsa2luZxgHIAEoCzIeLmF0cmluaWsucGxheS52MWFscGhhMS5XYWxraW5nIkwKBFNlbGYSEQoJbGFzdF9zdGVwGAEgASgNEjEKCHBvc2l0aW9uGAIgASgLMh8uYXRyaW5pay5wbGF5LnYxYWxwaGExLlBvc2l0aW9uIlEKB1dhbGtpbmcSDgoGcmFkaXVzGAEgASgBEg0KBXNwZWVkGAIgASgBEhEKCW1heF9jbGltYhgDIAEoDRIUCgx0aGluZ19yYWRpdXMYBCABKA0iJAoFUGxhY2USDAoEbmFtZRgBIAEoCRINCgVtdXNpYxgCIAEoCSI2CgZQaWVjZXMSLAoGY2h1bmtzGAEgAygLMhwuYXRyaW5pay5wbGF5LnYxYWxwaGExLkNodW5rIjsKBUNodW5rEg0KBWxldmVsGAEgASgREgkKAXgYAiABKBESCQoBeRgDIAEoERINCgVuYW1lcxgEIAMoDCKqAQoFU2lnaHQSDAoEdGljaxgBIAEoDRIsCgZ0aGluZ3MYAiADKAsyHC5hdHJpbmlrLnBsYXkudjFhbHBoYTEuVGhpbmcSKwoFbW92ZWQYAyADKAsyHC5hdHJpbmlrLnBsYXkudjFhbHBoYTEuTW92ZWQSDAoEZ29uZRgEIAMoDRIqCgV0aWxlcxgFIAMoCzIbLmF0cmluaWsucGxheS52MWFscGhhMS5UaWxlIv4CCgVUaGluZxIKCgJpZBgBIAEoDRIvCgRraW5kGAIgASgOMiEuYXRyaW5pay5wbGF5LnYxYWxwaGExLlRoaW5nLktpbmQSMQoIcG9zaXRpb24YAyABKAsyHy5hdHJpbmlrLnBsYXkudjFhbHBoYTEuUG9zaXRpb24SDgoGZmFjaW5nGAQgASgNEg0KBWltYWdlGAUgASgJEhEKCWFuaW1hdGlvbhgGIAEoCRIMCgRuYW1lGAcgASgJEi8KBGJvZHkYCCABKA4yIS5hdHJpbmlrLnBsYXkudjFhbHBoYTEuVGhpbmcuQm9keRITCgtzdG9wc19zaWdodBgJIAEoCCJACgRLaW5kEhQKEEtJTkRfVU5TUEVDSUZJRUQQABIPCgtLSU5EX1BMQVlFUhABEhEKDUtJTkRfQ1JFQVRVUkUQAiI9CgRCb2R5EhQKEEJPRFlfVU5TUEVDSUZJRUQQABIPCgtCT0RZX1NRVUFSRRABEg4KCkJPRFlfUk9VTkQQAiJWCgVNb3ZlZBIKCgJpZBgBIAEoDRIxCghwb3NpdGlvbhgCIAEoCzIfLmF0cmluaWsucGxheS52MWFscGhhMS5Qb3NpdGlvbhIOCgZmYWNpbmcYAyABKA0iuQEKBFRpbGUSDQoFbGV2ZWwYASABKBESCQoBeBgCIAEoERIJCgF5GAMgASgREi4KBGRvb3IYBCABKA4yIC5hdHJpbmlrLnBsYXkudjFhbHBoYTEuVGlsZS5Eb29yEg8KB2Jsb2NrZWQYBSABKAgSDQoFaW1hZ2UYBiABKAkiPAoERG9vchIUChBET09SX1VOU1BFQ0lGSUVEEAASDwoLRE9PUl9DTE9TRUQQARINCglET09SX09QRU4QAiKSAQoJUG9zaXRpb25zEgwKBHRpY2sYASABKA0SDwoHYXJyaXZhbBgCIAEoDRIpCgRzZWxmGAMgASgLMhsuYXRyaW5pay5wbGF5LnYxYWxwaGExLlNlbGYSKwoFbW92ZWQYBCADKAsyHC5hdHJpbmlrLnBsYXkudjFhbHBoYTEuTW92ZWQSDgoGc2lnaHRzGAUgASgNIkEKBVN0ZXBzEgwKBGxhc3QYASABKA0SKgoFc3RlcHMYAiADKAsyGy5hdHJpbmlrLnBsYXkudjFhbHBoYTEuU3RlcCIcCgRTdGVwEgkKAXgYASABKBESCQoBeRgCIAEoESI/CgdVc2VFeGl0Eg8KB2Fycml2YWwYASABKA0SDQoFbGV2ZWwYAiABKBESCQoBeBgDIAEoERIJCgF5GAQgASgRKkoKB0ZlYXR1cmUSFwoTRkVBVFVSRV9VTlNQRUNJRklFRBAAEhEKDUZFQVRVUkVfV09STEQQARITCg9GRUFUVVJFX1dBTEtJTkcQAkJHWkVnaXRodWIuY29tL2F0cmluaWsvcHJvdG9jb2wvZ2VuL2dvL2F0cmluaWsvcGxheS92MWFscGhhMTtwbGF5djFhbHBoYTFiBnByb3RvMw");
 
 /**
  * Everything a browser sends. A message without a known member is ignored.
@@ -57,6 +57,18 @@ export type ClientMessage = Message<"atrinik.play.v1alpha1.ClientMessage"> & {
      */
     value: Alive;
     case: "alive";
+  } | {
+    /**
+     * @generated from field: atrinik.play.v1alpha1.Steps steps = 6;
+     */
+    value: Steps;
+    case: "steps";
+  } | {
+    /**
+     * @generated from field: atrinik.play.v1alpha1.UseExit use_exit = 7;
+     */
+    value: UseExit;
+    case: "useExit";
   } | { case: undefined; value?: undefined };
 };
 
@@ -106,6 +118,36 @@ export type ServerMessage = Message<"atrinik.play.v1alpha1.ServerMessage"> & {
      */
     value: Goodbye;
     case: "goodbye";
+  } | {
+    /**
+     * @generated from field: atrinik.play.v1alpha1.Arrived arrived = 6;
+     */
+    value: Arrived;
+    case: "arrived";
+  } | {
+    /**
+     * @generated from field: atrinik.play.v1alpha1.Place place = 7;
+     */
+    value: Place;
+    case: "place";
+  } | {
+    /**
+     * @generated from field: atrinik.play.v1alpha1.Pieces pieces = 8;
+     */
+    value: Pieces;
+    case: "pieces";
+  } | {
+    /**
+     * @generated from field: atrinik.play.v1alpha1.Sight sight = 9;
+     */
+    value: Sight;
+    case: "sight";
+  } | {
+    /**
+     * @generated from field: atrinik.play.v1alpha1.Positions positions = 10;
+     */
+    value: Positions;
+    case: "positions";
   } | { case: undefined; value?: undefined };
 };
 
@@ -476,6 +518,682 @@ export const Goodbye_ReasonSchema: GenEnum<Goodbye_Reason> = /*@__PURE__*/
   enumDesc(file_atrinik_play_v1alpha1_play, 12, 0);
 
 /**
+ * Where something is, on the plane of the last Arrived.
+ *
+ * @generated from message atrinik.play.v1alpha1.Position
+ */
+export type Position = Message<"atrinik.play.v1alpha1.Position"> & {
+  /**
+   * @generated from field: sint32 level = 1;
+   */
+  level: number;
+
+  /**
+   * In units of 1/1024 tile. Tile 10 holds 10240 up to 11263.
+   *
+   * @generated from field: sint32 x = 2;
+   */
+  x: number;
+
+  /**
+   * @generated from field: sint32 y = 3;
+   */
+  y: number;
+
+  /**
+   * How high above the ground of its tile, in the world's height units.
+   *
+   * @generated from field: sint32 above_ground = 4;
+   */
+  aboveGround: number;
+};
+
+/**
+ * Describes the message atrinik.play.v1alpha1.Position.
+ * Use `create(PositionSchema)` to create a new message.
+ */
+export const PositionSchema: GenMessage<Position> = /*@__PURE__*/
+  messageDesc(file_atrinik_play_v1alpha1_play, 13);
+
+/**
+ * The player is on this plane now. Whatever the browser knew of pieces, tiles
+ * and things no longer counts.
+ *
+ * @generated from message atrinik.play.v1alpha1.Arrived
+ */
+export type Arrived = Message<"atrinik.play.v1alpha1.Arrived"> & {
+  /**
+   * @generated from field: uint32 tick = 1;
+   */
+  tick: number;
+
+  /**
+   * Counts the Arrived messages of a connection from 1.
+   *
+   * @generated from field: uint32 arrival = 2;
+   */
+  arrival: number;
+
+  /**
+   * @generated from field: string plane = 3;
+   */
+  plane: string;
+
+  /**
+   * How many tiles a chunk is long and wide.
+   *
+   * @generated from field: uint32 chunk_tiles = 4;
+   */
+  chunkTiles: number;
+
+  /**
+   * The number of the player's own character among the things.
+   *
+   * @generated from field: uint32 own_id = 5;
+   */
+  ownId: number;
+
+  /**
+   * @generated from field: atrinik.play.v1alpha1.Self self = 6;
+   */
+  self?: Self | undefined;
+
+  /**
+   * @generated from field: atrinik.play.v1alpha1.Walking walking = 7;
+   */
+  walking?: Walking | undefined;
+};
+
+/**
+ * Describes the message atrinik.play.v1alpha1.Arrived.
+ * Use `create(ArrivedSchema)` to create a new message.
+ */
+export const ArrivedSchema: GenMessage<Arrived> = /*@__PURE__*/
+  messageDesc(file_atrinik_play_v1alpha1_play, 14);
+
+/**
+ * Where the server has the player.
+ *
+ * @generated from message atrinik.play.v1alpha1.Self
+ */
+export type Self = Message<"atrinik.play.v1alpha1.Self"> & {
+  /**
+   * The last step it has used, or 0.
+   *
+   * @generated from field: uint32 last_step = 1;
+   */
+  lastStep: number;
+
+  /**
+   * @generated from field: atrinik.play.v1alpha1.Position position = 2;
+   */
+  position?: Position | undefined;
+};
+
+/**
+ * Describes the message atrinik.play.v1alpha1.Self.
+ * Use `create(SelfSchema)` to create a new message.
+ */
+export const SelfSchema: GenMessage<Self> = /*@__PURE__*/
+  messageDesc(file_atrinik_play_v1alpha1_play, 15);
+
+/**
+ * What the rule for walking needs besides the ground.
+ *
+ * @generated from message atrinik.play.v1alpha1.Walking
+ */
+export type Walking = Message<"atrinik.play.v1alpha1.Walking"> & {
+  /**
+   * The body of the player, in tiles.
+   *
+   * @generated from field: double radius = 1;
+   */
+  radius: number;
+
+  /**
+   * Tiles in one step.
+   *
+   * @generated from field: double speed = 2;
+   */
+  speed: number;
+
+  /**
+   * How much higher the next ground may be, in the world's height units.
+   *
+   * @generated from field: uint32 max_climb = 3;
+   */
+  maxClimb: number;
+
+  /**
+   * How large a round thing is, in units of 1/1024 tile.
+   *
+   * @generated from field: uint32 thing_radius = 4;
+   */
+  thingRadius: number;
+};
+
+/**
+ * Describes the message atrinik.play.v1alpha1.Walking.
+ * Use `create(WalkingSchema)` to create a new message.
+ */
+export const WalkingSchema: GenMessage<Walking> = /*@__PURE__*/
+  messageDesc(file_atrinik_play_v1alpha1_play, 16);
+
+/**
+ * The name of the place where the player is, and its music.
+ *
+ * @generated from message atrinik.play.v1alpha1.Place
+ */
+export type Place = Message<"atrinik.play.v1alpha1.Place"> & {
+  /**
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string music = 2;
+   */
+  music: string;
+};
+
+/**
+ * Describes the message atrinik.play.v1alpha1.Place.
+ * Use `create(PlaceSchema)` to create a new message.
+ */
+export const PlaceSchema: GenMessage<Place> = /*@__PURE__*/
+  messageDesc(file_atrinik_play_v1alpha1_play, 17);
+
+/**
+ * Which pieces of the world the browser may fetch and show.
+ *
+ * @generated from message atrinik.play.v1alpha1.Pieces
+ */
+export type Pieces = Message<"atrinik.play.v1alpha1.Pieces"> & {
+  /**
+   * @generated from field: repeated atrinik.play.v1alpha1.Chunk chunks = 1;
+   */
+  chunks: Chunk[];
+};
+
+/**
+ * Describes the message atrinik.play.v1alpha1.Pieces.
+ * Use `create(PiecesSchema)` to create a new message.
+ */
+export const PiecesSchema: GenMessage<Pieces> = /*@__PURE__*/
+  messageDesc(file_atrinik_play_v1alpha1_play, 18);
+
+/**
+ * All pieces of one chunk. This replaces what was listed for it before.
+ *
+ * @generated from message atrinik.play.v1alpha1.Chunk
+ */
+export type Chunk = Message<"atrinik.play.v1alpha1.Chunk"> & {
+  /**
+   * @generated from field: sint32 level = 1;
+   */
+  level: number;
+
+  /**
+   * The chunk's place, counted in chunks.
+   *
+   * @generated from field: sint32 x = 2;
+   */
+  x: number;
+
+  /**
+   * @generated from field: sint32 y = 3;
+   */
+  y: number;
+
+  /**
+   * The first 16 bytes of the SHA-256 of each piece. Where several hold the same
+   * tile, the last one counts. Without a name the chunk is gone.
+   *
+   * @generated from field: repeated bytes names = 4;
+   */
+  names: Uint8Array[];
+};
+
+/**
+ * Describes the message atrinik.play.v1alpha1.Chunk.
+ * Use `create(ChunkSchema)` to create a new message.
+ */
+export const ChunkSchema: GenMessage<Chunk> = /*@__PURE__*/
+  messageDesc(file_atrinik_play_v1alpha1_play, 19);
+
+/**
+ * What has changed in sight.
+ *
+ * @generated from message atrinik.play.v1alpha1.Sight
+ */
+export type Sight = Message<"atrinik.play.v1alpha1.Sight"> & {
+  /**
+   * @generated from field: uint32 tick = 1;
+   */
+  tick: number;
+
+  /**
+   * New ones, and known ones that look different now.
+   *
+   * @generated from field: repeated atrinik.play.v1alpha1.Thing things = 2;
+   */
+  things: Thing[];
+
+  /**
+   * Known ones that are elsewhere now, above all where someone stopped.
+   *
+   * @generated from field: repeated atrinik.play.v1alpha1.Moved moved = 3;
+   */
+  moved: Moved[];
+
+  /**
+   * Numbers of things that are not in sight any more.
+   *
+   * @generated from field: repeated uint32 gone = 4;
+   */
+  gone: number[];
+
+  /**
+   * Every door in sight, and other tiles that differ from their piece.
+   *
+   * @generated from field: repeated atrinik.play.v1alpha1.Tile tiles = 5;
+   */
+  tiles: Tile[];
+};
+
+/**
+ * Describes the message atrinik.play.v1alpha1.Sight.
+ * Use `create(SightSchema)` to create a new message.
+ */
+export const SightSchema: GenMessage<Sight> = /*@__PURE__*/
+  messageDesc(file_atrinik_play_v1alpha1_play, 20);
+
+/**
+ * Something that is not in the pieces, because it moves or changes.
+ *
+ * @generated from message atrinik.play.v1alpha1.Thing
+ */
+export type Thing = Message<"atrinik.play.v1alpha1.Thing"> & {
+  /**
+   * Given out for this player alone, and never again.
+   *
+   * @generated from field: uint32 id = 1;
+   */
+  id: number;
+
+  /**
+   * @generated from field: atrinik.play.v1alpha1.Thing.Kind kind = 2;
+   */
+  kind: Thing_Kind;
+
+  /**
+   * @generated from field: atrinik.play.v1alpha1.Position position = 3;
+   */
+  position?: Position | undefined;
+
+  /**
+   * 256 to a full turn: 0 is north, 64 east.
+   *
+   * @generated from field: uint32 facing = 4;
+   */
+  facing: number;
+
+  /**
+   * The names of its picture or of its animation in the art.
+   *
+   * @generated from field: string image = 5;
+   */
+  image: string;
+
+  /**
+   * @generated from field: string animation = 6;
+   */
+  animation: string;
+
+  /**
+   * What to write above it.
+   *
+   * @generated from field: string name = 7;
+   */
+  name: string;
+
+  /**
+   * @generated from field: atrinik.play.v1alpha1.Thing.Body body = 8;
+   */
+  body: Thing_Body;
+
+  /**
+   * @generated from field: bool stops_sight = 9;
+   */
+  stopsSight: boolean;
+};
+
+/**
+ * Describes the message atrinik.play.v1alpha1.Thing.
+ * Use `create(ThingSchema)` to create a new message.
+ */
+export const ThingSchema: GenMessage<Thing> = /*@__PURE__*/
+  messageDesc(file_atrinik_play_v1alpha1_play, 21);
+
+/**
+ * @generated from enum atrinik.play.v1alpha1.Thing.Kind
+ */
+export const Thing_Kind = {
+  /**
+   * Anything else.
+   *
+   * @generated from enum value: KIND_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED: 0,
+
+  /**
+   * @generated from enum value: KIND_PLAYER = 1;
+   */
+  PLAYER: 1,
+
+  /**
+   * @generated from enum value: KIND_CREATURE = 2;
+   */
+  CREATURE: 2,
+} as const;
+
+/**
+ * @generated from enum atrinik.play.v1alpha1.Thing.Kind
+ */
+export type Thing_Kind = (typeof Thing_Kind)[keyof typeof Thing_Kind] | UnknownEnum;
+
+/**
+ * Describes the enum atrinik.play.v1alpha1.Thing.Kind.
+ */
+export const Thing_KindSchema: GenEnum<Thing_Kind> = /*@__PURE__*/
+  enumDesc(file_atrinik_play_v1alpha1_play, 21, 0);
+
+/**
+ * How much of its tile it blocks. The numbers are those of the pieces.
+ *
+ * @generated from enum atrinik.play.v1alpha1.Thing.Body
+ */
+export const Thing_Body = {
+  /**
+   * Nothing.
+   *
+   * @generated from enum value: BODY_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED: 0,
+
+  /**
+   * @generated from enum value: BODY_SQUARE = 1;
+   */
+  SQUARE: 1,
+
+  /**
+   * @generated from enum value: BODY_ROUND = 2;
+   */
+  ROUND: 2,
+} as const;
+
+/**
+ * How much of its tile it blocks. The numbers are those of the pieces.
+ *
+ * @generated from enum atrinik.play.v1alpha1.Thing.Body
+ */
+export type Thing_Body = (typeof Thing_Body)[keyof typeof Thing_Body] | UnknownEnum;
+
+/**
+ * Describes the enum atrinik.play.v1alpha1.Thing.Body.
+ */
+export const Thing_BodySchema: GenEnum<Thing_Body> = /*@__PURE__*/
+  enumDesc(file_atrinik_play_v1alpha1_play, 21, 1);
+
+/**
+ * @generated from message atrinik.play.v1alpha1.Moved
+ */
+export type Moved = Message<"atrinik.play.v1alpha1.Moved"> & {
+  /**
+   * @generated from field: uint32 id = 1;
+   */
+  id: number;
+
+  /**
+   * @generated from field: atrinik.play.v1alpha1.Position position = 2;
+   */
+  position?: Position | undefined;
+
+  /**
+   * @generated from field: uint32 facing = 3;
+   */
+  facing: number;
+};
+
+/**
+ * Describes the message atrinik.play.v1alpha1.Moved.
+ * Use `create(MovedSchema)` to create a new message.
+ */
+export const MovedSchema: GenMessage<Moved> = /*@__PURE__*/
+  messageDesc(file_atrinik_play_v1alpha1_play, 22);
+
+/**
+ * What the piece does not say about a tile. This replaces what was said before.
+ *
+ * @generated from message atrinik.play.v1alpha1.Tile
+ */
+export type Tile = Message<"atrinik.play.v1alpha1.Tile"> & {
+  /**
+   * @generated from field: sint32 level = 1;
+   */
+  level: number;
+
+  /**
+   * In whole tiles.
+   *
+   * @generated from field: sint32 x = 2;
+   */
+  x: number;
+
+  /**
+   * @generated from field: sint32 y = 3;
+   */
+  y: number;
+
+  /**
+   * @generated from field: atrinik.play.v1alpha1.Tile.Door door = 4;
+   */
+  door: Tile_Door;
+
+  /**
+   * This player cannot pass, not even by touching the door.
+   *
+   * @generated from field: bool blocked = 5;
+   */
+  blocked: boolean;
+
+  /**
+   * The picture of the door as it is now, if it is not the one in the piece.
+   *
+   * @generated from field: string image = 6;
+   */
+  image: string;
+};
+
+/**
+ * Describes the message atrinik.play.v1alpha1.Tile.
+ * Use `create(TileSchema)` to create a new message.
+ */
+export const TileSchema: GenMessage<Tile> = /*@__PURE__*/
+  messageDesc(file_atrinik_play_v1alpha1_play, 23);
+
+/**
+ * @generated from enum atrinik.play.v1alpha1.Tile.Door
+ */
+export const Tile_Door = {
+  /**
+   * Nothing is said about a door.
+   *
+   * @generated from enum value: DOOR_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED: 0,
+
+  /**
+   * It opens when the player touches it, unless the tile is blocked.
+   *
+   * @generated from enum value: DOOR_CLOSED = 1;
+   */
+  CLOSED: 1,
+
+  /**
+   * @generated from enum value: DOOR_OPEN = 2;
+   */
+  OPEN: 2,
+} as const;
+
+/**
+ * @generated from enum atrinik.play.v1alpha1.Tile.Door
+ */
+export type Tile_Door = (typeof Tile_Door)[keyof typeof Tile_Door] | UnknownEnum;
+
+/**
+ * Describes the enum atrinik.play.v1alpha1.Tile.Door.
+ */
+export const Tile_DoorSchema: GenEnum<Tile_Door> = /*@__PURE__*/
+  enumDesc(file_atrinik_play_v1alpha1_play, 23, 0);
+
+/**
+ * Where the player and others are after a tick. That of a newer tick replaces it.
+ *
+ * @generated from message atrinik.play.v1alpha1.Positions
+ */
+export type Positions = Message<"atrinik.play.v1alpha1.Positions"> & {
+  /**
+   * @generated from field: uint32 tick = 1;
+   */
+  tick: number;
+
+  /**
+   * That of the Arrived this belongs to.
+   *
+   * @generated from field: uint32 arrival = 2;
+   */
+  arrival: number;
+
+  /**
+   * @generated from field: atrinik.play.v1alpha1.Self self = 3;
+   */
+  self?: Self | undefined;
+
+  /**
+   * Never the player's own character.
+   *
+   * @generated from field: repeated atrinik.play.v1alpha1.Moved moved = 4;
+   */
+  moved: Moved[];
+
+  /**
+   * How many Sight messages the server had sent since Arrived.
+   *
+   * @generated from field: uint32 sights = 5;
+   */
+  sights: number;
+};
+
+/**
+ * Describes the message atrinik.play.v1alpha1.Positions.
+ * Use `create(PositionsSchema)` to create a new message.
+ */
+export const PositionsSchema: GenMessage<Positions> = /*@__PURE__*/
+  messageDesc(file_atrinik_play_v1alpha1_play, 24);
+
+/**
+ * Where the player walks, one step for each tick.
+ *
+ * @generated from message atrinik.play.v1alpha1.Steps
+ */
+export type Steps = Message<"atrinik.play.v1alpha1.Steps"> & {
+  /**
+   * The number of the last step here. The others have the numbers before it.
+   *
+   * @generated from field: uint32 last = 1;
+   */
+  last: number;
+
+  /**
+   * From the oldest to the newest.
+   *
+   * @generated from field: repeated atrinik.play.v1alpha1.Step steps = 2;
+   */
+  steps: Step[];
+};
+
+/**
+ * Describes the message atrinik.play.v1alpha1.Steps.
+ * Use `create(StepsSchema)` to create a new message.
+ */
+export const StepsSchema: GenMessage<Steps> = /*@__PURE__*/
+  messageDesc(file_atrinik_play_v1alpha1_play, 25);
+
+/**
+ * A direction, from -127 to 127 each way. Its length does not count, and 0, 0
+ * stands still.
+ *
+ * @generated from message atrinik.play.v1alpha1.Step
+ */
+export type Step = Message<"atrinik.play.v1alpha1.Step"> & {
+  /**
+   * @generated from field: sint32 x = 1;
+   */
+  x: number;
+
+  /**
+   * @generated from field: sint32 y = 2;
+   */
+  y: number;
+};
+
+/**
+ * Describes the message atrinik.play.v1alpha1.Step.
+ * Use `create(StepSchema)` to create a new message.
+ */
+export const StepSchema: GenMessage<Step> = /*@__PURE__*/
+  messageDesc(file_atrinik_play_v1alpha1_play, 26);
+
+/**
+ * Uses the stair or portal on this tile, where the middle of the body is.
+ *
+ * @generated from message atrinik.play.v1alpha1.UseExit
+ */
+export type UseExit = Message<"atrinik.play.v1alpha1.UseExit"> & {
+  /**
+   * That of the last Arrived.
+   *
+   * @generated from field: uint32 arrival = 1;
+   */
+  arrival: number;
+
+  /**
+   * @generated from field: sint32 level = 2;
+   */
+  level: number;
+
+  /**
+   * In whole tiles.
+   *
+   * @generated from field: sint32 x = 3;
+   */
+  x: number;
+
+  /**
+   * @generated from field: sint32 y = 4;
+   */
+  y: number;
+};
+
+/**
+ * Describes the message atrinik.play.v1alpha1.UseExit.
+ * Use `create(UseExitSchema)` to create a new message.
+ */
+export const UseExitSchema: GenMessage<UseExit> = /*@__PURE__*/
+  messageDesc(file_atrinik_play_v1alpha1_play, 27);
+
+/**
  * Something that not every browser or server knows. Whatever both sides must
  * know to understand a message gets a number here. A number is never reused.
  *
@@ -486,6 +1204,21 @@ export const Feature = {
    * @generated from enum value: FEATURE_UNSPECIFIED = 0;
    */
   UNSPECIFIED: 0,
+
+  /**
+   * The messages about the world, and pieces of version 1.
+   *
+   * @generated from enum value: FEATURE_WORLD = 1;
+   */
+  WORLD: 1,
+
+  /**
+   * The rule for walking, version 1. A browser without it does not foresee
+   * where the player goes.
+   *
+   * @generated from enum value: FEATURE_WALKING = 2;
+   */
+  WALKING: 2,
 } as const;
 
 /**
