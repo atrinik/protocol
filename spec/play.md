@@ -398,7 +398,7 @@ Another place on the same plane, such as upstairs, is only another position.
 
 `Sight` says what has changed in sight. What it does not mention is as before. If it does not
 fit into one message, the server sends several with the same tick. In a crowd it may also tell of new things only in later
-ticks. Until then they count as not in sight, in every other message too.
+ticks. Until then they count as not in sight, in every other message too. The player's own character, and whatever has a `body`, are never held back.
 
 - **`things`**: new ones, and those that look different now. A `Thing` replaces all that was
   known about it.

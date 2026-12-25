@@ -4539,7 +4539,8 @@ type Sight struct {
 	Tick  uint32                 `protobuf:"varint,1,opt,name=tick,proto3" json:"tick,omitempty"`
 	// New ones, and known ones that look different now.
 	Things []*Thing `protobuf:"bytes,2,rep,name=things,proto3" json:"things,omitempty"`
-	// Known ones that are elsewhere now, above all where someone stopped.
+	// Known ones that are elsewhere now, above all where someone stopped. None of
+	// them is in things.
 	Moved []*Moved `protobuf:"bytes,3,rep,name=moved,proto3" json:"moved,omitempty"`
 	// Numbers of things that are not in sight any more.
 	Gone []uint32 `protobuf:"varint,4,rep,packed,name=gone,proto3" json:"gone,omitempty"`
@@ -5715,8 +5716,9 @@ type Item struct {
 	// copper coins. Money that the player carries is only in Inventory.money.
 	Copper uint64 `protobuf:"varint,22,opt,name=copper,proto3" json:"copper,omitempty"`
 	// The names of its dyes in the world, such as dark_red, one for each different
-	// colour of its look. An empty or missing one means that this colour is not
-	// dyed. They are told of items that are not identified too.
+	// colour of its look, in the order in which these first come. An empty or
+	// missing one means that this colour is not dyed. They are told of items that
+	// are not identified too.
 	Dyes          []string `protobuf:"bytes,23,rep,name=dyes,proto3" json:"dyes,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

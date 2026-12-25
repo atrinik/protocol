@@ -1792,7 +1792,8 @@ export type Sight = Message<"atrinik.play.v1alpha1.Sight"> & {
   things: Thing[];
 
   /**
-   * Known ones that are elsewhere now, above all where someone stopped.
+   * Known ones that are elsewhere now, above all where someone stopped. None of
+   * them is in things.
    *
    * @generated from field: repeated atrinik.play.v1alpha1.Moved moved = 3;
    */
@@ -2774,8 +2775,9 @@ export type Item = Message<"atrinik.play.v1alpha1.Item"> & {
 
   /**
    * The names of its dyes in the world, such as dark_red, one for each different
-   * colour of its look. An empty or missing one means that this colour is not
-   * dyed. They are told of items that are not identified too.
+   * colour of its look, in the order in which these first come. An empty or
+   * missing one means that this colour is not dyed. They are told of items that
+   * are not identified too.
    *
    * @generated from field: repeated string dyes = 23;
    */

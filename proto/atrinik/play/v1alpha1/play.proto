@@ -511,7 +511,8 @@ message Sight {
   uint32 tick = 1;
   // New ones, and known ones that look different now.
   repeated Thing things = 2;
-  // Known ones that are elsewhere now, above all where someone stopped.
+  // Known ones that are elsewhere now, above all where someone stopped. None of
+  // them is in things.
   repeated Moved moved = 3;
   // Numbers of things that are not in sight any more.
   repeated uint32 gone = 4;
@@ -859,8 +860,9 @@ message Item {
   // copper coins. Money that the player carries is only in Inventory.money.
   uint64 copper = 22;
   // The names of its dyes in the world, such as dark_red, one for each different
-  // colour of its look. An empty or missing one means that this colour is not
-  // dyed. They are told of items that are not identified too.
+  // colour of its look, in the order in which these first come. An empty or
+  // missing one means that this colour is not dyed. They are told of items that
+  // are not identified too.
   repeated string dyes = 23;
 
   enum Curse {
