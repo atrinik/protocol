@@ -105,6 +105,8 @@ func checkSight(sight *playv1alpha1.Sight) error {
 		checkMoved(sight.GetMoved()),
 		checkSpeedChange(sight.GetSpeed()),
 		checkRange("health", len(sight.GetHealth()), 0, MaximumThings),
+		checkNewFigures(sight.GetFigures()),
+		checkNewConditions(sight.GetConditions()),
 	); err != nil {
 		return err
 	}
@@ -117,6 +119,8 @@ func checkSight(sight *playv1alpha1.Sight) error {
 			checkText("animation", thing.GetAnimation()),
 			checkText("name", thing.GetName()),
 			checkThingInFight(thing),
+			checkFigure(thing.GetFigure()),
+			checkConditions(thing.GetConditions()),
 		); err != nil {
 			return err
 		}

@@ -32,6 +32,9 @@ enum Feature {
   FEATURE_TALKING = 11;
   // The window for buying, selling, barter and services.
   FEATURE_TRADE = 12;
+  // What people look like by what they wear, the dyes of items, and who is
+  // poisoned, asleep and the like.
+  FEATURE_FIGURES = 14;
 
   // Set aside, so that parts made at the same time do not collide. spec/play.md,
   // section "Numbers set aside", explains these ranges, here and below.
@@ -520,6 +523,10 @@ message Sight {
   SpeedChange speed = 8;
   // Of things whose health has changed and nothing else about them.
   repeated Health health = 9;
+  // Of things whose figure has changed and nothing else about them.
+  repeated NewFigure figures = 12;
+  // Of things whose conditions have changed and nothing else about them.
+  repeated NewConditions conditions = 13;
 
   // Items
   reserved 6 to 7;
@@ -559,6 +566,11 @@ message Thing {
   bool can_be_attacked = 15;
   // One can talk to it. It does not say whether it has something to say now.
   bool can_talk = 16;
+  // Of a player: what the character looks like by what it wears. If it is
+  // missing, nothing is said. If it has no parts, nothing that is worn shows.
+  Figure figure = 19;
+  // Of a player or creature: what everybody can see about its state.
+  repeated Condition conditions = 20;
 
   // Talking, journal and trade
   reserved 17 to 18;
@@ -617,6 +629,66 @@ message Health {
   uint32 id = 1;
   // As Thing.health_percent, but never 0.
   uint32 percent = 2;
+}
+
+// The parts to draw on a body. Of two that cover the same place, the first is
+// drawn.
+message Figure {
+  repeated FigurePart parts = 1;
+
+  // For a body, a skin and hair, once players can choose them.
+  reserved 2 to 4;
+}
+
+message FigurePart {
+  // Where it is worn. An item can have several parts.
+  Slot slot = 1;
+  // What to draw, from the figures of the content, such as sword or plate.
+  // Empty if there is no picture of it. Then only its magic shows.
+  string name = 2;
+  // For each area of the part that can have a colour, in the order of the
+  // content. 0 is as the picture has it, and 0x01RRGGBB is a colour. Areas
+  // without one here are as the picture has them.
+  repeated fixed32 colours = 3;
+  Magic magic = 4;
+
+  enum Magic {
+    // None.
+    MAGIC_UNSPECIFIED = 0;
+    // Any other. Unknown ones count as this.
+    MAGIC_GLEAM = 1;
+    MAGIC_FLAMES = 2;
+    MAGIC_FROST = 3;
+    MAGIC_SPARKS = 4;
+  }
+}
+
+// Replaces the whole figure.
+message NewFigure {
+  uint32 id = 1;
+  Figure figure = 2;
+}
+
+// Replaces all conditions. Empty if there are none any more.
+message NewConditions {
+  uint32 id = 1;
+  repeated Condition conditions = 2;
+}
+
+// What everybody in sight can see about somebody's state. It says neither how
+// strong it is, nor how long it lasts, nor who did it.
+enum Condition {
+  CONDITION_UNSPECIFIED = 0;
+  // After a death.
+  CONDITION_WEAKNESS = 1;
+  CONDITION_POISON = 2;
+  CONDITION_DISEASE = 3;
+  CONDITION_SLEEP = 4;
+  CONDITION_CONFUSION = 5;
+  CONDITION_PARALYSIS = 6;
+  CONDITION_SLOWNESS = 7;
+  CONDITION_FEAR = 8;
+  CONDITION_BLINDNESS = 9;
 }
 
 // What the piece does not say about a tile. This replaces what was said before.
@@ -784,6 +856,10 @@ message Item {
   // In a chest, in a corpse or on the ground: this is money, and worth so many
   // copper coins. Money that the player carries is only in Inventory.money.
   uint64 copper = 22;
+  // The names of its dyes in the world, such as dark_red. The first is for the
+  // first colour of its look, and so on. An empty or missing one means that
+  // this colour is not dyed. They are told of items that are not identified too.
+  repeated string dyes = 23;
 
   enum Curse {
     // None, or none that the player knows of.

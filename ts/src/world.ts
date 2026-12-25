@@ -3,6 +3,7 @@
 
 // Checks the messages about the world.
 import { PlayMessageError, checkNumber, checkRange, checkText } from './check.ts';
+import { checkConditions, checkFigure, checkNewConditions, checkNewFigures } from './figures.ts';
 import { Thing_Kind } from './gen/atrinik/play/v1alpha1/play_pb.ts';
 import type { Arrived, Corrections, Moved, Pieces, Place, Position, Positions, Self, Sight, Steps, UseExit } from './gen/atrinik/play/v1alpha1/play_pb.ts';
 
@@ -83,7 +84,7 @@ export function checkPieces({ chunks }: Pieces): void {
   }
 }
 
-export function checkSight({ things, moved, gone, tiles, speed, health }: Sight): void {
+export function checkSight({ things, moved, gone, tiles, speed, health, figures, conditions }: Sight): void {
   checkRange('things', things.length, 0, MAXIMUM_THINGS);
   checkRange('gone', gone.length, 0, MAXIMUM_GONE);
   checkRange('tiles', tiles.length, 0, MAXIMUM_TILES);
@@ -97,7 +98,9 @@ export function checkSight({ things, moved, gone, tiles, speed, health }: Sight)
     checkNumber('id', id);
     checkHealth(percent, HEALTH_STEP_PERCENT);
   }
-  for (const { id, kind, position, facing, image, animation, name, healthPercent, danger } of things) {
+  checkNewFigures(figures);
+  checkNewConditions(conditions);
+  for (const { id, kind, position, facing, image, animation, name, healthPercent, danger, figure, conditions } of things) {
     checkNumber('id', id);
     checkPosition(position);
     checkFacing(facing);
@@ -107,6 +110,8 @@ export function checkSight({ things, moved, gone, tiles, speed, health }: Sight)
     // So a server cannot tell how strong another player is.
     if (danger !== 0 && kind !== Thing_Kind.CREATURE) throw invalid('only a creature has a danger');
     checkHealth(healthPercent, 0);
+    if (figure) checkFigure(figure);
+    checkConditions(conditions);
   }
   for (const id of gone) checkNumber('gone', id);
   for (const { x, y, image } of tiles) {
