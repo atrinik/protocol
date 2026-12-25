@@ -1822,21 +1822,22 @@ export type Sight = Message<"atrinik.play.v1alpha1.Sight"> & {
   speed?: SpeedChange | undefined;
 
   /**
-   * Of things whose health has changed and nothing else about them.
+   * New health of things that are not in things. This list, moved, figures and
+   * conditions can all name the same thing.
    *
    * @generated from field: repeated atrinik.play.v1alpha1.Health health = 9;
    */
   health: Health[];
 
   /**
-   * Of things whose figure has changed and nothing else about them.
+   * New figures of things that are not in things.
    *
    * @generated from field: repeated atrinik.play.v1alpha1.NewFigure figures = 12;
    */
   figures: NewFigure[];
 
   /**
-   * Of things whose conditions have changed and nothing else about them.
+   * New conditions of things that are not in things.
    *
    * @generated from field: repeated atrinik.play.v1alpha1.NewConditions conditions = 13;
    */
@@ -1961,8 +1962,8 @@ export type Thing = Message<"atrinik.play.v1alpha1.Thing"> & {
   canTalk: boolean;
 
   /**
-   * Of a player: what the character looks like by what it wears. If it is
-   * missing, nothing is said. If it has no parts, nothing that is worn shows.
+   * Of a player: what the character looks like by what it wears. It is there even
+   * if nothing that is worn shows, and then has no parts.
    *
    * @generated from field: atrinik.play.v1alpha1.Figure figure = 19;
    */
@@ -2237,7 +2238,8 @@ export type FigurePart = Message<"atrinik.play.v1alpha1.FigurePart"> & {
 
   /**
    * What to draw, from the figures of the content, such as sword or plate.
-   * Empty if there is no picture of it. Then only its magic shows.
+   * Empty if there is no picture of it. Then only its magic shows, and so it does
+   * if the page does not know the name.
    *
    * @generated from field: string name = 2;
    */
@@ -2771,9 +2773,9 @@ export type Item = Message<"atrinik.play.v1alpha1.Item"> & {
   copper: bigint;
 
   /**
-   * The names of its dyes in the world, such as dark_red. The first is for the
-   * first colour of its look, and so on. An empty or missing one means that
-   * this colour is not dyed. They are told of items that are not identified too.
+   * The names of its dyes in the world, such as dark_red, one for each different
+   * colour of its look. An empty or missing one means that this colour is not
+   * dyed. They are told of items that are not identified too.
    *
    * @generated from field: repeated string dyes = 23;
    */

@@ -521,11 +521,12 @@ message Sight {
   // The player's character gets faster or slower. It is here because Positions
   // says how many Sight messages came before it.
   SpeedChange speed = 8;
-  // Of things whose health has changed and nothing else about them.
+  // New health of things that are not in things. This list, moved, figures and
+  // conditions can all name the same thing.
   repeated Health health = 9;
-  // Of things whose figure has changed and nothing else about them.
+  // New figures of things that are not in things.
   repeated NewFigure figures = 12;
-  // Of things whose conditions have changed and nothing else about them.
+  // New conditions of things that are not in things.
   repeated NewConditions conditions = 13;
 
   // Items
@@ -566,8 +567,8 @@ message Thing {
   bool can_be_attacked = 15;
   // One can talk to it. It does not say whether it has something to say now.
   bool can_talk = 16;
-  // Of a player: what the character looks like by what it wears. If it is
-  // missing, nothing is said. If it has no parts, nothing that is worn shows.
+  // Of a player: what the character looks like by what it wears. It is there even
+  // if nothing that is worn shows, and then has no parts.
   Figure figure = 19;
   // Of a player or creature: what everybody can see about its state.
   repeated Condition conditions = 20;
@@ -644,7 +645,8 @@ message FigurePart {
   // Where it is worn. An item can have several parts.
   Slot slot = 1;
   // What to draw, from the figures of the content, such as sword or plate.
-  // Empty if there is no picture of it. Then only its magic shows.
+  // Empty if there is no picture of it. Then only its magic shows, and so it does
+  // if the page does not know the name.
   string name = 2;
   // For each area of the part that can have a colour, in the order of the
   // content. 0 is as the picture has it, and 0x01RRGGBB is a colour. Areas
@@ -856,9 +858,9 @@ message Item {
   // In a chest, in a corpse or on the ground: this is money, and worth so many
   // copper coins. Money that the player carries is only in Inventory.money.
   uint64 copper = 22;
-  // The names of its dyes in the world, such as dark_red. The first is for the
-  // first colour of its look, and so on. An empty or missing one means that
-  // this colour is not dyed. They are told of items that are not identified too.
+  // The names of its dyes in the world, such as dark_red, one for each different
+  // colour of its look. An empty or missing one means that this colour is not
+  // dyed. They are told of items that are not identified too.
   repeated string dyes = 23;
 
   enum Curse {

@@ -397,13 +397,16 @@ Another place on the same plane, such as upstairs, is only another position.
 ### Sight
 
 `Sight` says what has changed in sight. What it does not mention is as before. If it does not
-fit into one message, the server sends several with the same tick.
+fit into one message, the server sends several with the same tick. In a crowd it may also tell of new things only in later
+ticks. Until then they count as not in sight, in every other message too.
 
 - **`things`**: new ones, and those that look different now. A `Thing` replaces all that was
   known about it.
 - **`moved`**: only the position and facing changed. The server sends this where
   something stops, and whenever something is moved in another way than by walking. It
   need not send each step of the way, because `Positions` does.
+- **`health`**, **`figures`** and **`conditions`**: only this changed. One thing can be in several of these lists and in `moved`, and each
+  replaces only its own part. What is in `things` is in none of them.
 - **`gone`**: not in sight any more. The browser ignores numbers that it does not know.
 - **`tiles`**: every door that comes into sight, open or not, exits that take players along, and
   other tiles that differ from their piece. A `Tile` replaces what was said about the tile
@@ -584,6 +587,9 @@ it has a new number. If only a part goes, the rest keeps the number. What is sai
   the browser needs no list of kinds. Unknown values of `use` count as `ITEM_USE_OTHER`, of `fits`
   and `worn` as places without a picture.
 - **`grams`** is for one, without bags. This and every other weight that is larger than its field can hold is sent as the largest.
+- **`dyes`** has a place for each different colour of the item's look, in the order in which they first come in all its parts. So one dye
+  for the metal colours the chest and the shoulders of plate mail alike. An empty or missing one means that this colour is not dyed. The names are those
+  of the world, such as `dark_red`; the page can show `_` as a space. It comes only with `FEATURE_FIGURES`.
 - **Money** that is carried is only in `Inventory.money`, never an item. Elsewhere it is an item with `copper`. It is
   taken as a whole.
 
@@ -677,7 +683,7 @@ sent before `Done`. If the player leaves the world or the connection breaks, the
 A changed client sees every message, so these rules bind the server:
 
 - **An item that is not identified** says only what is true of its plain kind: name, picture, weight, group, where it
-  fits, its use, and as a bag its plain `weight_percent`. Added to that are its `count`, where it is worn, whether it is lit or can be
+  fits, its use, and as a bag its plain `weight_percent`. Added to that are its `count`, its `dyes`, where it is worn, whether it is lit or can be
   dropped, and the name that a player gave it. That it is not identified is told; its quality, condition, magic and curse are not. Both
   implementations refuse to write such an item with the first three. Its `copper` in `ItemDetails` is the price of its plain
   kind, and its `facts` and `description` give nothing away.
@@ -698,11 +704,11 @@ A changed client sees every message, so these rules bind the server:
 ## What others look like
 
 With `FEATURE_FIGURES` the server tells what somebody looks like by what they wear, and in which state they are.
-Without it `figure`, `figures`, `conditions` and `dyes` are empty.
+Without it `figure`, `figures`, `conditions` and `dyes` are empty. A server whose world has no looks does not offer it.
 
 ### Figures
 
-`Thing.figure` is there for every player, also for the own character. The page draws it on the body that
+`Thing.figure` is there for every player, also for the own character, and also if nothing that is worn shows. Then it has no parts. The page draws it on the body that
 `animation` names. It is a list of parts:
 
 - **`slot`** says where the item is worn. One item can have several parts, such as plate mail its chest and shoulders.
@@ -710,13 +716,14 @@ Without it `figure`, `figures`, `conditions` and `dyes` are empty.
   picture, such as a ring, and then only its `magic` shows. Something without a picture and without magic is not told at all.
 - **`colours`** are for the areas of the part that can have one, in the order of the content. 0, or none, is as the picture has it. Others are red, green
   and blue, with 0x01000000 added, so black differs from 0. A new dye thus needs no new page.
-- **`magic`** is a gleam, flames, frost or sparks. An unknown one counts as a gleam.
+- **`magic`** is a gleam, flames, frost or sparks. An unknown one counts as a gleam. If an item has several parts, each has it.
 - **Of parts that cover the same place** the page draws the first. So the server sends a cloak before armor, and armor for the legs before boots.
 - **`SLOT_WEAPON` and `SLOT_RANGED`** can both be there. The page shows the weapon, and the other after a shot.
-- **What the page does not know**, a name or a slot, it leaves out, and draws plain clothes there as where nothing is worn.
+- **A name that the page does not know** counts as empty, so its magic still shows. A part with an unknown slot is left out. In both places the
+  page draws plain clothes, as where nothing is worn.
+- **What goes beyond 20 parts** the server leaves out. The same is true of more than 16 conditions.
 
-A figure without parts means that nothing worn shows. A `Thing` without `figure` says nothing: the page draws it as before, by its `animation`. Creatures and
-townspeople have none.
+Creatures and townspeople have no figure. The page draws whatever has none as before, by its `animation`.
 
 ### Conditions
 
@@ -725,17 +732,18 @@ slowness, fear, blindness. The page ignores those that it does not know, and 0. 
 
 ### Changes
 
-- `Sight.figures` and `Sight.conditions` say that only the figure or the conditions of a thing changed. Each replaces all that was said about them.
-  An empty list of conditions ends them all. The page ignores numbers there that it does not know.
-- A `Thing` that is sent again has its figure and conditions again, because it replaces all.
+- `Sight.figures` has whole figures, and `Sight.conditions` whole lists. An empty list of conditions ends them all. The page ignores numbers there that it does not know.
+- A `Thing` that is sent again has its figure and conditions again, because it replaces all. The figure is never left out: it is the one that
+  was told last, or the newest, which then counts as told.
 - **Figures of others may come late.** The server tells one at most once a second, and in a crowd spreads newcomers and new figures
   over several ticks. A figure of 10 parts has about 300 bytes, and the largest 1320. So 200 newcomers may not fit into one message. The own figure
-  and all conditions come at once, but at most 200 conditions a tick.
+  comes at once. Conditions come in the same tick, for at most 200 things; the rest follow in the next.
 
 ### What a player may not know from looks
 
-- **Never sent:** the name of what others wear, whether it is identified, its quality, condition, level, a curse, or what
-  its magic does and how strong it is. The look can still give an item away, because the content is public.
+- **Never sent:** the name of what others wear, whether it is identified, its quality, condition, level, a curse, how
+  strong its magic is, or what it does beyond the kind that shows. The look can still give an item away, because the content is public, and a look
+  that changes can show that an item was just identified.
 - **A part depends only on** the slot, the picture that the owner sees, the dyes, and the kind of magic. An item that is not identified has the look
   of its plain kind, and its real magic.
 - **`magic`** does not say whether it is good or bad. The server shows it for every enchantment, also a harmful one.

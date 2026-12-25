@@ -4549,11 +4549,12 @@ type Sight struct {
 	// The player's character gets faster or slower. It is here because Positions
 	// says how many Sight messages came before it.
 	Speed *SpeedChange `protobuf:"bytes,8,opt,name=speed,proto3" json:"speed,omitempty"`
-	// Of things whose health has changed and nothing else about them.
+	// New health of things that are not in things. This list, moved, figures and
+	// conditions can all name the same thing.
 	Health []*Health `protobuf:"bytes,9,rep,name=health,proto3" json:"health,omitempty"`
-	// Of things whose figure has changed and nothing else about them.
+	// New figures of things that are not in things.
 	Figures []*NewFigure `protobuf:"bytes,12,rep,name=figures,proto3" json:"figures,omitempty"`
-	// Of things whose conditions have changed and nothing else about them.
+	// New conditions of things that are not in things.
 	Conditions    []*NewConditions `protobuf:"bytes,13,rep,name=conditions,proto3" json:"conditions,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -4684,8 +4685,8 @@ type Thing struct {
 	CanBeAttacked bool `protobuf:"varint,15,opt,name=can_be_attacked,json=canBeAttacked,proto3" json:"can_be_attacked,omitempty"`
 	// One can talk to it. It does not say whether it has something to say now.
 	CanTalk bool `protobuf:"varint,16,opt,name=can_talk,json=canTalk,proto3" json:"can_talk,omitempty"`
-	// Of a player: what the character looks like by what it wears. If it is
-	// missing, nothing is said. If it has no parts, nothing that is worn shows.
+	// Of a player: what the character looks like by what it wears. It is there even
+	// if nothing that is worn shows, and then has no parts.
 	Figure *Figure `protobuf:"bytes,19,opt,name=figure,proto3" json:"figure,omitempty"`
 	// Of a player or creature: what everybody can see about its state.
 	Conditions    []Condition `protobuf:"varint,20,rep,packed,name=conditions,proto3,enum=atrinik.play.v1alpha1.Condition" json:"conditions,omitempty"`
@@ -5068,7 +5069,8 @@ type FigurePart struct {
 	// Where it is worn. An item can have several parts.
 	Slot Slot `protobuf:"varint,1,opt,name=slot,proto3,enum=atrinik.play.v1alpha1.Slot" json:"slot,omitempty"`
 	// What to draw, from the figures of the content, such as sword or plate.
-	// Empty if there is no picture of it. Then only its magic shows.
+	// Empty if there is no picture of it. Then only its magic shows, and so it does
+	// if the page does not know the name.
 	Name string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
 	// For each area of the part that can have a colour, in the order of the
 	// content. 0 is as the picture has it, and 0x01RRGGBB is a colour. Areas
@@ -5712,9 +5714,9 @@ type Item struct {
 	// In a chest, in a corpse or on the ground: this is money, and worth so many
 	// copper coins. Money that the player carries is only in Inventory.money.
 	Copper uint64 `protobuf:"varint,22,opt,name=copper,proto3" json:"copper,omitempty"`
-	// The names of its dyes in the world, such as dark_red. The first is for the
-	// first colour of its look, and so on. An empty or missing one means that
-	// this colour is not dyed. They are told of items that are not identified too.
+	// The names of its dyes in the world, such as dark_red, one for each different
+	// colour of its look. An empty or missing one means that this colour is not
+	// dyed. They are told of items that are not identified too.
 	Dyes          []string `protobuf:"bytes,23,rep,name=dyes,proto3" json:"dyes,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
