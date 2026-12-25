@@ -19,6 +19,15 @@ export * from './gen/atrinik/play/v1alpha1/play_pb.ts';
 export { MAXIMUM_CHARACTERS, MAXIMUM_CHARACTER_NAME_BYTES, MAXIMUM_LOOKS, isCharacterName } from './characters.ts';
 export { PlayMessageError } from './check.ts';
 export type { PlayMessageProblem } from './check.ts';
+export {
+  COLOUR_IS_SET,
+  MAXIMUM_CONDITIONS,
+  MAXIMUM_DYES,
+  MAXIMUM_FIGURE_NAME_BYTES,
+  MAXIMUM_FIGURE_PARTS,
+  MAXIMUM_PART_COLOURS,
+  isFigureName,
+} from './figures.ts';
 export { MAXIMUM_FIGHTS, MAXIMUM_OWN, MAXIMUM_QUICK_SLOTS, MAXIMUM_SHOT_TICKS } from './fight.ts';
 export { MAXIMUM_FACTS, MAXIMUM_GROUP_WEIGHTS, MAXIMUM_ITEMS, MAXIMUM_ITEM_REQUESTS, MAXIMUM_LONG_TEXT_BYTES } from './items.ts';
 export {

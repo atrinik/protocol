@@ -3,6 +3,7 @@
 
 // Checks the messages about items.
 import { PlayMessageError, checkNumber, checkRange, checkText } from './check.ts';
+import { checkDyes } from './figures.ts';
 import type { ClientMessage, Contents, Fact, Inventory, Item, ItemDetails, Reading, UseItem } from './gen/atrinik/play/v1alpha1/play_pb.ts';
 import { MAXIMUM_GONE, MAXIMUM_TEXT_BYTES, checkTile } from './world.ts';
 
@@ -104,7 +105,7 @@ function checkItems(items: readonly Item[], gone: readonly number[]): void {
   for (const id of gone) checkNumber('gone', id);
 }
 
-export function checkItem({ id, count, name, plural, givenName, image, animation, identified, qualityPercent, conditionPercent, isMagical, bag }: Item): void {
+export function checkItem({ id, count, name, plural, givenName, image, animation, identified, qualityPercent, conditionPercent, isMagical, bag, dyes }: Item): void {
   checkNumber('id', id);
   checkNumber('count', count);
   checkText('name', name, 0, MAXIMUM_TEXT_BYTES);
@@ -114,6 +115,7 @@ export function checkItem({ id, count, name, plural, givenName, image, animation
   checkText('animation', animation, 0, MAXIMUM_TEXT_BYTES);
   checkRange('quality_percent', qualityPercent, 0, 100);
   checkRange('condition_percent', conditionPercent, 0, 100);
+  checkDyes(dyes);
   // So a server cannot tell this by mistake.
   if (!identified && (qualityPercent !== 0 || conditionPercent !== 0 || isMagical)) {
     throw invalid('an item that is not identified says too much');

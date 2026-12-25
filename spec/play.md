@@ -15,8 +15,8 @@ here, except where this page says so.
 against breaking changes, which does not cover it today.
 
 So far it contains saying hello, registering, logging in, coming back, signs of life, the
-characters of an account, the world around the player, walking, items, fighting, talking,
-the journal, and trade.
+characters of an account, the world around the player, walking, items, what others look like,
+fighting, talking, the journal, and trade.
 
 ## Connection
 
@@ -98,6 +98,7 @@ Client and server need not have the same version, and never compare versions.
 | `FEATURE_FIGHTING` = 8 | Everything under [Fighting](#fighting). It needs `FEATURE_ITEMS` too |
 | `FEATURE_TALKING` = 11 | Everything under [Talking](#talking) and [The journal](#the-journal). It needs `FEATURE_ITEMS` too |
 | `FEATURE_TRADE` = 12 | Everything under [Trade](#trade). It needs `FEATURE_TALKING` too, and offers of spells also need `FEATURE_FIGHTING` |
+| `FEATURE_FIGURES` = 14 | Everything under [What others look like](#what-others-look-like), and `Item.dyes`. It needs `FEATURE_ITEMS` too |
 | `FEATURE_SPEED` = 9 | The message under [Change of speed](#change-of-speed). It needs `FEATURE_WALKING` too. It is apart from fighting, because items alone can already make a character slower |
 
 Every browser and server knows the other messages on this page. A server that has several
@@ -119,7 +120,8 @@ of `reserved`.
 | Fields of `Thing` | | 10 to 12 | 13 to 15 | 16; 17, 18 are free |
 | Fields of `Sight` | | 6, 7, both free | 8, 9 | 10, 11, both free |
 
-Anywhere else a part takes the next free number, and the one merged later moves on.
+Anywhere else a part takes the next free number, and the one merged later moves on. So `FEATURE_FIGURES` came later and has
+14, fields 19 and 20 of `Thing`, and 12 and 13 of `Sight`.
 
 ## Values
 
@@ -167,6 +169,13 @@ Anywhere else a part takes the next free number, and the one merged later moves 
 | `facing`, `direction` | 0 to 255 |
 | `health_percent`, `Health.percent` | 0 to 100 and 5 to 100, in steps of 5 |
 | `danger` | only of a `KIND_CREATURE` |
+| `Sight.figures`, `Sight.conditions` | at most 256 each, a figure with `figure` |
+| `Figure.parts` | at most 20 |
+| `FigurePart.slot` | not 0 |
+| `FigurePart.name`, and each of `Item.dyes` | at most 40 letters `a` to `z`, digits and `_`; empty means none. A part has a name or `magic` |
+| `FigurePart.colours` | at most 4, each 0 or 0x01000000 to 0x01FFFFFF |
+| `Item.dyes` | at most 4 |
+| `conditions` of a thing | at most 16 |
 | `SpeedChange.from_step`, `SpeedChange.speed` | not 0; as `Walking.speed` |
 | `Own.skills`, `Own.effects`, `Own.spells`, `Own.facts` | at most 64 each, a fact with a name and a value |
 | `Own.effects_gone`, `Own.spells_gone` | at most 1024 each |
@@ -388,13 +397,16 @@ Another place on the same plane, such as upstairs, is only another position.
 ### Sight
 
 `Sight` says what has changed in sight. What it does not mention is as before. If it does not
-fit into one message, the server sends several with the same tick.
+fit into one message, the server sends several with the same tick. In a crowd it may also tell of new things only in later
+ticks. Until then they count as not in sight, in every other message too. The player's own character, and whatever has a `body`, are never held back.
 
 - **`things`**: new ones, and those that look different now. A `Thing` replaces all that was
   known about it.
 - **`moved`**: only the position and facing changed. The server sends this where
   something stops, and whenever something is moved in another way than by walking. It
   need not send each step of the way, because `Positions` does.
+- **`health`**, **`figures`** and **`conditions`**: only this changed. One thing can be in several of these lists and in `moved`, and each
+  replaces only its own part. What is in `things` is in none of them.
 - **`gone`**: not in sight any more. The browser ignores numbers that it does not know.
 - **`tiles`**: every door that comes into sight, open or not, exits that take players along, and
   other tiles that differ from their piece. A `Tile` replaces what was said about the tile
@@ -575,6 +587,9 @@ it has a new number. If only a part goes, the rest keeps the number. What is sai
   the browser needs no list of kinds. Unknown values of `use` count as `ITEM_USE_OTHER`, of `fits`
   and `worn` as places without a picture.
 - **`grams`** is for one, without bags. This and every other weight that is larger than its field can hold is sent as the largest.
+- **`dyes`** has a place for each different colour of the item's look, in the order in which they first come in all its parts. So one dye
+  for the metal colours the chest and the shoulders of plate mail alike. An empty or missing one means that this colour is not dyed. The names are those
+  of the world, such as `dark_red`; the page can show `_` as a space. It comes only with `FEATURE_FIGURES`.
 - **Money** that is carried is only in `Inventory.money`, never an item. Elsewhere it is an item with `copper`. It is
   taken as a whole.
 
@@ -594,6 +609,7 @@ different or gone. The browser forgets everything about items when it gets `Char
 - **Bags** are items too. `used_for` names the group whose slot a bag is in, and the bag then weighs as a worn item.
 
 Equal items form one stack, so the player cannot split one up inside the inventory. The requests have a `count` instead.
+Items with different dyes are not equal. `dyes` shows why, with `FEATURE_FIGURES`.
 But what is worn, lit or in a bag slot is always a stack of its own:
 
 - `Wear` takes one of a stack, but the whole stack of ammunition and of what is thrown. `UseBag` takes one, and
@@ -667,7 +683,7 @@ sent before `Done`. If the player leaves the world or the connection breaks, the
 A changed client sees every message, so these rules bind the server:
 
 - **An item that is not identified** says only what is true of its plain kind: name, picture, weight, group, where it
-  fits, its use, and as a bag its plain `weight_percent`. Added to that are its `count`, where it is worn, whether it is lit or can be
+  fits, its use, and as a bag its plain `weight_percent`. Added to that are its `count`, its `dyes`, where it is worn, whether it is lit or can be
   dropped, and the name that a player gave it. That it is not identified is told; its quality, condition, magic and curse are not. Both
   implementations refuse to write such an item with the first three. Its `copper` in `ItemDetails` is the price of its plain
   kind, and its `facts` and `description` give nothing away.
@@ -679,8 +695,61 @@ A changed client sees every message, so these rules bind the server:
 - **`opens` is set for every chest.** That one is locked or has a trap is told only as the answer to `Open`.
 - What is in a chest or corpse, and how much, is told only when it is open. For a corpse that is kept for others,
   nobody is told for whom.
-- What others wear, carry or have open is never told.
+- What others carry or have open is never told. Of what they wear, only the [figure](#what-others-look-like) is.
+- **`dyes`** are told of an item that is not identified too, because everybody can see them.
+- **The own figure** shows whether a worn item is magical, and whether it is fire, cold or lightning, also if it is not
+  identified. That is trying it out. The `Item` still does not say it.
 - `REASON_OUT_OF_REACH` is only for things in sight. For anything else the answer is `REASON_GONE`.
+
+## What others look like
+
+With `FEATURE_FIGURES` the server tells what somebody looks like by what they wear, and in which state they are.
+Without it `figure`, `figures`, `conditions` and `dyes` are empty. A server whose world has no looks does not offer it.
+
+### Figures
+
+`Thing.figure` is there for every player, also for the own character, and also if nothing that is worn shows. Then it has no parts. The page draws it on the body that
+`animation` names. It is a list of parts:
+
+- **`slot`** says where the item is worn. One item can have several parts, such as plate mail its chest and shoulders.
+- **`name`** says what to draw, from the [figures](https://github.com/atrinik/content/blob/main/docs/FIGURES.md) of the content. It is empty for an item without a
+  picture, such as a ring, and then only its `magic` shows. Something without a picture and without magic is not told at all.
+- **`colours`** are for the areas of the part that can have one, in the order of the content. 0, or none, is as the picture has it. Others are red, green
+  and blue, with 0x01000000 added, so black differs from 0. A new dye thus needs no new page.
+- **`magic`** is a gleam, flames, frost or sparks. An unknown one counts as a gleam. If an item has several parts, each has it.
+- **Of parts that cover the same place** the page draws the first. So the server sends a cloak before armor, and armor for the legs before boots.
+- **`SLOT_WEAPON` and `SLOT_RANGED`** can both be there. The page shows the weapon, and the other after a shot.
+- **A name that the page does not know** counts as empty, so its magic still shows. A part with an unknown slot is left out. In both places the
+  page draws plain clothes, as where nothing is worn.
+- **What goes beyond 20 parts** the server leaves out. The same is true of more than 16 conditions.
+
+Creatures and townspeople have no figure. The page draws whatever has none as before, by its `animation`.
+
+### Conditions
+
+`Thing.conditions` says what everybody can see about the state of a player or creature, also of the own character: weakness after a death, poison, disease, sleep, confusion, paralysis,
+slowness, fear, blindness. The page ignores those that it does not know, and 0. What acts on the own character is still told in full by `Own.effects`.
+
+### Changes
+
+- `Sight.figures` has whole figures, and `Sight.conditions` whole lists. An empty list of conditions ends them all. The page ignores numbers there that it does not know.
+- A `Thing` that is sent again has its figure and conditions again, because it replaces all. The figure is never left out: it is the one that
+  was told last, or the newest, which then counts as told.
+- **Figures of others may come late.** The server tells one at most once a second, and in a crowd spreads newcomers and new figures
+  over several ticks. A figure of 10 parts has about 300 bytes, and the largest 1320. So 200 newcomers may not fit into one message. The own figure
+  comes at once. Conditions come in the same tick, for at most 200 things; the rest follow in the next.
+
+### What a player may not know from looks
+
+- **Never sent:** the name of what others wear, whether it is identified, its quality, condition, level, a curse, how
+  strong its magic is, or what it does beyond the kind that shows. The look can still give an item away, because the content is public, and a look
+  that changes can show that an item was just identified.
+- **A part depends only on** the slot, the picture that the owner sees, the dyes, and the kind of magic. An item that is not identified has the look
+  of its plain kind, and its real magic.
+- **`magic`** does not say whether it is good or bad. The server shows it for every enchantment, also a harmful one.
+- **Nothing is sent if the figure stays the same**, for example after one ring without magic replaced another. A message would show that something was done.
+- **Conditions** come without their strength, how long they last, or who caused them. That somebody is invisible, or slow from
+  a heavy load, is never told as one.
 
 ## Fighting
 
@@ -788,7 +857,7 @@ it does not come.
 ### What a player may not know about others
 
 - Of a creature: only `danger`, never its level, protections, what it carries, or whom it is after. An `Act` therefore names no target.
-- Of a player: neither level nor `danger`, mana, effects or spells. Both implementations refuse to write a
+- Of a player: neither level nor `danger`, mana or spells. Of effects, only the [conditions](#conditions) are told, as of a creature. Both implementations refuse to write a
   `danger` for anybody but a creature, and health that is not in steps of 5.
 - How much others hit for is never told, and hits between others not at all.
 - A `Shot` starts and ends where the player can see. If a part of the way is out of sight, only the rest of it is told, or nothing.
@@ -885,8 +954,8 @@ means all.
   price or a sale below one coin, `REASON_ALREADY_KNOWN` for a spell. `REASON_TOO_HEAVY` and `REASON_TOO_MANY_ITEMS` are as with items.
 - What is worn is neither sold nor taken as payment, and quest items never are. `Sell` gets `REASON_NOT_TAKEN` for them.
 - **Items as payment** are those of the same kind as the one in `costs`, whatever their quality, condition or given name, the worst first.
-  Items that are unidentified, magical or cursed are never taken, and nothing says whether one would have fit. The one in `costs` is always sent as
-  identified and not magical.
+  Items that are unidentified, magical, cursed or dyed are never taken, and nothing says whether one would have fit. The one in `costs` is always sent as
+  identified, not magical and without dyes.
 
 ## What a player may not know from talk, journal and trade
 

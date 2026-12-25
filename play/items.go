@@ -117,6 +117,7 @@ func checkItem(item *playv1alpha1.Item) error {
 		checkText("animation", item.GetAnimation()),
 		checkRange("quality_percent", int(item.GetQualityPercent()), 0, 100),
 		checkRange("condition_percent", int(item.GetConditionPercent()), 0, 100),
+		checkDyes(item.GetDyes()),
 	); err != nil {
 		return err
 	}
