@@ -285,6 +285,8 @@ func checkServer(message *playv1alpha1.ServerMessage) error {
 		return checkNumber("thing", kind.Closed.GetThing())
 	case *playv1alpha1.ServerMessage_ItemDetails:
 		return checkItemDetails(kind.ItemDetails)
+	case *playv1alpha1.ServerMessage_Dyed:
+		return checkDyed(kind.Dyed)
 	case *playv1alpha1.ServerMessage_Reading:
 		return first(
 			checkNumber("request", kind.Reading.GetRequest()),

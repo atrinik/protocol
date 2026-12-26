@@ -28,9 +28,7 @@ export function checkFigure({ parts }: Figure): void {
     // So a server cannot tell by mistake that something without a picture is worn.
     if (name === '' && magic === 0) throw invalid('a part shows nothing');
     checkRange('colours of a part', colours.length, 0, MAXIMUM_PART_COLOURS);
-    for (const colour of colours) {
-      if (colour !== 0 && colour >>> 24 !== 1) throw invalid('a part has a colour that is none');
-    }
+    checkColours(colours);
   }
 }
 
@@ -55,12 +53,14 @@ export function checkNewConditions(changes: readonly NewConditions[]): void {
   }
 }
 
-export function checkDyes(dyes: readonly string[]): void {
-  checkRange('dyes', dyes.length, 0, MAXIMUM_DYES);
-  for (const name of dyes) checkName('dye', name);
+/** Accepts 0, which means the colour of the picture. */
+export function checkColours(colours: readonly number[]): void {
+  for (const colour of colours) {
+    if (colour !== 0 && colour >>> 24 !== 1) throw invalid('this is no colour');
+  }
 }
 
-function checkName(what: string, name: string): void {
+export function checkName(what: string, name: string): void {
   checkText(`${what} name`, name, 0, MAXIMUM_FIGURE_NAME_BYTES);
   if (name !== '' && !isFigureName(name)) throw invalid(`a ${what} must not have this name`);
 }
