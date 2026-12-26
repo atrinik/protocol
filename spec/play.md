@@ -1152,10 +1152,11 @@ An **area** is a part of the world with one weather. A zone in a piece names its
 
 - Between two points the strength goes straight: *v* + (*w* - *v*) × (*n* - *t*) / (*u* - *t*) at tick *n* between *v* at tick *t* and *w* at tick *u*. Before the first point it is that of the first, and **after the
   last one it stays as it is**. The direction of the wind goes the same way, by the shorter way round. If both are the same, it grows. It is only for display.
-- **New points only follow.** Without `start` the first new one is as strong as the last one before, with the same direction, and its tick is still to come. So nothing changes about ticks that have
+- **New points only follow.** Without `start` the first new one is as strong as the last one before, with the same direction if that is not 0. The server sends it at least 600 ticks ahead, and otherwise the area with `start`. So nothing changes about ticks that have
   passed, and the browser never has to work out anything again. For a kind that has not been named, the last one before is 0. The browser leaves out a new point that is not after its last one.
 - **Whatever cuts or bends a line already told sends the area with `start`**, such as calling the weather: with all lines, and with snow and water as they are now.
-- With `start` all lines are there that are not 0 from now on or since the tick of `ground`. Each reaches back to that tick or further, unless it has not changed since.
+- With `start` all lines are there that are not 0 from now on or since the tick of `ground`. **They have the points that the server uses itself**, never one worked out in between, because rounding would give other strengths. A line begins with
+  its last point that is not after the tick of `ground`, if there is one.
 - A **storm** is rain or snow of at least 75. How a page draws it is its own matter.
 
 ### Snow and water on the ground
