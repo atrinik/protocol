@@ -11,6 +11,7 @@ import type { ClientMessage, Feature, ServerMessage } from './gen/atrinik/play/v
 import { checkCharacters } from './characters.ts';
 import { PlayMessageError, checkNumber, checkRange, checkText } from './check.ts';
 import { checkDied, checkFight, checkFightRequest, checkOwn } from './fight.ts';
+import { checkDyed } from './dyes.ts';
 import { checkContents, checkInventory, checkItemDetails, checkItemRequest, checkReading } from './items.ts';
 import { checkRestRequest } from './rest.ts';
 import { checkJournal, checkLine, checkSpeech, checkTalkRequest, checkTrade } from './talk.ts';
@@ -20,6 +21,7 @@ export * from './gen/atrinik/play/v1alpha1/play_pb.ts';
 export { MAXIMUM_CHARACTERS, MAXIMUM_CHARACTER_NAME_BYTES, MAXIMUM_LOOKS, isCharacterName } from './characters.ts';
 export { PlayMessageError } from './check.ts';
 export type { PlayMessageProblem } from './check.ts';
+export { MAXIMUM_LOOK_PARTS } from './dyes.ts';
 export {
   COLOUR_IS_SET,
   MAXIMUM_CONDITIONS,
@@ -236,6 +238,8 @@ function checkServer({ message }: ServerMessage): void {
       return checkNumber('thing', message.value.thing);
     case 'itemDetails':
       return checkItemDetails(message.value);
+    case 'dyed':
+      return checkDyed(message.value);
     case 'reading':
       return checkReading(message.value);
     case 'own':

@@ -37,6 +37,8 @@ enum Feature {
   FEATURE_FIGURES = 14;
   // Sitting down, so that health and mana come back faster.
   FEATURE_RESTING = 15;
+  // Dyeing items, washing them, and what a page needs to show it before.
+  FEATURE_DYES = 16;
 
   // Set aside, so that parts made at the same time do not collide. spec/play.md,
   // section "Numbers set aside", explains these ranges, here and below.
@@ -77,6 +79,7 @@ message ClientMessage {
     Examine examine = 25;
     Open open = 26;
     Close close = 27;
+    Dye dye = 28;
     Target target = 32;
     Shoot shoot = 33;
     Cast cast = 34;
@@ -91,7 +94,7 @@ message ClientMessage {
   }
 
   // Items
-  reserved 28 to 31;
+  reserved 29 to 31;
   // Fighting and spells
   reserved 36 to 47;
   // Talking, journal and trade
@@ -121,6 +124,7 @@ message ServerMessage {
     Closed closed = 19;
     ItemDetails item_details = 20;
     Reading reading = 21;
+    Dyed dyed = 22;
     Own own = 32;
     Targeted targeted = 33;
     Fight fight = 34;
@@ -134,7 +138,7 @@ message ServerMessage {
   }
 
   // Items
-  reserved 22 to 31;
+  reserved 23 to 31;
   // Fighting and spells
   reserved 36 to 47;
   // Talking, journal and trade
@@ -396,6 +400,10 @@ message Refused {
     REASON_NOT_YOURS = 33;
     // Nothing can be put in there, or not this.
     REASON_CANNOT_PUT = 34;
+    // This colour of the item does not take this dye.
+    REASON_CANNOT_DYE = 35;
+    // It has this dye already.
+    REASON_SAME_DYE = 36;
 
     // The shot or spell waited for its turn, and something came before: a newer one, a
     // death, or another plane.
@@ -429,7 +437,7 @@ message Refused {
     REASON_ALREADY_KNOWN = 68;
 
     // Items
-    reserved 35 to 39;
+    reserved 37 to 39;
     // Fighting and spells
     reserved 46 to 59;
     // Talking, journal and trade
@@ -887,6 +895,11 @@ message Item {
   // missing one means that this colour is not dyed. They are told of items that
   // are not identified too.
   repeated string dyes = 23;
+  // It is a pot of dye.
+  DyePot dye = 24;
+  // The colour of each name in dyes, as in FigurePart.colours. 0 if there is no
+  // dye, or the world does not know it any more.
+  repeated fixed32 dye_colours = 25;
 
   enum Curse {
     // None, or none that the player knows of.
@@ -895,6 +908,16 @@ message Item {
     // Only a stronger spell ends it.
     CURSE_DAMNED = 2;
   }
+}
+
+// What a pot of dye does.
+message DyePot {
+  // The name of the dye, as in Item.dyes.
+  string name = 1;
+  // As in FigurePart.colours, and never 0.
+  fixed32 colour = 2;
+  // It is for metal. All others are for cloth, leather and wood.
+  bool for_metal = 3;
 }
 
 // What makes an item a bag.
@@ -1039,6 +1062,25 @@ message UseItem {
   }
 }
 
+// Uses up one pot, and dyes one colour of one item. The answer is Dyed or Refused.
+message Dye {
+  uint32 request = 1;
+  uint32 pot = 2;
+  uint32 item = 3;
+  // Which colour, from 1, as in Item.dyes and ItemPart.numbers.
+  uint32 number = 4;
+  // How many the stack of the item has, as the browser has shown it.
+  uint32 count = 5;
+}
+
+// The item is dyed.
+message Dyed {
+  uint32 request = 1;
+  // The number that the dyed item has now. If it has left a stack, this is
+  // another one than in Dye.
+  uint32 item = 2;
+}
+
 message TilePlace {
   // Of the Arrived that led to this plane.
   uint32 arrival = 1;
@@ -1065,6 +1107,36 @@ message ItemDetails {
   uint64 copper = 4;
   // In the order in which to show them.
   repeated Fact facts = 5;
+  // What it looks like when it is worn. Empty if there is no picture of that.
+  ItemLook look = 6;
+}
+
+// An item as others would see it, and which of its colours can be dyed.
+message ItemLook {
+  repeated ItemPart parts = 1;
+  // For each number of a colour, from 1: what can be used on it.
+  repeated Takes takes = 2;
+
+  enum Takes {
+    // Nothing. Unknown ones count as this.
+    TAKES_UNSPECIFIED = 0;
+    // A dye for cloth, leather and wood.
+    TAKES_DYE = 1;
+    // A pot with for_metal.
+    TAKES_METAL = 2;
+  }
+}
+
+// As FigurePart. It has no magic, because what an item does is not told here.
+message ItemPart {
+  // Where the item is worn, or else where it fits.
+  Slot slot = 1;
+  string name = 2;
+  // As they are now, with the dyes that it has.
+  repeated fixed32 colours = 3;
+  // For each area, in the order of colours: the number of its colour. Areas with
+  // the same number are dyed together.
+  repeated uint32 numbers = 4;
 }
 
 message Fact {
@@ -1535,6 +1607,8 @@ message Service {
     KIND_END_WEAKNESS = 2;
     KIND_IDENTIFY = 3;
     KIND_REPAIR = 4;
+    // Takes all dyes off the item.
+    KIND_WASH = 5;
   }
 }
 

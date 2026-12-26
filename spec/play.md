@@ -15,7 +15,7 @@ here, except where this page says so.
 against breaking changes, which does not cover it today.
 
 So far it contains saying hello, registering, logging in, coming back, signs of life, the
-characters of an account, the world around the player, walking, items, what others look like,
+characters of an account, the world around the player, walking, items, what others look like, dyeing,
 fighting, resting, talking, the journal, and trade.
 
 ## Connection
@@ -49,6 +49,7 @@ fighting, resting, talking, the journal, and trade.
 | In the world, with `FEATURE_CHARACTERS` | `Leave` | `Characters`, or `Refused`; perhaps `Leaving` before |
 | After `Leaving` | `Stay` | `Refused` for the request that waits, or nothing |
 | In the world, with `FEATURE_ITEMS` | [Requests about items](#requests-about-items) | `Done`, `ItemDetails` or `Refused` |
+| In the world, with `FEATURE_DYES` | [`Dye`](#dyeing) | `Dyed` or `Refused` |
 | In the world, with `FEATURE_FIGHTING` | [Requests in a fight](#requests-in-a-fight) | `Done` or `Refused` |
 | In the world, with `FEATURE_RESTING` | `Sit` | `Done` |
 | In the world, with `FEATURE_TALKING` | `Talk`, `Answer`, `EndTalk` | `Done` or `Refused` |
@@ -101,6 +102,7 @@ Client and server need not have the same version, and never compare versions.
 | `FEATURE_TRADE` = 12 | Everything under [Trade](#trade). It needs `FEATURE_TALKING` too, and offers of spells also need `FEATURE_FIGHTING` |
 | `FEATURE_FIGURES` = 14 | Everything under [What others look like](#what-others-look-like), and `Item.dyes`. It needs `FEATURE_ITEMS` too |
 | `FEATURE_RESTING` = 15 | Everything under [Resting](#resting). It needs `FEATURE_FIGHTING` too |
+| `FEATURE_DYES` = 16 | Everything under [Dyes](#dyes). It needs `FEATURE_ITEMS` and `FEATURE_FIGURES` too, and washing also needs `FEATURE_TRADE` |
 | `FEATURE_SPEED` = 9 | The message under [Change of speed](#change-of-speed). It needs `FEATURE_WALKING` too. It is apart from fighting, because items alone can already make a character slower |
 
 Every browser and server knows the other messages on this page. A server that has several
@@ -116,15 +118,15 @@ of `reserved`.
 | Numbers of | Characters | Items | Fighting and spells | Talking, journal, trade |
 | --- | --- | --- | --- | --- |
 | `Feature` | 4 | 5; 6, 7 are free | 8, 9; 10 is free | 11, 12; 13 is free |
-| Members of `ClientMessage` and `ServerMessage` | up to 15 | 16 to 27, and 16 to 21; the rest up to 31 is free | 32 to 35; the rest up to 47 is free | 48 to 53; the rest up to 63 is free |
-| `Refused.Reason`; 1 to 9 are for all | 10 to 19 | 20 to 34; 35 to 39 are free | 40 to 45; the rest up to 59 is free | 60 to 68; the rest up to 79 is free |
+| Members of `ClientMessage` and `ServerMessage` | up to 15 | 16 to 28, and 16 to 22; the rest up to 31 is free | 32 to 35; the rest up to 47 is free | 48 to 53; the rest up to 63 is free |
+| `Refused.Reason`; 1 to 9 are for all | 10 to 19 | 20 to 36; 37 to 39 are free | 40 to 45; the rest up to 59 is free | 60 to 68; the rest up to 79 is free |
 | `Thing.Kind` | | 3 to 5 | 6 to 8, all free | 9 to 11, all free |
 | Fields of `Thing` | | 10 to 12 | 13 to 15 | 16; 17, 18 are free |
 | Fields of `Sight` | | 6, 7, both free | 8, 9 | 10, 11, both free |
 
 Anywhere else a part takes the next free number, and the one merged later moves on. So `FEATURE_FIGURES` came later and has
 14, fields 19 and 20 of `Thing`, and 12 and 13 of `Sight`. `FEATURE_RESTING` came after it and has 15, field 21 of `Thing`, 14 of `Sight`,
-and 64 of `ClientMessage`.
+and 64 of `ClientMessage`. `FEATURE_DYES` has 16, and belongs to the items otherwise.
 
 ## Values
 
@@ -178,6 +180,11 @@ and 64 of `ClientMessage`.
 | `FigurePart.name`, and each of `Item.dyes` | at most 40 letters `a` to `z`, digits and `_`; empty means none. A part has a name or `magic` |
 | `FigurePart.colours` | at most 4, each 0 or 0x01000000 to 0x01FFFFFF |
 | `Item.dyes` | at most 4 |
+| `Item.dye_colours` | not more than `dyes`; each as in `FigurePart.colours`, and 0 where the name is empty |
+| `DyePot.name`, `DyePot.colour` | as in `Item.dyes` and `FigurePart.colours`, and never empty or 0 |
+| `ItemLook.parts`, `ItemLook.takes` | 1 to 4, and at most 4 |
+| `ItemPart` | `slot`, `name` and `colours` as in `FigurePart`, always with a name. At most 4 `numbers`, each from 1 to the number of `takes` |
+| `Dye.pot`, `Dye.item`, `Dye.number`, `Dye.count` | not 0 |
 | `conditions` of a thing | at most 16 |
 | `Sight.sitting` | at most 256 |
 | `Sitting.from`, `Sitting.seated` | not 0; `seated` is not before `from`, and at most 200 ticks after it |
@@ -658,8 +665,8 @@ answer before it sends the next, but at most 16 of them may wait, those [in a fi
 connection with `REASON_TOO_MANY_MESSAGES`. It works through them in order, and begins the next only when the answer to the one before is
 on its way, with all parts of a list. So a slow connection holds up only its own requests. `Leave` begins in this order
 too, but while it waits, requests about items go on. Each gets exactly one
-answer: `Refused`, `ItemDetails` for `Examine`, and otherwise `Done`. What a request has changed is
-sent before `Done`. If the player leaves the world or the connection breaks, the open ones get no answer.
+answer: `Refused`, `ItemDetails` for `Examine`, `Dyed` for [`Dye`](#dyeing), and otherwise `Done`. What a request has changed is
+sent before `Done` and `Dyed`. If the player leaves the world or the connection breaks, the open ones get no answer.
 
 | Request | Does |
 | --- | --- |
@@ -755,6 +762,55 @@ slowness, fear, blindness. The page ignores those that it does not know, and 0. 
 - **Nothing is sent if the figure stays the same**, for example after one ring without magic replaced another. A message would show that something was done.
 - **Conditions** come without their strength, how long they last, or who caused them. That somebody is invisible, or slow from
   a heavy load, is never told as one.
+
+## Dyes
+
+With `FEATURE_DYES` a player can dye items. Without it `Item.dye`, `Item.dye_colours` and `ItemDetails.look` are empty, a pot of dye looks like any other item,
+and nothing is told of services for washing. Dyes themselves are told with `FEATURE_FIGURES` alone.
+
+**What a dye is called and looks like** comes from the world. The page needs no list of them, and the server never sends one. A new dye needs no new page.
+
+- **`Item.dye`** says that the item is a pot of dye: its name, its colour, and whether it is for metal. All others are for cloth, leather and wood.
+- **`Item.dye_colours`** are the colours of the names in `dyes`, so that a list can show them. 0, or none, means that there is no dye, or that the world does not know it any more.
+
+### What can be dyed
+
+**`ItemDetails.look`** says what the item looks like when it is worn, and what can be used on which colour. With it, and the colour of a pot, the page can show an item in a dye
+before anything is used up. That works for all items that can be examined, also those in an offer.
+
+- **`parts`** are what the item would have in a [figure](#figures): place, name and present colours. Its order is the same. They have no `magic`: whether an item is magical is said by `Item.is_magical`, and
+  the page can take the kind from the own figure while the item is worn.
+- **`numbers`** has for each area of a part the number of its colour, from 1, as in `Item.dyes`. Areas with the same number, also in two parts, are always dyed together. An area for which there is none cannot change.
+- **`takes`** says for each number what can be used on it: a dye for cloth, leather and wood, one for metal, or nothing. The page treats an unknown one as nothing.
+- **An item that is not identified takes nothing**, because it can have another look afterwards. Its `look` is that of its plain kind.
+- Without `look` nobody sees the item when it is worn, and it cannot be dyed.
+
+### Dyeing
+
+`Dye` uses up one pot and dyes one colour of one item. The character must carry both; the item may be worn, and may be cursed. The rules are those of the [requests about
+items](#requests-about-items), and `Dye` counts among them.
+
+- **One of a stack** is dyed and leaves it. The rest keeps the number. `Dyed.item` is the number that the dyed one has now, which is that of another stack if it has joined one. The page needs it to
+  dye the next colour. `Inventory` comes before `Dyed`, so the page knows the number already.
+- **A dye that was there is replaced** and lost. Nothing asks again, so the page should.
+- **`count`** is how many the stack of the item has, as the page has shown it. It is there so that a second click cannot dye the next one: if there are not so many, or more, the answer is `REASON_GONE`.
+- `REASON_GONE` also if the character does not carry the pot or the item, for example because it lies in a chest or is on offer.
+- `REASON_CANNOT_USE` if `pot` is no pot of dye.
+- `REASON_CANNOT_DYE` if the look has no colour with this `number`, or it does not take this kind of dye. That is so for every number of an item that is not identified or has no look.
+- `REASON_SAME_DYE` if this colour has this dye already.
+- `REASON_TOO_MANY_ITEMS` if one of a stack would become a stack too many. A last pot makes room for it.
+
+Refused requests use up nothing.
+
+### Washing
+
+A [service](#trade) of the kind `KIND_WASH` takes all dyes off an item, also unknown ones. It has `for_item`, and like every such service a price for each of the player's items
+that it can be done to: those that have a dye. The price can be 0. The dyes are lost.
+
+### What a player may not know about dyes
+
+- **Which dyes there are** is told only by pots and dyed items that the player can see.
+- **`look` and `takes`** depend only on the picture that the player sees and on whether the item is identified, and `colours` also on its dyes. So they tell nothing that `Item` and the figure do not.
 
 ## Fighting
 

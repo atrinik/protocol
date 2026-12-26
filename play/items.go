@@ -55,6 +55,8 @@ func checkItemRequest(message *playv1alpha1.ClientMessage) error {
 		return first(checkNumber("request", kind.Open.GetRequest()), checkNumber("thing", kind.Open.GetThing()))
 	case *playv1alpha1.ClientMessage_Close:
 		return first(checkNumber("request", kind.Close.GetRequest()), checkNumber("thing", kind.Close.GetThing()))
+	case *playv1alpha1.ClientMessage_Dye:
+		return checkDye(kind.Dye)
 	}
 	return nil
 }
@@ -117,7 +119,8 @@ func checkItem(item *playv1alpha1.Item) error {
 		checkText("animation", item.GetAnimation()),
 		checkRange("quality_percent", int(item.GetQualityPercent()), 0, 100),
 		checkRange("condition_percent", int(item.GetConditionPercent()), 0, 100),
-		checkDyes(item.GetDyes()),
+		checkDyes(item.GetDyes(), item.GetDyeColours()),
+		checkDyePot(item.GetDye()),
 	); err != nil {
 		return err
 	}
@@ -137,6 +140,7 @@ func checkItemDetails(details *playv1alpha1.ItemDetails) error {
 		checkNumber("item", details.GetItem()),
 		checkRange("description bytes", len(details.GetDescription()), 0, MaximumLongTextBytes),
 		checkFacts(details.GetFacts()),
+		checkItemLook(details.GetLook()),
 	)
 }
 

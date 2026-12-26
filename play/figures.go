@@ -47,13 +47,8 @@ func checkFigure(figure *playv1alpha1.Figure) error {
 		if part.GetName() == "" && part.GetMagic() == 0 {
 			return invalid("a part shows nothing")
 		}
-		if err := checkRange("colours of a part", len(part.GetColours()), 0, MaximumPartColours); err != nil {
+		if err := first(checkRange("colours of a part", len(part.GetColours()), 0, MaximumPartColours), checkColours(part.GetColours())); err != nil {
 			return err
-		}
-		for _, colour := range part.GetColours() {
-			if colour != 0 && colour&0xff000000 != ColourIsSet {
-				return invalid("a part has a colour that is none")
-			}
 		}
 	}
 	return nil
@@ -90,13 +85,11 @@ func checkNewConditions(conditions []*playv1alpha1.NewConditions) error {
 	return nil
 }
 
-func checkDyes(dyes []string) error {
-	if err := checkRange("dyes", len(dyes), 0, MaximumDyes); err != nil {
-		return err
-	}
-	for _, name := range dyes {
-		if name != "" && !IsFigureName(name) {
-			return invalid("a dye must not have this name")
+// checkColours accepts 0, which means the colour of the picture.
+func checkColours(colours []uint32) error {
+	for _, colour := range colours {
+		if colour != 0 && colour&0xff000000 != ColourIsSet {
+			return invalid("this is no colour")
 		}
 	}
 	return nil

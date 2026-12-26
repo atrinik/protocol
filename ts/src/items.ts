@@ -3,7 +3,7 @@
 
 // Checks the messages about items.
 import { PlayMessageError, checkNumber, checkRange, checkText } from './check.ts';
-import { checkDyes } from './figures.ts';
+import { checkDye, checkDyePot, checkDyes, checkItemLook } from './dyes.ts';
 import type { ClientMessage, Contents, Fact, Inventory, Item, ItemDetails, Reading, UseItem } from './gen/atrinik/play/v1alpha1/play_pb.ts';
 import { MAXIMUM_GONE, MAXIMUM_TEXT_BYTES, checkTile } from './world.ts';
 
@@ -48,6 +48,8 @@ export function checkItemRequest({ message }: ClientMessage): void {
       return checkNumber('group', message.value.group);
     case 'useItem':
       return checkUseItem(message.value);
+    case 'dye':
+      return checkDye(message.value);
   }
 }
 
@@ -76,11 +78,12 @@ export function checkContents({ thing, items, gone }: Contents): void {
   checkItems(items, gone);
 }
 
-export function checkItemDetails({ request, item, description, facts }: ItemDetails): void {
+export function checkItemDetails({ request, item, description, facts, look }: ItemDetails): void {
   checkNumber('request', request);
   checkNumber('item', item);
   checkText('description', description, 0, MAXIMUM_LONG_TEXT_BYTES);
   checkFacts(facts);
+  checkItemLook(look);
 }
 
 export function checkFacts(facts: readonly Fact[]): void {
@@ -105,7 +108,7 @@ function checkItems(items: readonly Item[], gone: readonly number[]): void {
   for (const id of gone) checkNumber('gone', id);
 }
 
-export function checkItem({ id, count, name, plural, givenName, image, animation, identified, qualityPercent, conditionPercent, isMagical, bag, dyes }: Item): void {
+export function checkItem({ id, count, name, plural, givenName, image, animation, identified, qualityPercent, conditionPercent, isMagical, bag, dyes, dyeColours, dye }: Item): void {
   checkNumber('id', id);
   checkNumber('count', count);
   checkText('name', name, 0, MAXIMUM_TEXT_BYTES);
@@ -115,7 +118,8 @@ export function checkItem({ id, count, name, plural, givenName, image, animation
   checkText('animation', animation, 0, MAXIMUM_TEXT_BYTES);
   checkRange('quality_percent', qualityPercent, 0, 100);
   checkRange('condition_percent', conditionPercent, 0, 100);
-  checkDyes(dyes);
+  checkDyes(dyes, dyeColours);
+  checkDyePot(dye);
   // So a server cannot tell this by mistake.
   if (!identified && (qualityPercent !== 0 || conditionPercent !== 0 || isMagical)) {
     throw invalid('an item that is not identified says too much');
