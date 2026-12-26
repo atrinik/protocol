@@ -226,7 +226,7 @@ func checkClient(message *playv1alpha1.ClientMessage) error {
 	case *playv1alpha1.ClientMessage_Stay:
 		return checkNumber("request", kind.Stay.GetRequest())
 	}
-	return first(checkItemRequest(message), checkFightRequest(message), checkTalkRequest(message))
+	return first(checkItemRequest(message), checkFightRequest(message), checkTalkRequest(message), checkRestRequest(message))
 }
 
 func checkServer(message *playv1alpha1.ServerMessage) error {

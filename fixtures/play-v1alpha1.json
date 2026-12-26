@@ -584,7 +584,21 @@
     {"name": "item-dye-name-not-allowed", "from": "server", "result": "invalid", "hex": "8a010d1a0b08051001ba010472c3b664"},
     {"name": "figure-part-name-is-not-utf8", "from": "server", "result": "malformed", "hex": "4a1b1219080710011a091080c8041880b0ce019a01070a0508011201ff"},
     {"name": "figure-colours-cut-off", "from": "server", "result": "malformed", "hex": "4a20121e080710011a091080c8041880b0ce019a010c0a0a08011201611a03010203"},
-    {"name": "item-dye-is-not-utf8", "from": "server", "result": "malformed", "hex": "8a010a1a0808051001ba0101ff"}
+    {"name": "item-dye-is-not-utf8", "from": "server", "result": "malformed", "hex": "8a010a1a0808051001ba0101ff"},
+    {"name": "sit-down", "from": "client", "result": "same", "hex": "8204070803100118e103", "message": {"sit": {"request": 3, "down": true, "lastStep": 481}}},
+    {"name": "stand-up", "from": "client", "result": "same", "hex": "8204020804", "message": {"sit": {"request": 4}}},
+    {"name": "sight-player-sits", "from": "server", "result": "same", "hex": "4a1d0884071218080710011a091080c8041880b0ce01aa010608e606108407", "message": {"sight": {"tick": 900, "things": [{"id": 7, "kind": "KIND_PLAYER", "position": {"x": 37376, "y": 1690624}, "sitting": {"from": 870, "seated": 900}}]}}},
+    {"name": "sight-sits-down-and-stands-up", "from": "server", "result": "same", "hex": "4a13088407720a0807120608840710a20772020808", "message": {"sight": {"tick": 900, "sitting": [{"id": 7, "sitting": {"from": 900, "seated": 930}}, {"id": 8}]}}},
+    {"name": "sight-sits-longest-way-down", "from": "server", "result": "same", "hex": "4a1c72100807120c08b7feffff0f10ffffffff0f72080808120408011001", "message": {"sight": {"sitting": [{"id": 7, "sitting": {"from": 4294967095, "seated": 4294967295}}, {"id": 8, "sitting": {"from": 1, "seated": 1}}]}}},
+    {"name": "server-hello-with-resting", "from": "server", "result": "same", "hex": "0a120a05010405080f1209088020101e180f201e", "message": {"hello": {"features": ["FEATURE_WORLD", "FEATURE_CHARACTERS", "FEATURE_ITEMS", "FEATURE_FIGHTING", "FEATURE_RESTING"], "limits": {"maxMessageBytes": 4096, "loginSeconds": 30, "silenceSeconds": 15, "resumeSeconds": 30}}}},
+    {"name": "sit-without-request", "from": "client", "result": "invalid", "hex": "8204021001"},
+    {"name": "sitting-without-times", "from": "server", "result": "invalid", "hex": "4a141212080710011a091080c8041880b0ce01aa0100"},
+    {"name": "sitting-without-seated", "from": "server", "result": "invalid", "hex": "4a171215080710011a091080c8041880b0ce01aa010308e606"},
+    {"name": "sitting-without-from", "from": "server", "result": "invalid", "hex": "4a08720608071202101e"},
+    {"name": "sitting-seated-before-from", "from": "server", "result": "invalid", "hex": "4a0c720a08071206088407108307"},
+    {"name": "sitting-way-down-too-long", "from": "server", "result": "invalid", "hex": "4a0c720a0807120608840710cd08"},
+    {"name": "new-sitting-without-id", "from": "server", "result": "invalid", "hex": "4a0a7208120608840710a207"},
+    {"name": "sitting-cut-off", "from": "server", "result": "malformed", "hex": "4a0c720a0807120908840710a207"}
   ],
   "character_names": {
     "allowed": ["Rose", "rose", "Old Friend", "Rose O'Neil", "1234", "a--b", "7 of 9", "nnnnnnnnnnnnnnnnnnnn"],

@@ -16,6 +16,7 @@ const sight = (value: MessageInitShape<typeof SightSchema>): ServerInit => ({ me
 // The limits are written out, so that both languages are held to the same ones.
 const kinds: [string, (count: number) => ServerInit][] = [
   ['figures', (count) => sight({ figures: times(count, { id: 1, figure: {} }) })],
+  ['sitting', (count) => sight({ sitting: times(count, { id: 1 }) })],
   ['conditions', (count) => sight({ conditions: times(count, { id: 1 }) })],
 ];
 for (const [name, make] of kinds) {

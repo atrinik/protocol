@@ -12,6 +12,7 @@ import { checkCharacters } from './characters.ts';
 import { PlayMessageError, checkNumber, checkRange, checkText } from './check.ts';
 import { checkDied, checkFight, checkFightRequest, checkOwn } from './fight.ts';
 import { checkContents, checkInventory, checkItemDetails, checkItemRequest, checkReading } from './items.ts';
+import { checkRestRequest } from './rest.ts';
 import { checkJournal, checkLine, checkSpeech, checkTalkRequest, checkTrade } from './talk.ts';
 import { MAXIMUM_LATEST_BYTES, checkArrived, checkCorrections, checkPieces, checkPlace, checkPositions, checkSight, checkSteps, checkUseExit } from './world.ts';
 
@@ -30,6 +31,7 @@ export {
 } from './figures.ts';
 export { MAXIMUM_FIGHTS, MAXIMUM_OWN, MAXIMUM_QUICK_SLOTS, MAXIMUM_SHOT_TICKS } from './fight.ts';
 export { MAXIMUM_FACTS, MAXIMUM_GROUP_WEIGHTS, MAXIMUM_ITEMS, MAXIMUM_ITEM_REQUESTS, MAXIMUM_LONG_TEXT_BYTES } from './items.ts';
+export { MAXIMUM_SIT_DOWN_TICKS } from './rest.ts';
 export {
   MAXIMUM_ACCEPTED,
   MAXIMUM_ANSWERS,
@@ -185,7 +187,8 @@ function checkClient(complete: ClientMessage): void {
     default:
       checkItemRequest(complete);
       checkFightRequest(complete);
-      return checkTalkRequest(complete);
+      checkTalkRequest(complete);
+      return checkRestRequest(complete);
   }
 }
 
