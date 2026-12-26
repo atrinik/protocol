@@ -50,6 +50,7 @@ fighting, resting, talking, the journal, and trade.
 | After `Leaving` | `Stay` | `Refused` for the request that waits, or nothing |
 | In the world, with `FEATURE_ITEMS` | [Requests about items](#requests-about-items) | `Done`, `ItemDetails` or `Refused` |
 | In the world, with `FEATURE_FIGHTING` | [Requests in a fight](#requests-in-a-fight) | `Done` or `Refused` |
+| In the world, with `FEATURE_RESTING` | `Sit` | `Done` or `Refused` |
 | In the world, with `FEATURE_TALKING` | `Talk`, `Answer`, `EndTalk` | `Done` or `Refused` |
 | In the world, with `FEATURE_TRADE` | `Accept`, `Sell`, `EndTrade` | `Done` or `Refused` |
 
@@ -653,7 +654,7 @@ are not kept for others.
 ### Requests about items
 
 These have a `request`, counted together with those under [Characters](#requests). The browser need not wait for one
-answer before it sends the next, but at most 16 of them may wait, those [in a fight](#requests-in-a-fight), in a talk and in a trade included. More are too many messages, and the server ends the
+answer before it sends the next, but at most 16 of them may wait, those [in a fight](#requests-in-a-fight), for [resting](#resting), in a talk and in a trade included. More are too many messages, and the server ends the
 connection with `REASON_TOO_MANY_MESSAGES`. It works through them in order, and begins the next only when the answer to the one before is
 on its way, with all parts of a list. So a slow connection holds up only its own requests. `Leave` begins in this order
 too, but while it waits, requests about items go on. Each gets exactly one
@@ -877,34 +878,49 @@ to decide. Without the feature `sitting` is empty, so somebody who sits seems to
 
 ### Sitting down and standing up
 
-`Sit` follows the rules of the [requests about items](#requests-about-items), and the answer is `Done`. That says that the server has understood, not that the
-character sits already.
+`Sit` follows the rules of the [requests about items](#requests-about-items). `Done` comes at once and says that the server has understood, not that the
+character sits already. That is only so when `sitting` says it, which can come after `Done`.
 
-- **`down`** lets it sit down. If it sits or is sitting down already, nothing changes, and it does not begin anew. Without `down` it stands up.
-- **Sitting down ends the attack.** The target stays, and `Targeted` comes without `attacks`. A `Shoot` or `Cast` that waits for its turn gets `REASON_INTERRUPTED`.
-- **`last_step`** is the last step that the browser made before the request, also one with 0, 0. Steps can arrive later than the
-  request that was sent after them. So the server lets the character sit down only when it has used or left out that step, and after a second at the latest. Steps up to
-  `last_step` never make it stand up, and those that arrive after it has sat down no longer move it.
-- **What makes it stand up:** a later step that is not 0, 0, also if something is in the way; `Sit` without `down`; `Target` with `attack`; a `Shoot` or `Cast` that is not refused when it arrives; an exit;
-  a hit, as said below; death; every other change of its place. If one of them comes while a `Sit` still waits for `last_step`, the character does not sit down.
-- **What does not:** talking, trading, sorting and using items, opening a chest, picking a target without `attack`, and a broken connection. After coming back within `resume_seconds` it still sits.
-  Whoever enters the world stands.
-- **Standing up takes no time.** The step that ends it already moves the character. So the browser foresees its steps as always and need not wait.
+- **With `down`** the character sits down once its turn has come, as said next. The attack ends as soon as the request arrives: the target stays, and `Targeted` comes
+  without `attacks`. A `Shoot` or `Cast` that waits gets `REASON_INTERRUPTED`.
+- **Without `down`** it stands up at once, and a `Sit` that waits is dropped. `last_step` does not count then.
+
+**The turn of a `Sit`.** Steps can arrive later than a request that was sent after them, or earlier than one that was sent before them. So `last_step` names the last step that the
+browser made before the request, also one with 0, 0.
+
+- The server waits until it has used or left out that step, but a second at most. Only the newest `Sit` waits.
+- If the character sits at that moment, nothing changes, and it does not begin anew.
+- If the server has already used a later step that is not 0, 0, the player has walked on, and the character does not sit down.
+- Once it sits, steps up to `last_step` that arrive after all do nothing, and the browser is corrected. They do not make it stand up.
+- `last_step` counts only on its own connection. After coming back every step that is not 0, 0 makes the character stand up.
+
+**What makes it stand up**, whether it is seated or still sitting down. All but the first also drop a `Sit` that waits.
+
+- A step after `last_step` that is not 0, 0, also if something is in the way. A `Sit` that waits for a still later step goes on waiting.
+- `Target` with `attack`, `Shoot` and `Cast`, unless they are refused when they arrive. Also using an item whose spell flies.
+- An exit that takes the character along, death, and whatever else puts it elsewhere.
+- A hit, as said [below](#a-hit-on-somebody-who-sits).
+
+**What does not:** everything else, such as talking, trading, sorting and using items, opening a chest, picking a target without `attack`, and waiting to leave. If the connection breaks,
+the character goes on sitting, and still sits when the player comes back into the world where it stayed. Only a `Sit` that waits is dropped. A character that was not in the world stands when it enters.
+
+**Standing up takes no time.** The step that ends sitting already moves the character. So the browser foresees its steps as always and need not wait. Nobody who sits is
+moved to make room for others.
 
 ### Who sits
 
 `Thing.sitting` is there for everybody who sits or is sitting down, also for the own character. Whoever has none stands.
 
 - **`from`** is the tick in which it began to sit down, and **`seated`** the one in which it is down. Only from then on do health and mana come back faster. Both are ticks as in `Sight.tick`.
-- So the page needs no message at `seated`. It shows the way down between the two, and after that somebody who sits. For somebody who comes into sight later, `seated` can be
+- So the page needs no message at `seated`. From the newest tick that it knows it counts on with its own clock, 20 a second, and only for display. It shows the way down between the two, and after that somebody who sits. For somebody who comes into sight later, `seated` can be
   long past; then the page shows no way down.
-- **`Sight.sitting`** says that only this changed, in the same tick. Without `sitting` in it somebody has stood up. The page may show the way up, but the character can already walk,
+- **`Sight.sitting`** says that only this changed, in the same tick. The browser ignores numbers there that it does not know. Without `sitting` in it somebody has stood up. The page may show the way up, but the character can already walk,
   strike and be hit like anybody who stands.
 - A `Thing` that is sent again has it again, because it replaces all.
 
 ### A hit on somebody who sits
 
-- A blow, shot, spell or trap that does harm makes the character stand up at once, whether it is already seated or still sitting down. `Fight.hits` with the larger amount, and
+- A blow, shot, spell, trap or bad food that does harm makes the character stand up at once, whether it is already seated or still sitting down. `Fight.hits` with the larger amount, and
   `Sight` without its `sitting`, come in the same tick. Nothing sits it down again by itself.
 - A blow that misses does not do this, and neither does poison, which does no more harm than usual.
 

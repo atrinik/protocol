@@ -1259,8 +1259,8 @@ message Sit {
   uint32 request = 1;
   // Or else it stands up.
   bool down = 2;
-  // The number of the last step that the browser made before, or 0. Only later
-  // ones make the character stand up.
+  // With down: the number of the last step that the browser made before, or 0.
+  // Only later ones make the character stand up.
   uint32 last_step = 3;
 }
 

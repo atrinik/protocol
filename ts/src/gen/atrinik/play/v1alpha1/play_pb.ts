@@ -4298,8 +4298,8 @@ export type Sit = Message<"atrinik.play.v1alpha1.Sit"> & {
   down: boolean;
 
   /**
-   * The number of the last step that the browser made before, or 0. Only later
-   * ones make the character stand up.
+   * With down: the number of the last step that the browser made before, or 0.
+   * Only later ones make the character stand up.
    *
    * @generated from field: uint32 last_step = 3;
    */

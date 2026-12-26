@@ -8727,8 +8727,8 @@ type Sit struct {
 	Request uint32                 `protobuf:"varint,1,opt,name=request,proto3" json:"request,omitempty"`
 	// Or else it stands up.
 	Down bool `protobuf:"varint,2,opt,name=down,proto3" json:"down,omitempty"`
-	// The number of the last step that the browser made before, or 0. Only later
-	// ones make the character stand up.
+	// With down: the number of the last step that the browser made before, or 0.
+	// Only later ones make the character stand up.
 	LastStep      uint32 `protobuf:"varint,3,opt,name=last_step,json=lastStep,proto3" json:"last_step,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
