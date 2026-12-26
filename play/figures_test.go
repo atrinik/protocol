@@ -27,6 +27,9 @@ func TestLongListsOfFigures(t *testing.T) {
 		"figures": func(count int) *playv1alpha1.ServerMessage {
 			return sight(&playv1alpha1.Sight{Figures: slices.Repeat([]*playv1alpha1.NewFigure{{Id: 1, Figure: &playv1alpha1.Figure{}}}, count)})
 		},
+		"sitting": func(count int) *playv1alpha1.ServerMessage {
+			return sight(&playv1alpha1.Sight{Sitting: slices.Repeat([]*playv1alpha1.NewSitting{{Id: 1}}, count)})
+		},
 		"conditions": func(count int) *playv1alpha1.ServerMessage {
 			return sight(&playv1alpha1.Sight{Conditions: slices.Repeat([]*playv1alpha1.NewConditions{{Id: 1}}, count)})
 		},

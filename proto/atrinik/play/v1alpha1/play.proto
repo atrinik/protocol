@@ -35,6 +35,8 @@ enum Feature {
   // What people look like by what they wear, the dyes of items, and who is
   // poisoned, asleep and the like.
   FEATURE_FIGURES = 14;
+  // Sitting down, so that health and mana come back faster.
+  FEATURE_RESTING = 15;
 
   // Set aside, so that parts made at the same time do not collide. spec/play.md,
   // section "Numbers set aside", explains these ranges, here and below.
@@ -85,6 +87,7 @@ message ClientMessage {
     Accept accept = 51;
     Sell sell = 52;
     EndTrade end_trade = 53;
+    Sit sit = 64;
   }
 
   // Items
@@ -529,6 +532,9 @@ message Sight {
   repeated NewFigure figures = 12;
   // New conditions of things that are not in things.
   repeated NewConditions conditions = 13;
+  // Things that are not in things and have sat down or stood up. They can be in
+  // the other lists too.
+  repeated NewSitting sitting = 14;
 
   // Items
   reserved 6 to 7;
@@ -573,6 +579,8 @@ message Thing {
   Figure figure = 19;
   // Of a player or creature: what everybody can see about its state.
   repeated Condition conditions = 20;
+  // It sits, or is sitting down. Without it, it stands.
+  Sitting sitting = 21;
 
   // Talking, journal and trade
   reserved 17 to 18;
@@ -676,6 +684,21 @@ message NewFigure {
 message NewConditions {
   uint32 id = 1;
   repeated Condition conditions = 2;
+}
+
+// Somebody sits, or is sitting down. Both are ticks as in Sight.tick, so that
+// everybody sees the same, also those who come later.
+message Sitting {
+  // When it began to sit down.
+  uint32 from = 1;
+  // When it is down, and health and mana begin to come back faster.
+  uint32 seated = 2;
+}
+
+// Somebody has begun to sit down, or without sitting has stood up.
+message NewSitting {
+  uint32 id = 1;
+  Sitting sitting = 2;
 }
 
 // What everybody in sight can see about somebody's state. It says neither how
@@ -1228,6 +1251,17 @@ message Cast {
     // Like Thing.facing.
     uint32 direction = 4;
   }
+}
+
+// Lets the character sit down or stand up. To walk, strike, shoot or cast makes it
+// stand up too.
+message Sit {
+  uint32 request = 1;
+  // Or else it stands up.
+  bool down = 2;
+  // The number of the last step that the browser made before, or 0. Only later
+  // ones make the character stand up.
+  uint32 last_step = 3;
 }
 
 // What happened in a tick around the player, to show it. It changes nothing.
