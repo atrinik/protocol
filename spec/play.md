@@ -770,7 +770,7 @@ and nothing is told of services for washing. Dyes themselves are told with `FEAT
 
 **What a dye is called and looks like** comes from the world. The page needs no list of them, and the server never sends one. A new dye needs no new page.
 
-- **`Item.dye`** says that the item is a pot of dye: its name, its colour, and whether it is for metal. All others are for cloth, leather and wood.
+- **`Item.dye`** says that the item is a pot of dye: its name, its colour, and whether it is for metal. All others are for cloth, leather and wood. A pot is always identified.
 - **`Item.dye_colours`** are the colours of the names in `dyes`, so that a list can show them. 0, or none, means that there is no dye, or that the world does not know it any more.
 
 ### What can be dyed
@@ -783,14 +783,16 @@ before anything is used up. That works for all items that can be examined, also 
 - **`numbers`** has for each area of a part the number of its colour, from 1, as in `Item.dyes`. Areas with the same number, also in two parts, are always dyed together. An area for which there is none cannot change.
 - **`takes`** says for each number what can be used on it: a dye for cloth, leather and wood, one for metal, or nothing. The page treats an unknown one as nothing.
 - **An item that is not identified takes nothing**, because it can have another look afterwards. Its `look` is that of its plain kind.
-- Without `look` nobody sees the item when it is worn, and it cannot be dyed.
+- Without `look` there is no picture of the item when it is worn, and it cannot be dyed.
+- **`look` is as of the answer.** After the item has changed, for example because it was washed or identified, the page asks again with `Examine`.
 
 ### Dyeing
 
 `Dye` uses up one pot and dyes one colour of one item. The character must carry both; the item may be worn, and may be cursed. The rules are those of the [requests about
 items](#requests-about-items), and `Dye` counts among them.
 
-- **One of a stack** is dyed and leaves it. The rest keeps the number. `Dyed.item` is the number that the dyed one has now, which is that of another stack if it has joined one. The page needs it to
+- **One of a stack** is dyed and leaves it. The rest keeps the number.
+- **`Dyed.item`** is the number that the dyed item has now. It is another one than before if the item has left a stack, and also if it has joined an equal one. The page needs it to
   dye the next colour. `Inventory` comes before `Dyed`, so the page knows the number already.
 - **A dye that was there is replaced** and lost. Nothing asks again, so the page should.
 - **`count`** is how many the stack of the item has, as the page has shown it. It is there so that a second click cannot dye the next one: if there are not so many, or more, the answer is `REASON_GONE`.

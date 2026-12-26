@@ -7468,8 +7468,8 @@ func (x *Dye) GetCount() uint32 {
 type Dyed struct {
 	state   protoimpl.MessageState `protogen:"open.v1"`
 	Request uint32                 `protobuf:"varint,1,opt,name=request,proto3" json:"request,omitempty"`
-	// The number that the dyed item has now. If it has left a stack, this is
-	// another one than in Dye.
+	// The number that the dyed item has now. It is another one than in Dye if the
+	// item has left a stack or joined an equal one.
 	Item          uint32 `protobuf:"varint,2,opt,name=item,proto3" json:"item,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

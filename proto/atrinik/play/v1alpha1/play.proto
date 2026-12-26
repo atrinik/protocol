@@ -1076,8 +1076,8 @@ message Dye {
 // The item is dyed.
 message Dyed {
   uint32 request = 1;
-  // The number that the dyed item has now. If it has left a stack, this is
-  // another one than in Dye.
+  // The number that the dyed item has now. It is another one than in Dye if the
+  // item has left a stack or joined an equal one.
   uint32 item = 2;
 }
 

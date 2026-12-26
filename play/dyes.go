@@ -59,7 +59,7 @@ func checkDyePot(pot *playv1alpha1.DyePot) error {
 	return checkColours([]uint32{pot.GetColour()})
 }
 
-// checkItemLook accepts nil, which means that nobody sees the item when it is worn.
+// checkItemLook accepts nil, which means that there is no picture of the item when it is worn.
 func checkItemLook(look *playv1alpha1.ItemLook) error {
 	if look == nil {
 		return nil

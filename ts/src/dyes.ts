@@ -41,7 +41,7 @@ export function checkDyePot(pot: DyePot | undefined): void {
   checkColours([pot.colour]);
 }
 
-/** Accepts undefined, which means that nobody sees the item when it is worn. */
+/** Accepts undefined, which means that there is no picture of the item when it is worn. */
 export function checkItemLook(look: ItemLook | undefined): void {
   if (!look) return;
   checkRange('parts of a look', look.parts.length, 1, MAXIMUM_LOOK_PARTS);

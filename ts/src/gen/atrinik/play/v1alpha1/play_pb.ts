@@ -3581,8 +3581,8 @@ export type Dyed = Message<"atrinik.play.v1alpha1.Dyed"> & {
   request: number;
 
   /**
-   * The number that the dyed item has now. If it has left a stack, this is
-   * another one than in Dye.
+   * The number that the dyed item has now. It is another one than in Dye if the
+   * item has left a stack or joined an equal one.
    *
    * @generated from field: uint32 item = 2;
    */
