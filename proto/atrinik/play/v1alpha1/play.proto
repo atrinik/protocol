@@ -1704,7 +1704,7 @@ message Month {
 
 // The weather of areas, or what has changed about it.
 message Weather {
-  // Each area at most once.
+  // Each area at most once, and none that is in areas_gone.
   repeated AreaWeather areas = 1;
   // Names of areas that the server says nothing more about. The browser forgets them.
   repeated string areas_gone = 2;
@@ -1714,9 +1714,10 @@ message AreaWeather {
   // As in weather_area of a zone in the pieces.
   string area = 1;
   // The area as a whole. Whatever the browser knew of it no longer counts. Without
-  // this only the lines change.
+  // this the lines only go on.
   AreaStart start = 2;
-  // Lines of rain, snow, fog and wind that are new or go on. The others stay as they are.
+  // Lines of rain, snow, fog and wind, each kind at most once. With start these are all
+  // that are not 0. Otherwise they go on, and the others stay as they are.
   repeated WeatherLine lines = 3;
 }
 
@@ -1735,7 +1736,7 @@ message AreaStart {
 // Snow and water on the ground of an area. The browser counts on from it by the rule
 // in spec/play.md.
 message Ground {
-  // Of the last step of the rule. The next one is 100 ticks later.
+  // Of the last step of the rule that is not after now. The next one is 100 ticks later.
   sint32 tick = 1;
   // 0 to 100000.
   uint32 snow = 2;
@@ -1745,8 +1746,8 @@ message Ground {
 // How strong something is over time.
 message WeatherLine {
   Kind kind = 1;
-  // In the order of their ticks. The browser forgets the points it has from the tick of
-  // the first one on, and adds these.
+  // In the order of their ticks. Without start in the area they follow the last point that
+  // the browser has, and the first one is as strong as that.
   repeated WeatherPoint points = 2;
 
   enum Kind {

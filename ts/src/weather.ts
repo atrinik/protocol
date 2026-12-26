@@ -48,9 +48,11 @@ export function checkWeather({ areas, areasGone }: Weather): void {
     checkArea(area);
     checkAreaStart(start);
     checkRange('lines', lines.length, 0, MAXIMUM_WEATHER_LINES);
+    checkOnce('a kind of line', lines.map(({ kind }) => kind));
     for (const { points } of lines) checkPoints(points);
   }
   areasGone.forEach(checkArea);
+  checkOnce('an area', [...areas.map(({ area }) => area), ...areasGone]);
 }
 
 export function checkLightning({ area, tile }: Lightning): void {
@@ -75,6 +77,10 @@ export function checkCold(cold: Cold | undefined): void {
 
 function checkArea(name: string): void {
   checkText('area', name, 1, MAXIMUM_TEXT_BYTES);
+}
+
+function checkOnce(what: string, names: readonly unknown[]): void {
+  if (new Set(names).size < names.length) throw new PlayMessageError('invalid', `${what} is there twice`);
 }
 
 /** Accepts undefined, which means that the browser knows the area already. */

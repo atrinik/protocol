@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { create, toBinary } from '@bufbuild/protobuf';
 import type { MessageInitShape } from '@bufbuild/protobuf';
-import { PlayMessageError, ServerMessageSchema, WeatherLine_Kind, WeatherSchema, decodeServer, encodeServer } from '../src/index.ts';
+import type { WeatherLine_Kind } from '../src/index.ts';
+import { PlayMessageError, ServerMessageSchema, WeatherSchema, decodeServer, encodeServer } from '../src/index.ts';
 
 type WeatherInit = MessageInitShape<typeof WeatherSchema>;
 
@@ -15,8 +16,8 @@ const lines = (count: number, points: number): WeatherInit => ({
   areas: [
     {
       area: 'a',
-      lines: Array.from({ length: count }, () => ({
-        kind: WeatherLine_Kind.WIND,
+      lines: Array.from({ length: count }, (_, kind) => ({
+        kind: kind as WeatherLine_Kind,
         points: Array.from({ length: points }, (_, tick) => ({ tick: tick - 2 ** 31, strength: 100, direction: 255 })),
       })),
     },
@@ -25,8 +26,8 @@ const lines = (count: number, points: number): WeatherInit => ({
 
 // The limits are written out, so that both languages are held to the same ones.
 const kinds: [string, number, (count: number) => WeatherInit][] = [
-  ['areas', 64, (count) => ({ areas: Array.from({ length: count }, () => ({ area: 'a' })) })],
-  ['areas gone', 64, (count) => ({ areasGone: Array.from({ length: count }, () => 'a') })],
+  ['areas', 64, (count) => ({ areas: Array.from({ length: count }, (_, area) => ({ area: `${area}` })) })],
+  ['areas gone', 64, (count) => ({ areasGone: Array.from({ length: count }, (_, area) => `${area}`) })],
   ['lines', 8, (count) => lines(count, 1)],
   ['points', 32, (count) => lines(1, count)],
 ];

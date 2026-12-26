@@ -201,11 +201,11 @@ and 64 of `ClientMessage`. `FEATURE_DYES` has 16, and belongs to the items other
 | `Calendar.months` | 1 to 24 |
 | `fixed_hour`, `fixed_month` | 0 to 23; as `month` |
 | `Month.temperature`, `AreaStart.warmer` | -100 to 100 |
-| `Weather.areas`, `Weather.areas_gone` | at most 64 each |
+| `Weather.areas`, `Weather.areas_gone` | at most 64 each, and each area only once in both together |
 | Every name of an area | 1 to 128 bytes of UTF-8 |
 | `AreaStart.ground` | must be there |
 | `Ground.snow`, `Ground.wet` | 0 to 100,000 |
-| `AreaWeather.lines` | at most 8 |
+| `AreaWeather.lines` | at most 8, each `kind` only once |
 | `WeatherLine.points` | 1 to 32, each with a larger `tick` than the one before |
 | `strength` of a point | 0 to 100 |
 | Every number of a skill, effect or spell, every `level` in `Progress`, `max_health`, `Hit.on` | not 0 |
@@ -1114,15 +1114,15 @@ means all.
 
 With `FEATURE_WEATHER` the world has a time of day, seasons and weather. The design is
 [Calendar, day and night, and weather](https://github.com/atrinik/server/blob/main/decisions/0010-weather.md) in `atrinik/server`.
-Without the feature none of it is sent, and the browser shows noon and a clear sky as before. What the weather does still
-holds: speed changes as always, and whoever is hidden by fog is not told.
+Without the feature none of its messages is sent, and the browser shows noon and a clear sky as before. What the weather does still
+holds: speed changes as always, whoever is hidden by fog is not told, and the reasons below can come, which such a browser treats as unknown.
 
 All divisions in this part round **down, also below 0**: -7 / 2 is -4. Go and JavaScript cut towards 0 by themselves.
 [Examples](#examples) say how to test an implementation of the rules.
 
 ### The calendar
 
-The server sends `Calendar` after each `Arrived`, before the first `Weather`, if the world has a calendar. The browser counts on from it with its
+The server sends `Calendar` after each `Arrived`, before the first `Weather`, if the world has a calendar. A world without one has no areas. The browser counts on from it with its
 tick, as it does for `Sitting`, and needs no message when an hour, a day or a year begins. A new `Calendar` replaces the old one.
 
 - `midnight` is the tick of a midnight that is not after now. Ticks begin with the server, so it can be negative.
@@ -1143,25 +1143,24 @@ In an area it is `warmer` degrees more.
 
 An **area** is a part of the world with one weather. A zone in a piece names its area in the field `weather_area`. A zone without it has no weather.
 
-- `Weather` tells of each area with `start` before anything else about it, and only of areas that are in the pieces listed for the browser. It can come shortly before or after that `Pieces`.
-- `start` begins an area anew. What the browser knew of it no longer counts. Without `start` only what is in `lines` changes. The browser ignores an area without `start` that it does not know.
-- `areas_gone` names areas of which the server says no more, because their pieces are gone. If they come back, `start` is there again.
+- `Weather` tells of each area with `start` before anything else about it, and only of areas that are in the pieces listed for the browser. It comes after the `Pieces` that lists the first of them, soon.
+- `start` begins an area anew. What the browser knew of it no longer counts. Without `start` the lines named in it go on. The browser ignores an area without `start` that it does not know.
+- `areas_gone` names areas of which the server says no more. It comes after the `Pieces` that takes away the last of their pieces. If they come back, `start` is there again.
 - After `Arrived` the browser knows no areas.
 
 **A line** says how strong something is over time: rain, snow, fog or wind. An area has one of each kind. A kind that has not been named is 0. The browser ignores unknown kinds.
 
 - Between two points the strength goes straight: *v* + (*w* - *v*) × (*n* - *t*) / (*u* - *t*) at tick *n* between *v* at tick *t* and *w* at tick *u*. Before the first point it is that of the first, and **after the
   last one it stays as it is**. The direction of the wind goes the same way, by the shorter way round. If both are the same, it grows. It is only for display.
-- **New points** replace all points of this line from the tick of the first new one on. So a line goes on, or takes another way when somebody calls the weather.
-- With `start` a line reaches back to the tick of `ground` or further, unless it has not changed since.
+- **New points only follow.** Without `start` the first new one is as strong as the last one before, with the same direction, and its tick is still to come. So nothing changes about ticks that have
+  passed, and the browser never has to work out anything again. For a kind that has not been named, the last one before is 0. The browser leaves out a new point that is not after its last one.
+- **Whatever cuts or bends a line already told sends the area with `start`**, such as calling the weather: with all lines, and with snow and water as they are now.
+- With `start` all lines are there that are not 0 from now on or since the tick of `ground`. Each reaches back to that tick or further, unless it has not changed since.
 - A **storm** is rain or snow of at least 75. How a page draws it is its own matter.
-
-If new points begin at a tick that the browser has already passed, it works out snow and water again from the last step before that tick. So it keeps those of some steps, at least of the last ten seconds. The server never names a point that is
-more than five seconds old, except with `start`.
 
 ### Snow and water on the ground
 
-`Ground` says how deep the snow is and how wet the ground is, both from 0 to 100,000, after the step at `tick`. Then a **step** follows every 100 ticks. It takes the strength of rain *r* and of snow *s*, and the temperature *t* of the area,
+`Ground` says how deep the snow is and how wet the ground is, both from 0 to 100,000, after the step at `tick`. That is the last step not after now, so it is never older than 100 ticks when the server sends it. Then a **step** follows every 100 ticks. It takes the strength of rain *r* and of snow *s*, and the temperature *t* of the area,
 at its own tick, and does this in order:
 
 | | When | What |
@@ -1175,8 +1174,8 @@ at its own tick, and does this in order:
 
 The server never sends snow and water again while an area stays known, unless something else than this rule has changed them. Then `start` comes.
 
-**Which tiles have weather.** Only those whose zone has an area, and that are under the open sky: `sky_above` of the zone is `open` or `linked`, and in the pieces that the browser knows there is neither a roof nor ground of a higher level
-above the tile. With `is_inside_too` it is all tiles of the area. The ground's field `weather_ground` says what a tile does with it:
+**Which tiles have weather.** Only those whose zone has an area, and that are under the open sky: `sky_above` of the zone is `open` or `linked`, and there is neither an object with `is_roof` nor ground of a higher level
+above the tile in the pieces that the browser knows. The server leaves out ground of a hidden room, for everybody. So a browser that has found the room may draw the tile below it dry, although its weather counts. With `is_inside_too` it is all tiles of the area. The ground's field `weather_ground` says what a tile does with it:
 
 | `weather_ground` | Snow | Water |
 | --- | --- | --- |
@@ -1192,9 +1191,9 @@ above the tile. With `is_inside_too` it is all tiles of the area. The ground's f
 - **`limits_sight`**: in fog the server tells of people, creatures, things, doors and shots only up to a shorter distance. The browser lets the fog close there, so that nobody seems to appear out of nothing.
   With *f* the larger of the strength of fog and that of rain or snow less 20, the latter only in a storm, one sees 18 tiles up to *f* = 40, and above it 18 - (*f* - 40) × 3 / 20.
   It counts for whoever is on a tile that has weather. Between two the shorter distance counts.
-- **`Own.cold`**, with `FEATURE_FIGHTING`: how cold the player's character is, and what that moves towards. The server sends it when the goal changes, and while it moves, once a second at most. Cold makes tired: from 50 health and mana do not come back outside,
+- **`Own.cold`**, with `FEATURE_FIGHTING`: how cold the player's character is, and what that moves towards. The server sends it when the goal changes, and while it moves, once a second at most. A whole state has it unless both numbers are 0. Cold makes tired: from 50 health and mana do not come back outside,
   and from 80 the character also is slower. It never does harm.
-- **`Lightning`** can be shown at `tick`, or at once if that has passed. `tile` is there only if the browser has been told of a piece with this tile. A page leaves flashes out for whoever does not want them.
+- **`Lightning`** can be shown at `tick`, or at once if that has passed. The browser ignores it for an area that it does not know, and a `tile` with another `arrival`. `tile` is there only if the browser has been told of a piece with this tile. A page leaves flashes out for whoever does not want them.
 
 ### Calling the weather
 
@@ -1235,7 +1234,7 @@ what reading them must give:
 | `too-large`, `malformed`, `invalid` | It is refused, for this reason |
 
 [`fixtures/play-weather-v1.json`](../fixtures/play-weather-v1.json) has examples for the rules under
-[Calendar and weather](#calendar-and-weather). `temperatures` has the temperature of a calendar at some ticks, `strengths` that of a line, and `grounds` the snow and the water after some steps.
+[Calendar and weather](#calendar-and-weather). `temperatures` has the temperature of a calendar at some ticks, `strengths` that of a line, and `grounds` the snow and the water after some steps. There `then` has messages about the area that come later, each at its tick `now`.
 An implementation gets exactly these numbers.
 
 The secrets in the messages are made up. `character_names` lists names that a character may have, and

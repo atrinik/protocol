@@ -6,7 +6,7 @@ package play_test
 import (
 	"errors"
 	"math"
-	"slices"
+	"strconv"
 	"testing"
 
 	playv1alpha1 "github.com/atrinik/protocol/gen/go/atrinik/play/v1alpha1"
@@ -19,11 +19,23 @@ func weather(value *playv1alpha1.Weather) *playv1alpha1.ServerMessage {
 }
 
 func weatherLines(count, points int) *playv1alpha1.AreaWeather {
-	line := &playv1alpha1.WeatherLine{Kind: playv1alpha1.WeatherLine_KIND_WIND}
+	line := &playv1alpha1.WeatherLine{}
 	for tick := range points {
 		line.Points = append(line.Points, &playv1alpha1.WeatherPoint{Tick: math.MinInt32 + int32(tick), Strength: 100, Direction: 255})
 	}
-	return &playv1alpha1.AreaWeather{Area: "a", Lines: slices.Repeat([]*playv1alpha1.WeatherLine{line}, count)}
+	area := &playv1alpha1.AreaWeather{Area: "a"}
+	for kind := range count {
+		area.Lines = append(area.Lines, &playv1alpha1.WeatherLine{Kind: playv1alpha1.WeatherLine_Kind(kind), Points: line.Points})
+	}
+	return area
+}
+
+func areaNames(count int) []string {
+	names := make([]string, count)
+	for number := range names {
+		names[number] = strconv.Itoa(number)
+	}
+	return names
 }
 
 // The limits are written out, so that both languages are held to the same ones.
@@ -33,10 +45,14 @@ func TestLongListsOfWeather(t *testing.T) {
 		make func(count int) *playv1alpha1.Weather
 	}{
 		"areas": {64, func(count int) *playv1alpha1.Weather {
-			return &playv1alpha1.Weather{Areas: slices.Repeat([]*playv1alpha1.AreaWeather{{Area: "a"}}, count)}
+			result := &playv1alpha1.Weather{}
+			for _, name := range areaNames(count) {
+				result.Areas = append(result.Areas, &playv1alpha1.AreaWeather{Area: name})
+			}
+			return result
 		}},
 		"areas gone": {64, func(count int) *playv1alpha1.Weather {
-			return &playv1alpha1.Weather{AreasGone: slices.Repeat([]string{"a"}, count)}
+			return &playv1alpha1.Weather{AreasGone: areaNames(count)}
 		}},
 		"lines": {8, func(count int) *playv1alpha1.Weather {
 			return &playv1alpha1.Weather{Areas: []*playv1alpha1.AreaWeather{weatherLines(count, 1)}}

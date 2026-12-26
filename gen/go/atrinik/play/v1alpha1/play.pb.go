@@ -11496,7 +11496,7 @@ func (x *Month) GetTemperature() int32 {
 // The weather of areas, or what has changed about it.
 type Weather struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Each area at most once.
+	// Each area at most once, and none that is in areas_gone.
 	Areas []*AreaWeather `protobuf:"bytes,1,rep,name=areas,proto3" json:"areas,omitempty"`
 	// Names of areas that the server says nothing more about. The browser forgets them.
 	AreasGone     []string `protobuf:"bytes,2,rep,name=areas_gone,json=areasGone,proto3" json:"areas_gone,omitempty"`
@@ -11553,9 +11553,10 @@ type AreaWeather struct {
 	// As in weather_area of a zone in the pieces.
 	Area string `protobuf:"bytes,1,opt,name=area,proto3" json:"area,omitempty"`
 	// The area as a whole. Whatever the browser knew of it no longer counts. Without
-	// this only the lines change.
+	// this the lines only go on.
 	Start *AreaStart `protobuf:"bytes,2,opt,name=start,proto3" json:"start,omitempty"`
-	// Lines of rain, snow, fog and wind that are new or go on. The others stay as they are.
+	// Lines of rain, snow, fog and wind, each kind at most once. With start these are all
+	// that are not 0. Otherwise they go on, and the others stay as they are.
 	Lines         []*WeatherLine `protobuf:"bytes,3,rep,name=lines,proto3" json:"lines,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -11696,7 +11697,7 @@ func (x *AreaStart) GetLimitsSight() bool {
 // in spec/play.md.
 type Ground struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Of the last step of the rule. The next one is 100 ticks later.
+	// Of the last step of the rule that is not after now. The next one is 100 ticks later.
 	Tick int32 `protobuf:"zigzag32,1,opt,name=tick,proto3" json:"tick,omitempty"`
 	// 0 to 100000.
 	Snow          uint32 `protobuf:"varint,2,opt,name=snow,proto3" json:"snow,omitempty"`
@@ -11760,8 +11761,8 @@ func (x *Ground) GetWet() uint32 {
 type WeatherLine struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Kind  WeatherLine_Kind       `protobuf:"varint,1,opt,name=kind,proto3,enum=atrinik.play.v1alpha1.WeatherLine_Kind" json:"kind,omitempty"`
-	// In the order of their ticks. The browser forgets the points it has from the tick of
-	// the first one on, and adds these.
+	// In the order of their ticks. Without start in the area they follow the last point that
+	// the browser has, and the first one is as strong as that.
 	Points        []*WeatherPoint `protobuf:"bytes,2,rep,name=points,proto3" json:"points,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

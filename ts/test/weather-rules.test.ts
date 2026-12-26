@@ -68,11 +68,16 @@ function groundStep([snow, wet]: [number, number], rain: number, snowing: number
   return [limit(snow), limit(wet)];
 }
 
+interface AreaJson {
+  start?: JsonValue;
+  lines: JsonValue;
+}
+
 const examples: {
   calendars: Record<string, JsonValue>;
   temperatures: { calendar: string; at: [number, number][] }[];
   strengths: { name: string; points: JsonValue; at: [number, number, number][] }[];
-  grounds: { name: string; calendar: string; start: JsonValue; lines: JsonValue; at: [number, number, number][] }[];
+  grounds: (AreaJson & { name: string; calendar: string; then?: (AreaJson & { now: number })[]; at: [number, number, number][] })[];
 } = JSON.parse(readFileSync(new URL('../../fixtures/play-weather-v1.json', import.meta.url), 'utf8'));
 const calendars = new Map(Object.entries(examples.calendars).map(([name, json]) => [name, fromJson(CalendarSchema, json)]));
 
@@ -94,23 +99,40 @@ for (const { name, points, at } of examples.strengths) {
   });
 }
 
-for (const { name, calendar, start, lines, at } of examples.grounds) {
+for (const { name, calendar, start, lines, then = [], at } of examples.grounds) {
   test(`ground of ${name}`, () => {
-    const area = fromJson(AreaWeatherSchema, { area: 'here', start, lines });
-    encodeServer({ message: { case: 'weather', value: { areas: [area] } } });
-    const line = (kind: WeatherLine_Kind): WeatherPoint[] => area.lines.find((one) => one.kind === kind)?.points ?? [];
-    const { warmer, ground } = area.start!;
-    let tick = ground!.tick;
-    let now: [number, number] = [ground!.snow, ground!.wet];
+    let tick = 0;
+    let warmer = 0;
+    let now: [number, number] = [0, 0];
+    let known = new Map<WeatherLine_Kind, WeatherPoint[]>();
+    const tell = (json: AreaJson): void => {
+      const area = fromJson(AreaWeatherSchema, { area: 'here', start: json.start ?? null, lines: json.lines });
+      encodeServer({ message: { case: 'weather', value: { areas: [area] } } });
+      const ground = area.start?.ground;
+      if (area.start && ground) {
+        ({ warmer } = area.start);
+        ({ tick } = ground);
+        now = [ground.snow, ground.wet];
+        known = new Map();
+      }
+      for (const { kind, points } of area.lines) known.set(kind, [...(known.get(kind) ?? []), ...points]);
+    };
+    tell({ start, lines });
+    const later = [...then];
     const got = at.map(([until]) => {
       while (tick < until) {
+        if (later[0] && later[0].now < tick + GROUND_STEP_TICKS) {
+          tell(later.shift()!);
+          continue;
+        }
         tick += GROUND_STEP_TICKS;
-        const [rain] = strength(line(WeatherLine_Kind.RAIN), tick);
-        const [snowing] = strength(line(WeatherLine_Kind.SNOW), tick);
+        const [rain] = strength(known.get(WeatherLine_Kind.RAIN) ?? [], tick);
+        const [snowing] = strength(known.get(WeatherLine_Kind.SNOW) ?? [], tick);
         now = groundStep(now, rain, snowing, temperature(calendars.get(calendar)!, tick) + warmer);
       }
       return [tick, ...now];
     });
     assert.deepEqual(got, at);
+    assert.equal(later.length, 0);
   });
 }

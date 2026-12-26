@@ -119,7 +119,11 @@ func TestWeatherRules(t *testing.T) {
 		Grounds []struct {
 			Name, Calendar string
 			Start, Lines   json.RawMessage
-			At             [][3]int64
+			Then           []struct {
+				Now          int64
+				Start, Lines json.RawMessage
+			}
+			At [][3]int64
 		}
 	}
 	if err := json.Unmarshal(data, &examples); err != nil {
@@ -153,28 +157,58 @@ func TestWeatherRules(t *testing.T) {
 		}
 	}
 	for _, example := range examples.Grounds {
-		area := &playv1alpha1.AreaWeather{}
-		readInto(t, json.RawMessage(`{"area":"here","start":`+string(example.Start)+`,"lines":`+string(example.Lines)+`}`), area)
-		weather := &playv1alpha1.Weather{Areas: []*playv1alpha1.AreaWeather{area}}
-		if _, err := play.EncodeServer(&playv1alpha1.ServerMessage{Message: &playv1alpha1.ServerMessage_Weather{Weather: weather}}); err != nil {
-			t.Errorf("%s: %v", example.Name, err)
-		}
-		lines := map[playv1alpha1.WeatherLine_Kind][]*playv1alpha1.WeatherPoint{}
-		for _, line := range area.GetLines() {
-			lines[line.GetKind()] = line.GetPoints()
-		}
-		ground := area.GetStart().GetGround()
-		tick, snow, wet := int64(ground.GetTick()), int64(ground.GetSnow()), int64(ground.GetWet())
-		for _, at := range example.At {
-			for tick < at[0] {
-				tick += play.GroundStepTicks
-				rain, _ := strength(lines[playv1alpha1.WeatherLine_KIND_RAIN], tick)
-				snowing, _ := strength(lines[playv1alpha1.WeatherLine_KIND_SNOW], tick)
-				snow, wet = groundStep(snow, wet, rain, snowing, temperature(calendars[example.Calendar], tick)+int64(area.GetStart().GetWarmer()))
+		t.Run(example.Name, func(t *testing.T) {
+			var known knownArea
+			known.tell(t, example.Start, example.Lines)
+			for _, at := range example.At {
+				for known.tick < at[0] {
+					if len(example.Then) > 0 && example.Then[0].Now < known.tick+play.GroundStepTicks {
+						known.tell(t, example.Then[0].Start, example.Then[0].Lines)
+						example.Then = example.Then[1:]
+						continue
+					}
+					known.step(calendars[example.Calendar])
+				}
+				if got := [3]int64{known.tick, known.snow, known.wet}; got != at {
+					t.Errorf("tick, snow and wet are %v, not %v", got, at)
+				}
 			}
-			if tick != at[0] || snow != at[1] || wet != at[2] {
-				t.Errorf("%s at %d: snow %d and wet %d at %d, not %d and %d", example.Name, at[0], snow, wet, tick, at[1], at[2])
+			if len(example.Then) > 0 {
+				t.Error("not every message was used")
 			}
-		}
+		})
 	}
+}
+
+// knownArea is what a browser knows of an area.
+type knownArea struct {
+	tick, snow, wet, warmer int64
+	lines                   map[playv1alpha1.WeatherLine_Kind][]*playv1alpha1.WeatherPoint
+}
+
+func (known *knownArea) tell(t *testing.T, start, lines json.RawMessage) {
+	t.Helper()
+	area := &playv1alpha1.AreaWeather{}
+	if start == nil {
+		start = json.RawMessage("null")
+	}
+	readInto(t, json.RawMessage(`{"area":"here","start":`+string(start)+`,"lines":`+string(lines)+`}`), area)
+	weather := &playv1alpha1.Weather{Areas: []*playv1alpha1.AreaWeather{area}}
+	if _, err := play.EncodeServer(&playv1alpha1.ServerMessage{Message: &playv1alpha1.ServerMessage_Weather{Weather: weather}}); err != nil {
+		t.Fatal(err)
+	}
+	if start := area.GetStart(); start != nil {
+		ground := start.GetGround()
+		*known = knownArea{int64(ground.GetTick()), int64(ground.GetSnow()), int64(ground.GetWet()), int64(start.GetWarmer()), map[playv1alpha1.WeatherLine_Kind][]*playv1alpha1.WeatherPoint{}}
+	}
+	for _, line := range area.GetLines() {
+		known.lines[line.GetKind()] = append(known.lines[line.GetKind()], line.GetPoints()...)
+	}
+}
+
+func (known *knownArea) step(calendar *playv1alpha1.Calendar) {
+	known.tick += play.GroundStepTicks
+	rain, _ := strength(known.lines[playv1alpha1.WeatherLine_KIND_RAIN], known.tick)
+	snowing, _ := strength(known.lines[playv1alpha1.WeatherLine_KIND_SNOW], known.tick)
+	known.snow, known.wet = groundStep(known.snow, known.wet, rain, snowing, temperature(calendar, known.tick)+known.warmer)
 }

@@ -65,29 +65,44 @@ func checkWeather(weather *playv1alpha1.Weather) error {
 	); err != nil {
 		return err
 	}
+	named := map[string]bool{}
 	for _, area := range weather.GetAreas() {
 		if err := first(
-			checkArea(area.GetArea()),
+			checkArea(area.GetArea(), named),
 			checkAreaStart(area.GetStart()),
 			checkRange("lines", len(area.GetLines()), 0, MaximumWeatherLines),
 		); err != nil {
 			return err
 		}
+		kinds := map[playv1alpha1.WeatherLine_Kind]bool{}
 		for _, line := range area.GetLines() {
+			if kinds[line.GetKind()] {
+				return invalid("a kind of line is there twice")
+			}
+			kinds[line.GetKind()] = true
 			if err := checkWeatherPoints(line.GetPoints()); err != nil {
 				return err
 			}
 		}
 	}
 	for _, area := range weather.GetAreasGone() {
-		if err := checkArea(area); err != nil {
+		if err := checkArea(area, named); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-func checkArea(name string) error { return checkRange("area bytes", len(name), 1, MaximumTextBytes) }
+// checkArea also refuses a name that is in named, unless that is nil, and adds it.
+func checkArea(name string, named map[string]bool) error {
+	if named[name] {
+		return invalid("an area is there twice")
+	}
+	if named != nil {
+		named[name] = true
+	}
+	return checkRange("area bytes", len(name), 1, MaximumTextBytes)
+}
 
 // checkAreaStart accepts nil, which means that the browser knows the area already.
 func checkAreaStart(start *playv1alpha1.AreaStart) error {
@@ -123,7 +138,7 @@ func checkWeatherPoints(points []*playv1alpha1.WeatherPoint) error {
 }
 
 func checkLightning(lightning *playv1alpha1.Lightning) error {
-	if err := checkArea(lightning.GetArea()); err != nil {
+	if err := checkArea(lightning.GetArea(), nil); err != nil {
 		return err
 	}
 	tile := lightning.GetTile()
@@ -134,7 +149,7 @@ func checkLightning(lightning *playv1alpha1.Lightning) error {
 }
 
 func checkWeatherCalled(called *playv1alpha1.WeatherCalled) error {
-	return first(checkArea(called.GetArea()), checkText("by", called.GetBy()))
+	return first(checkArea(called.GetArea(), nil), checkText("by", called.GetBy()))
 }
 
 // checkCold accepts nil, which means that nothing has changed. Without a number it is 0.

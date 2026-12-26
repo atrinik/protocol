@@ -5968,7 +5968,7 @@ export const MonthSchema: GenMessage<Month> = /*@__PURE__*/
  */
 export type Weather = Message<"atrinik.play.v1alpha1.Weather"> & {
   /**
-   * Each area at most once.
+   * Each area at most once, and none that is in areas_gone.
    *
    * @generated from field: repeated atrinik.play.v1alpha1.AreaWeather areas = 1;
    */
@@ -6002,14 +6002,15 @@ export type AreaWeather = Message<"atrinik.play.v1alpha1.AreaWeather"> & {
 
   /**
    * The area as a whole. Whatever the browser knew of it no longer counts. Without
-   * this only the lines change.
+   * this the lines only go on.
    *
    * @generated from field: atrinik.play.v1alpha1.AreaStart start = 2;
    */
   start?: AreaStart | undefined;
 
   /**
-   * Lines of rain, snow, fog and wind that are new or go on. The others stay as they are.
+   * Lines of rain, snow, fog and wind, each kind at most once. With start these are all
+   * that are not 0. Otherwise they go on, and the others stay as they are.
    *
    * @generated from field: repeated atrinik.play.v1alpha1.WeatherLine lines = 3;
    */
@@ -6076,7 +6077,7 @@ export const AreaStartSchema: GenMessage<AreaStart> = /*@__PURE__*/
  */
 export type Ground = Message<"atrinik.play.v1alpha1.Ground"> & {
   /**
-   * Of the last step of the rule. The next one is 100 ticks later.
+   * Of the last step of the rule that is not after now. The next one is 100 ticks later.
    *
    * @generated from field: sint32 tick = 1;
    */
@@ -6114,8 +6115,8 @@ export type WeatherLine = Message<"atrinik.play.v1alpha1.WeatherLine"> & {
   kind: WeatherLine_Kind;
 
   /**
-   * In the order of their ticks. The browser forgets the points it has from the tick of
-   * the first one on, and adds these.
+   * In the order of their ticks. Without start in the area they follow the last point that
+   * the browser has, and the first one is as strong as that.
    *
    * @generated from field: repeated atrinik.play.v1alpha1.WeatherPoint points = 2;
    */
