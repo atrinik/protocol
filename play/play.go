@@ -307,6 +307,14 @@ func checkServer(message *playv1alpha1.ServerMessage) error {
 		return checkJournal(kind.Journal)
 	case *playv1alpha1.ServerMessage_Trade:
 		return checkTrade(kind.Trade)
+	case *playv1alpha1.ServerMessage_Calendar:
+		return checkCalendar(kind.Calendar)
+	case *playv1alpha1.ServerMessage_Weather:
+		return checkWeather(kind.Weather)
+	case *playv1alpha1.ServerMessage_Lightning:
+		return checkLightning(kind.Lightning)
+	case *playv1alpha1.ServerMessage_WeatherCalled:
+		return checkWeatherCalled(kind.WeatherCalled)
 	}
 	return nil
 }

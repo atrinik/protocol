@@ -75,6 +75,7 @@ jq empty \
   schema/metaserver-classic-publisher-v3.schema.json \
   fixtures/framing.json \
   fixtures/play-v1alpha1.json \
+  fixtures/play-weather-v1.json \
   fixtures/metaserver-directory-v1.json \
   fixtures/metaserver-directory-v1/*.json \
   fixtures/metaserver-game-publisher-v1.json \

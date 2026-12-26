@@ -16,7 +16,7 @@ against breaking changes, which does not cover it today.
 
 So far it contains saying hello, registering, logging in, coming back, signs of life, the
 characters of an account, the world around the player, walking, items, what others look like, dyeing,
-fighting, resting, talking, the journal, and trade.
+fighting, resting, talking, the journal, trade, and the calendar and weather.
 
 ## Connection
 
@@ -103,6 +103,7 @@ Client and server need not have the same version, and never compare versions.
 | `FEATURE_FIGURES` = 14 | Everything under [What others look like](#what-others-look-like), and `Item.dyes`. It needs `FEATURE_ITEMS` too |
 | `FEATURE_RESTING` = 15 | Everything under [Resting](#resting). It needs `FEATURE_FIGHTING` too |
 | `FEATURE_DYES` = 16 | Everything under [Dyes](#dyes). It needs `FEATURE_ITEMS` and `FEATURE_FIGURES` too, and washing also needs `FEATURE_TRADE` |
+| `FEATURE_WEATHER` = 17 | Everything under [Calendar and weather](#calendar-and-weather), version 1 of its rules. It needs `FEATURE_WORLD` too, and `Own.cold` also needs `FEATURE_FIGHTING` |
 | `FEATURE_SPEED` = 9 | The message under [Change of speed](#change-of-speed). It needs `FEATURE_WALKING` too. It is apart from fighting, because items alone can already make a character slower |
 
 Every browser and server knows the other messages on this page. A server that has several
@@ -127,6 +128,7 @@ of `reserved`.
 Anywhere else a part takes the next free number, and the one merged later moves on. So `FEATURE_FIGURES` came later and has
 14, fields 19 and 20 of `Thing`, and 12 and 13 of `Sight`. `FEATURE_RESTING` came after it and has 15, field 21 of `Thing`, 14 of `Sight`,
 and 64 of `ClientMessage`. `FEATURE_DYES` has 16, and belongs to the items otherwise.
+`FEATURE_WEATHER` has 17, 64 to 67 of `ServerMessage`, 80 to 82 of `Refused.Reason`, and field 12 of `Own`.
 
 ## Values
 
@@ -171,7 +173,7 @@ and 64 of `ClientMessage`. `FEATURE_DYES` has 16, and belongs to the items other
 | `x` and `y` of a chunk, tile, `UseExit` or `on_tile` | -2,097,152 to 2,097,151, the tiles that a position can reach |
 | `Sight.things`, `Sight.moved`, `Sight.health`, `Positions.moved` | at most 256 each |
 | `Sight.gone`, `Sight.tiles` | at most 1024 each |
-| `facing`, `direction` | 0 to 255 |
+| `facing`, every `direction` | 0 to 255 |
 | `health_percent`, `Health.percent` | 0 to 100 and 5 to 100, in steps of 5 |
 | `danger` | only of a `KIND_CREATURE` |
 | `Sight.figures`, `Sight.conditions` | at most 256 each, a figure with `figure` |
@@ -193,6 +195,19 @@ and 64 of `ClientMessage`. `FEATURE_DYES` has 16, and belongs to the items other
 | `Own.effects_gone`, `Own.spells_gone` | at most 1024 each |
 | `Own.quick_slots` | at most 32 |
 | `slot` of a quick slot | 1 to 32 |
+| `Cold.now`, `Cold.goal` | 0 to 100 |
+| `Calendar.day_ticks` | 240 to 10,000,000 |
+| `Calendar.day`, `Calendar.month`, `Calendar.year` | 1 to 28; 1 to the number of `months`; not 0 |
+| `Calendar.months` | 1 to 24 |
+| `fixed_hour`, `fixed_month` | 0 to 23; as `month` |
+| `Month.temperature`, `AreaStart.warmer` | -100 to 100 |
+| `Weather.areas`, `Weather.areas_gone` | at most 64 each |
+| Every name of an area | 1 to 128 bytes of UTF-8 |
+| `AreaStart.ground` | must be there |
+| `Ground.snow`, `Ground.wet` | 0 to 100,000 |
+| `AreaWeather.lines` | at most 8 |
+| `WeatherLine.points` | 1 to 32, each with a larger `tick` than the one before |
+| `strength` of a point | 0 to 100 |
 | Every number of a skill, effect or spell, every `level` in `Progress`, `max_health`, `Hit.on` | not 0 |
 | `Skill.progress` | must be there |
 | `description` of an effect or spell | at most 4096 bytes of UTF-8 |
@@ -1095,6 +1110,110 @@ means all.
   curse. That there is no price must not show it either: a service against curses has a price for each item that is not identified. The rules for [items](#what-a-player-may-not-know-about-items) are valid for those in talk and trade too.
 - What others talk about, have in their journal or buy is not told. Only the `stock` shows that somebody has bought.
 
+## Calendar and weather
+
+With `FEATURE_WEATHER` the world has a time of day, seasons and weather. The design is
+[Calendar, day and night, and weather](https://github.com/atrinik/server/blob/main/decisions/0010-weather.md) in `atrinik/server`.
+Without the feature none of it is sent, and the browser shows noon and a clear sky as before. What the weather does still
+holds: speed changes as always, and whoever is hidden by fog is not told.
+
+All divisions in this part round **down, also below 0**: -7 / 2 is -4. Go and JavaScript cut towards 0 by themselves.
+[Examples](#examples) say how to test an implementation of the rules.
+
+### The calendar
+
+The server sends `Calendar` after each `Arrived`, before the first `Weather`, if the world has a calendar. The browser counts on from it with its
+tick, as it does for `Sitting`, and needs no message when an hour, a day or a year begins. A new `Calendar` replaces the old one.
+
+- `midnight` is the tick of a midnight that is not after now. Ticks begin with the server, so it can be negative.
+- The hour at a tick is ((tick - `midnight`) mod `day_ticks`) × 24 / `day_ticks`, from 0 to 23. The sun rises at 6 and sets at 18. How a page draws that is its own matter.
+- `day`, `month` and `year` count from 1. Each month has 28 days, and a year has as many months as `months`. The moon is new on day 1 and full on day 15.
+- With `fixed_hour` or `fixed_month` it is always this hour, or the middle of this month, for light, sun, season and temperature. The date still goes on.
+
+**The temperature** of the calendar at a tick, in whole degrees:
+
+1. *d* is the day of the month, counted from 0, and *b* the `temperature` of the month. *a* is that of the month before and *c* that of the month after, where the last and the first month are
+   next to each other.
+2. Until day 13 it is (*a* × (14 - *d*) + *b* × (14 + *d*)) / 28, from day 14 on (*b* × (42 - *d*) + *c* × (*d* - 14)) / 28. With `fixed_month` it is *b* of that month.
+3. The hour adds, from 0 to 23: -4, -4, -3, -3, -2, -1, 0, 1, 2, 3, 3, 4, 4, 4, 3, 3, 2, 1, 0, -1, -2, -3, -3, -4.
+
+In an area it is `warmer` degrees more.
+
+### Areas and their lines
+
+An **area** is a part of the world with one weather. A zone in a piece names its area in the field `weather_area`. A zone without it has no weather.
+
+- `Weather` tells of each area with `start` before anything else about it, and only of areas that are in the pieces listed for the browser. It can come shortly before or after that `Pieces`.
+- `start` begins an area anew. What the browser knew of it no longer counts. Without `start` only what is in `lines` changes. The browser ignores an area without `start` that it does not know.
+- `areas_gone` names areas of which the server says no more, because their pieces are gone. If they come back, `start` is there again.
+- After `Arrived` the browser knows no areas.
+
+**A line** says how strong something is over time: rain, snow, fog or wind. An area has one of each kind. A kind that has not been named is 0. The browser ignores unknown kinds.
+
+- Between two points the strength goes straight: *v* + (*w* - *v*) × (*n* - *t*) / (*u* - *t*) at tick *n* between *v* at tick *t* and *w* at tick *u*. Before the first point it is that of the first, and **after the
+  last one it stays as it is**. The direction of the wind goes the same way, by the shorter way round. If both are the same, it grows. It is only for display.
+- **New points** replace all points of this line from the tick of the first new one on. So a line goes on, or takes another way when somebody calls the weather.
+- With `start` a line reaches back to the tick of `ground` or further, unless it has not changed since.
+- A **storm** is rain or snow of at least 75. How a page draws it is its own matter.
+
+If new points begin at a tick that the browser has already passed, it works out snow and water again from the last step before that tick. So it keeps those of some steps, at least of the last ten seconds. The server never names a point that is
+more than five seconds old, except with `start`.
+
+### Snow and water on the ground
+
+`Ground` says how deep the snow is and how wet the ground is, both from 0 to 100,000, after the step at `tick`. Then a **step** follows every 100 ticks. It takes the strength of rain *r* and of snow *s*, and the temperature *t* of the area,
+at its own tick, and does this in order:
+
+| | When | What |
+| --- | --- | --- |
+| 1 | always | snow + 4 × *s* |
+| 2 | always | wet + 8 × *r*, and snow - 4 × *r*, but not below 0 |
+| 3 | *r* and *s* are both 0, and *t* is at most 0 or no snow lies | wet - 250. If *t* is above 15 it is 500 instead, and at 0 or below 50 |
+| 4 | *s* is 0 and *t* is above 0 | *m* = 40 × *t*, but at most all the snow. snow - *m*, and wet + *m* / 2 |
+| 5 | snow is above 12,000 | snow - 1 - (snow - 12,000) / 1000 |
+| 6 | always | both are at least 0 and at most 100,000 |
+
+The server never sends snow and water again while an area stays known, unless something else than this rule has changed them. Then `start` comes.
+
+**Which tiles have weather.** Only those whose zone has an area, and that are under the open sky: `sky_above` of the zone is `open` or `linked`, and in the pieces that the browser knows there is neither a roof nor ground of a higher level
+above the tile. With `is_inside_too` it is all tiles of the area. The ground's field `weather_ground` says what a tile does with it:
+
+| `weather_ground` | Snow | Water |
+| --- | --- | --- |
+| `soil` | as deep as the area's | as wet as the area |
+| `hard` | the same, but it slows like half as much | as wet as the area |
+| `path` | none | as wet as the area |
+| `snow` | at least 30,000 | none |
+| `water`, `none`, or another value | none | none |
+
+### What the weather does
+
+- **`snow_slows`**: deep snow makes slower in this area, from a depth of 30,000, and more from 60,000 and 85,000. The page only shows why, because the speed comes in `SpeedChange`.
+- **`limits_sight`**: in fog the server tells of people, creatures, things, doors and shots only up to a shorter distance. The browser lets the fog close there, so that nobody seems to appear out of nothing.
+  With *f* the larger of the strength of fog and that of rain or snow less 20, the latter only in a storm, one sees 18 tiles up to *f* = 40, and above it 18 - (*f* - 40) × 3 / 20.
+  It counts for whoever is on a tile that has weather. Between two the shorter distance counts.
+- **`Own.cold`**, with `FEATURE_FIGHTING`: how cold the player's character is, and what that moves towards. The server sends it when the goal changes, and while it moves, once a second at most. Cold makes tired: from 50 health and mana do not come back outside,
+  and from 80 the character also is slower. It never does harm.
+- **`Lightning`** can be shown at `tick`, or at once if that has passed. `tile` is there only if the browser has been told of a piece with this tile. A page leaves flashes out for whoever does not want them.
+
+### Calling the weather
+
+Whoever uses an item that changes the weather gets `Done`, or `Refused`:
+
+| Reason | When |
+| --- | --- |
+| `REASON_WEATHER_CALLED` | Somebody has done so in this area not long ago, or the player anywhere. `retry_seconds` says how long to wait. The item is still there |
+| `REASON_NO_WEATHER_HERE` | In towns, under a roof and in some areas nobody can do so |
+
+`WeatherCalled` tells everybody in the area who has called what. The lines change with it. A flame that does not burn in the rain is refused with `REASON_TOO_WET`.
+
+### What a player may not know about the weather
+
+- **What comes.** A server tells of a change only 2 minutes before it begins, and never how long rain or snow will last. The end is told once it is that near.
+- **Places.** The server names no area, and no tile of a flash, that is not in pieces which the browser has been told of. An area that is only in a hidden room is told with that room.
+- **People.** The server never says that fog hides somebody. A shot out of the fog comes as [always](#what-happens), with the part of its way that the player can see.
+- How cold others are is never told.
+
 ## Signs of life
 
 The server sends `AliveCheck` several times within `silence_seconds`, and the browser
@@ -1115,7 +1234,11 @@ what reading them must give:
 | `ignored` | No known member |
 | `too-large`, `malformed`, `invalid` | It is refused, for this reason |
 
-The secrets in it are made up. `character_names` lists names that a character may have, and
+[`fixtures/play-weather-v1.json`](../fixtures/play-weather-v1.json) has examples for the rules under
+[Calendar and weather](#calendar-and-weather). `temperatures` has the temperature of a calendar at some ticks, `strengths` that of a line, and `grounds` the snow and the water after some steps.
+An implementation gets exactly these numbers.
+
+The secrets in the messages are made up. `character_names` lists names that a character may have, and
 others that it may not.
 
 With `pad_to`, add field 1000 with zero bytes until the message has that many bytes.
