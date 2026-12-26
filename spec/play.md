@@ -50,7 +50,7 @@ fighting, resting, talking, the journal, and trade.
 | After `Leaving` | `Stay` | `Refused` for the request that waits, or nothing |
 | In the world, with `FEATURE_ITEMS` | [Requests about items](#requests-about-items) | `Done`, `ItemDetails` or `Refused` |
 | In the world, with `FEATURE_FIGHTING` | [Requests in a fight](#requests-in-a-fight) | `Done` or `Refused` |
-| In the world, with `FEATURE_RESTING` | `Sit` | `Done` or `Refused` |
+| In the world, with `FEATURE_RESTING` | `Sit` | `Done` |
 | In the world, with `FEATURE_TALKING` | `Talk`, `Answer`, `EndTalk` | `Done` or `Refused` |
 | In the world, with `FEATURE_TRADE` | `Accept`, `Sell`, `EndTrade` | `Done` or `Refused` |
 
@@ -879,7 +879,7 @@ to decide. Without the feature `sitting` is empty, so somebody who sits seems to
 ### Sitting down and standing up
 
 `Sit` follows the rules of the [requests about items](#requests-about-items). `Done` comes at once and says that the server has understood, not that the
-character sits already. That is only so when `sitting` says it, which can come after `Done`.
+character sits already. That is only so when `sitting` says it, which can come after `Done`, or never if the player has walked on.
 
 - **With `down`** the character sits down once its turn has come, as said next. The attack ends as soon as the request arrives: the target stays, and `Targeted` comes
   without `attacks`. A `Shoot` or `Cast` that waits gets `REASON_INTERRUPTED`.
@@ -889,7 +889,7 @@ character sits already. That is only so when `sitting` says it, which can come a
 browser made before the request, also one with 0, 0.
 
 - The server waits until it has used or left out that step, but a second at most. Only the newest `Sit` waits.
-- If the character sits at that moment, nothing changes, and it does not begin anew.
+- If the character sits at that moment, it does not begin anew. Only the newer `last_step` counts from then on.
 - If the server has already used a later step that is not 0, 0, the player has walked on, and the character does not sit down.
 - Once it sits, steps up to `last_step` that arrive after all do nothing, and the browser is corrected. They do not make it stand up.
 - `last_step` counts only on its own connection. After coming back every step that is not 0, 0 makes the character stand up.
@@ -897,7 +897,7 @@ browser made before the request, also one with 0, 0.
 **What makes it stand up**, whether it is seated or still sitting down. All but the first also drop a `Sit` that waits.
 
 - A step after `last_step` that is not 0, 0, also if something is in the way. A `Sit` that waits for a still later step goes on waiting.
-- `Target` with `attack`, `Shoot` and `Cast`, unless they are refused when they arrive. Also using an item whose spell flies.
+- `Target` with `attack`, `Shoot` and `Cast`, unless they are refused when they arrive. Also using an item whose spell flies, because that is an action like a shot. Other items are not.
 - An exit that takes the character along, death, and whatever else puts it elsewhere.
 - A hit, as said [below](#a-hit-on-somebody-who-sits).
 
