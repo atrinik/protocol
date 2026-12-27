@@ -47,6 +47,7 @@ func checkTalkRequest(message *playv1alpha1.ClientMessage) error {
 			checkNumber("offer", kind.Accept.GetOffer()),
 			checkRange("count", int(kind.Accept.GetCount()), 1, MaximumAccepted),
 			checkPrice(kind.Accept.GetPrice()),
+			checkChoices(kind.Accept.GetChoices()),
 		)
 	case *playv1alpha1.ClientMessage_Sell:
 		return first(
@@ -200,6 +201,7 @@ func checkOffer(offer *playv1alpha1.Offer) error {
 			checkText("name", gets.Service.GetName()),
 			checkLongText("description", gets.Service.GetDescription()),
 			checkText("image", gets.Service.GetImage()),
+			checkServiceOffers(gets.Service),
 		)
 	}
 	return invalid("an offer gives nothing")

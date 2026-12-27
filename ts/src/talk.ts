@@ -3,6 +3,7 @@
 
 // Checks the messages about talking, the journal and trade.
 import { PlayMessageError, checkNumber, checkRange, checkText } from './check.ts';
+import { checkChoices, checkServiceOffers } from './choices.ts';
 import { checkSpell } from './fight.ts';
 import { QuestState } from './gen/atrinik/play/v1alpha1/play_pb.ts';
 import type { ClientMessage, Journal, Line, Offer, Speech, Trade } from './gen/atrinik/play/v1alpha1/play_pb.ts';
@@ -47,7 +48,8 @@ export function checkTalkRequest({ message }: ClientMessage): void {
       checkNumber('request', message.value.request);
       checkNumber('offer', message.value.offer);
       checkRange('count', message.value.count, 1, MAXIMUM_ACCEPTED);
-      return checkPrice(message.value.price);
+      checkPrice(message.value.price);
+      return checkChoices(message.value.choices);
     case 'sell':
       checkNumber('request', message.value.request);
       checkNumber('thing', message.value.thing);
@@ -132,7 +134,8 @@ function checkOffer({ id, price, costs, gets }: Offer): void {
     case 'service':
       checkText('name', gets.value.name, 0, MAXIMUM_TEXT_BYTES);
       checkText('description', gets.value.description, 0, MAXIMUM_LONG_TEXT_BYTES);
-      return checkText('image', gets.value.image, 0, MAXIMUM_TEXT_BYTES);
+      checkText('image', gets.value.image, 0, MAXIMUM_TEXT_BYTES);
+      return checkServiceOffers(gets.value);
     default:
       throw invalid('an offer gives nothing');
   }

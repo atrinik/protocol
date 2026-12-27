@@ -3,6 +3,7 @@
 
 // Checks what others see of somebody: worn things, their dyes, and conditions.
 import { PlayMessageError, checkNumber, checkRange, checkText } from './check.ts';
+import { checkPeople } from './choices.ts';
 import type { Condition, Figure, NewConditions, NewFigure } from './gen/atrinik/play/v1alpha1/play_pb.ts';
 import { MAXIMUM_THINGS } from './world.ts';
 
@@ -20,8 +21,9 @@ export function isFigureName(name: string): boolean {
   return name.length <= MAXIMUM_FIGURE_NAME_BYTES && /^[a-z0-9_]+$/.test(name);
 }
 
-export function checkFigure({ parts }: Figure): void {
+export function checkFigure({ parts, people, choices }: Figure): void {
   checkRange('parts of a figure', parts.length, 0, MAXIMUM_FIGURE_PARTS);
+  checkPeople(people, choices);
   for (const { slot, name, colours, magic } of parts) {
     if (slot === 0) throw invalid('a part has no slot');
     checkName('part', name);

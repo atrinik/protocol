@@ -33,7 +33,10 @@ func IsFigureName(name string) bool {
 }
 
 func checkFigure(figure *playv1alpha1.Figure) error {
-	if err := checkRange("parts of a figure", len(figure.GetParts()), 0, MaximumFigureParts); err != nil {
+	if err := first(
+		checkRange("parts of a figure", len(figure.GetParts()), 0, MaximumFigureParts),
+		checkPeople(figure.GetPeople(), figure.GetChoices()),
+	); err != nil {
 		return err
 	}
 	for _, part := range figure.GetParts() {
