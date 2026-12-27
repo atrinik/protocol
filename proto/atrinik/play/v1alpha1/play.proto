@@ -39,6 +39,8 @@ enum Feature {
   FEATURE_RESTING = 15;
   // Dyeing items, washing them, and what a page needs to show it before.
   FEATURE_DYES = 16;
+  // The calendar, the weather, and the snow and water on the ground.
+  FEATURE_WEATHER = 17;
 
   // Set aside, so that parts made at the same time do not collide. spec/play.md,
   // section "Numbers set aside", explains these ranges, here and below.
@@ -135,6 +137,10 @@ message ServerMessage {
     Journal journal = 51;
     Trade trade = 52;
     TradeEnded trade_ended = 53;
+    Calendar calendar = 64;
+    Weather weather = 65;
+    Lightning lightning = 66;
+    WeatherCalled weather_called = 67;
   }
 
   // Items
@@ -353,7 +359,8 @@ message Stay {
 message Refused {
   uint32 request = 1;
   Reason reason = 2;
-  // With REASON_TOO_MANY_ATTEMPTS: how long to wait. Otherwise 0.
+  // With REASON_TOO_MANY_ATTEMPTS and REASON_WEATHER_CALLED: how long to wait.
+  // Otherwise 0.
   uint32 retry_seconds = 3;
 
   enum Reason {
@@ -435,6 +442,13 @@ message Refused {
     REASON_NOT_TAKEN = 67;
     // The player's character already has this, such as a spell.
     REASON_ALREADY_KNOWN = 68;
+
+    // Somebody has called the weather here not long ago, or the player anywhere.
+    REASON_WEATHER_CALLED = 80;
+    // Nobody can call the weather in this place, or not this weather.
+    REASON_NO_WEATHER_HERE = 81;
+    // A flame does not burn in this rain.
+    REASON_TOO_WET = 82;
 
     // Items
     reserved 37 to 39;
@@ -1192,6 +1206,15 @@ message Own {
   // Such as strength and protections. A fact replaces the one with the same name.
   repeated Fact facts = 10;
   repeated QuickSlot quick_slots = 11;
+  Cold cold = 12;
+}
+
+// How cold the player's character is.
+message Cold {
+  // 0 to 100.
+  uint32 now = 1;
+  // What now moves towards, as long as nothing changes.
+  uint32 goal = 2;
 }
 
 // In whole points, rounded up.
@@ -1650,3 +1673,120 @@ message EndTrade {
 
 // The trade window is closed.
 message TradeEnded {}
+
+// The time of the game on the plane of the last Arrived. The browser counts on from it.
+message Calendar {
+  // How many ticks a day has. It has 24 hours of the same length.
+  uint32 day_ticks = 1;
+  // The tick of a midnight. It can be negative, because ticks begin with the server.
+  sint32 midnight = 2;
+  // The day that began then: 1 to 28, which every month has.
+  uint32 day = 3;
+  // 1 to the number of months.
+  uint32 month = 4;
+  uint32 year = 5;
+  // All months of a year, in their order.
+  repeated Month months = 6;
+  // If it is there, light and temperature are always those of this hour, 0 to 23.
+  // The date goes on.
+  optional uint32 fixed_hour = 7;
+  // If it is there, season, temperature and the height of the sun are always those
+  // of the middle of this month. The date goes on.
+  optional uint32 fixed_month = 8;
+}
+
+message Month {
+  string name = 1;
+  string season = 2;
+  // In degrees Celsius, in the middle of the month, halfway between noon and midnight.
+  sint32 temperature = 3;
+}
+
+// The weather of areas, or what has changed about it.
+message Weather {
+  // Each area at most once, and none that is in areas_gone.
+  repeated AreaWeather areas = 1;
+  // Names of areas that the server says nothing more about. The browser forgets them.
+  repeated string areas_gone = 2;
+}
+
+message AreaWeather {
+  // As in weather_area of a zone in the pieces.
+  string area = 1;
+  // The area as a whole. Whatever the browser knew of it no longer counts. Without
+  // this the lines only go on.
+  AreaStart start = 2;
+  // Lines of rain, snow, fog and wind, each kind at most once. With start these are all
+  // that are not 0. Otherwise they go on, and the others stay as they are.
+  repeated WeatherLine lines = 3;
+}
+
+message AreaStart {
+  // How much warmer than the calendar it is here, in degrees.
+  sint32 warmer = 1;
+  Ground ground = 2;
+  // The weather is also under roofs and in caves.
+  bool is_inside_too = 3;
+  // Deep snow makes slower here.
+  bool snow_slows = 4;
+  // One sees less far in fog and storms here.
+  bool limits_sight = 5;
+}
+
+// Snow and water on the ground of an area. The browser counts on from it by the rule
+// in spec/play.md.
+message Ground {
+  // Of the last step of the rule that is not after now. The next one is 100 ticks later.
+  sint32 tick = 1;
+  // 0 to 100000.
+  uint32 snow = 2;
+  uint32 wet = 3;
+}
+
+// How strong something is over time.
+message WeatherLine {
+  Kind kind = 1;
+  // In the order of their ticks. Without start in the area they follow the last point that
+  // the browser has, and the first one is as strong as that.
+  repeated WeatherPoint points = 2;
+
+  enum Kind {
+    KIND_UNSPECIFIED = 0;
+    KIND_RAIN = 1;
+    KIND_SNOW = 2;
+    KIND_FOG = 3;
+    KIND_WIND = 4;
+  }
+}
+
+// Between two points it goes straight. After the last one it stays as it is.
+message WeatherPoint {
+  sint32 tick = 1;
+  // 0 to 100.
+  uint32 strength = 2;
+  // Only of KIND_WIND: where it blows to. 256 to a full turn, 0 is north, 64 east.
+  uint32 direction = 3;
+}
+
+// A flash. It does no harm.
+message Lightning {
+  uint32 tick = 1;
+  string area = 2;
+  // Where it strikes, if the browser has been told of a piece with this tile.
+  TilePlace tile = 3;
+}
+
+// Somebody has changed the weather in an area where the player is.
+message WeatherCalled {
+  string area = 1;
+  // The name of the one who did it.
+  string by = 2;
+  Call call = 3;
+
+  enum Call {
+    CALL_UNSPECIFIED = 0;
+    CALL_RAIN = 1;
+    CALL_SNOW = 2;
+    CALL_CLEAR = 3;
+  }
+}

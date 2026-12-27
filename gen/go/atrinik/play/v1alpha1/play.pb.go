@@ -59,6 +59,8 @@ const (
 	Feature_FEATURE_RESTING Feature = 15
 	// Dyeing items, washing them, and what a page needs to show it before.
 	Feature_FEATURE_DYES Feature = 16
+	// The calendar, the weather, and the snow and water on the ground.
+	Feature_FEATURE_WEATHER Feature = 17
 )
 
 // Enum value maps for Feature.
@@ -77,6 +79,7 @@ var (
 		14: "FEATURE_FIGURES",
 		15: "FEATURE_RESTING",
 		16: "FEATURE_DYES",
+		17: "FEATURE_WEATHER",
 	}
 	Feature_value = map[string]int32{
 		"FEATURE_UNSPECIFIED": 0,
@@ -92,6 +95,7 @@ var (
 		"FEATURE_FIGURES":     14,
 		"FEATURE_RESTING":     15,
 		"FEATURE_DYES":        16,
+		"FEATURE_WEATHER":     17,
 	}
 )
 
@@ -758,6 +762,12 @@ const (
 	Refused_REASON_NOT_TAKEN Refused_Reason = 67
 	// The player's character already has this, such as a spell.
 	Refused_REASON_ALREADY_KNOWN Refused_Reason = 68
+	// Somebody has called the weather here not long ago, or the player anywhere.
+	Refused_REASON_WEATHER_CALLED Refused_Reason = 80
+	// Nobody can call the weather in this place, or not this weather.
+	Refused_REASON_NO_WEATHER_HERE Refused_Reason = 81
+	// A flame does not burn in this rain.
+	Refused_REASON_TOO_WET Refused_Reason = 82
 )
 
 // Enum value maps for Refused_Reason.
@@ -803,6 +813,9 @@ var (
 		66: "REASON_PRICE_CHANGED",
 		67: "REASON_NOT_TAKEN",
 		68: "REASON_ALREADY_KNOWN",
+		80: "REASON_WEATHER_CALLED",
+		81: "REASON_NO_WEATHER_HERE",
+		82: "REASON_TOO_WET",
 	}
 	Refused_Reason_value = map[string]int32{
 		"REASON_UNSPECIFIED":         0,
@@ -845,6 +858,9 @@ var (
 		"REASON_PRICE_CHANGED":       66,
 		"REASON_NOT_TAKEN":           67,
 		"REASON_ALREADY_KNOWN":       68,
+		"REASON_WEATHER_CALLED":      80,
+		"REASON_NO_WEATHER_HERE":     81,
+		"REASON_TOO_WET":             82,
 	}
 )
 
@@ -1308,7 +1324,7 @@ func (x Effect_Kind) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Effect_Kind.Descriptor instead.
 func (Effect_Kind) EnumDescriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{83, 0}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{84, 0}
 }
 
 type Spell_Aim int32
@@ -1360,7 +1376,7 @@ func (x Spell_Aim) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Spell_Aim.Descriptor instead.
 func (Spell_Aim) EnumDescriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{84, 0}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{85, 0}
 }
 
 type Hit_Result int32
@@ -1413,7 +1429,7 @@ func (x Hit_Result) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Hit_Result.Descriptor instead.
 func (Hit_Result) EnumDescriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{93, 0}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{94, 0}
 }
 
 type Act_Kind int32
@@ -1465,7 +1481,7 @@ func (x Act_Kind) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Act_Kind.Descriptor instead.
 func (Act_Kind) EnumDescriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{94, 0}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{95, 0}
 }
 
 type SpeechPart_Kind int32
@@ -1525,7 +1541,7 @@ func (x SpeechPart_Kind) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use SpeechPart_Kind.Descriptor instead.
 func (SpeechPart_Kind) EnumDescriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{101, 0}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{102, 0}
 }
 
 type Line_Kind int32
@@ -1581,7 +1597,7 @@ func (x Line_Kind) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Line_Kind.Descriptor instead.
 func (Line_Kind) EnumDescriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{104, 0}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{105, 0}
 }
 
 type Need_Kind int32
@@ -1632,7 +1648,7 @@ func (x Need_Kind) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Need_Kind.Descriptor instead.
 func (Need_Kind) EnumDescriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{108, 0}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{109, 0}
 }
 
 // For words and pictures of the page's own.
@@ -1693,7 +1709,114 @@ func (x Service_Kind) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Service_Kind.Descriptor instead.
 func (Service_Kind) EnumDescriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{111, 0}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{112, 0}
+}
+
+type WeatherLine_Kind int32
+
+const (
+	WeatherLine_KIND_UNSPECIFIED WeatherLine_Kind = 0
+	WeatherLine_KIND_RAIN        WeatherLine_Kind = 1
+	WeatherLine_KIND_SNOW        WeatherLine_Kind = 2
+	WeatherLine_KIND_FOG         WeatherLine_Kind = 3
+	WeatherLine_KIND_WIND        WeatherLine_Kind = 4
+)
+
+// Enum value maps for WeatherLine_Kind.
+var (
+	WeatherLine_Kind_name = map[int32]string{
+		0: "KIND_UNSPECIFIED",
+		1: "KIND_RAIN",
+		2: "KIND_SNOW",
+		3: "KIND_FOG",
+		4: "KIND_WIND",
+	}
+	WeatherLine_Kind_value = map[string]int32{
+		"KIND_UNSPECIFIED": 0,
+		"KIND_RAIN":        1,
+		"KIND_SNOW":        2,
+		"KIND_FOG":         3,
+		"KIND_WIND":        4,
+	}
+)
+
+func (x WeatherLine_Kind) Enum() *WeatherLine_Kind {
+	p := new(WeatherLine_Kind)
+	*p = x
+	return p
+}
+
+func (x WeatherLine_Kind) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (WeatherLine_Kind) Descriptor() protoreflect.EnumDescriptor {
+	return file_atrinik_play_v1alpha1_play_proto_enumTypes[25].Descriptor()
+}
+
+func (WeatherLine_Kind) Type() protoreflect.EnumType {
+	return &file_atrinik_play_v1alpha1_play_proto_enumTypes[25]
+}
+
+func (x WeatherLine_Kind) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use WeatherLine_Kind.Descriptor instead.
+func (WeatherLine_Kind) EnumDescriptor() ([]byte, []int) {
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{124, 0}
+}
+
+type WeatherCalled_Call int32
+
+const (
+	WeatherCalled_CALL_UNSPECIFIED WeatherCalled_Call = 0
+	WeatherCalled_CALL_RAIN        WeatherCalled_Call = 1
+	WeatherCalled_CALL_SNOW        WeatherCalled_Call = 2
+	WeatherCalled_CALL_CLEAR       WeatherCalled_Call = 3
+)
+
+// Enum value maps for WeatherCalled_Call.
+var (
+	WeatherCalled_Call_name = map[int32]string{
+		0: "CALL_UNSPECIFIED",
+		1: "CALL_RAIN",
+		2: "CALL_SNOW",
+		3: "CALL_CLEAR",
+	}
+	WeatherCalled_Call_value = map[string]int32{
+		"CALL_UNSPECIFIED": 0,
+		"CALL_RAIN":        1,
+		"CALL_SNOW":        2,
+		"CALL_CLEAR":       3,
+	}
+)
+
+func (x WeatherCalled_Call) Enum() *WeatherCalled_Call {
+	p := new(WeatherCalled_Call)
+	*p = x
+	return p
+}
+
+func (x WeatherCalled_Call) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (WeatherCalled_Call) Descriptor() protoreflect.EnumDescriptor {
+	return file_atrinik_play_v1alpha1_play_proto_enumTypes[26].Descriptor()
+}
+
+func (WeatherCalled_Call) Type() protoreflect.EnumType {
+	return &file_atrinik_play_v1alpha1_play_proto_enumTypes[26]
+}
+
+func (x WeatherCalled_Call) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use WeatherCalled_Call.Descriptor instead.
+func (WeatherCalled_Call) EnumDescriptor() ([]byte, []int) {
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{127, 0}
 }
 
 // Everything a browser sends. A message without a known member is ignored.
@@ -2391,6 +2514,10 @@ type ServerMessage struct {
 	//	*ServerMessage_Journal
 	//	*ServerMessage_Trade
 	//	*ServerMessage_TradeEnded
+	//	*ServerMessage_Calendar
+	//	*ServerMessage_Weather
+	//	*ServerMessage_Lightning
+	//	*ServerMessage_WeatherCalled
 	Message       isServerMessage_Message `protobuf_oneof:"message"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2712,6 +2839,42 @@ func (x *ServerMessage) GetTradeEnded() *TradeEnded {
 	return nil
 }
 
+func (x *ServerMessage) GetCalendar() *Calendar {
+	if x != nil {
+		if x, ok := x.Message.(*ServerMessage_Calendar); ok {
+			return x.Calendar
+		}
+	}
+	return nil
+}
+
+func (x *ServerMessage) GetWeather() *Weather {
+	if x != nil {
+		if x, ok := x.Message.(*ServerMessage_Weather); ok {
+			return x.Weather
+		}
+	}
+	return nil
+}
+
+func (x *ServerMessage) GetLightning() *Lightning {
+	if x != nil {
+		if x, ok := x.Message.(*ServerMessage_Lightning); ok {
+			return x.Lightning
+		}
+	}
+	return nil
+}
+
+func (x *ServerMessage) GetWeatherCalled() *WeatherCalled {
+	if x != nil {
+		if x, ok := x.Message.(*ServerMessage_WeatherCalled); ok {
+			return x.WeatherCalled
+		}
+	}
+	return nil
+}
+
 type isServerMessage_Message interface {
 	isServerMessage_Message()
 }
@@ -2840,6 +3003,22 @@ type ServerMessage_TradeEnded struct {
 	TradeEnded *TradeEnded `protobuf:"bytes,53,opt,name=trade_ended,json=tradeEnded,proto3,oneof"`
 }
 
+type ServerMessage_Calendar struct {
+	Calendar *Calendar `protobuf:"bytes,64,opt,name=calendar,proto3,oneof"`
+}
+
+type ServerMessage_Weather struct {
+	Weather *Weather `protobuf:"bytes,65,opt,name=weather,proto3,oneof"`
+}
+
+type ServerMessage_Lightning struct {
+	Lightning *Lightning `protobuf:"bytes,66,opt,name=lightning,proto3,oneof"`
+}
+
+type ServerMessage_WeatherCalled struct {
+	WeatherCalled *WeatherCalled `protobuf:"bytes,67,opt,name=weather_called,json=weatherCalled,proto3,oneof"`
+}
+
 func (*ServerMessage_Hello) isServerMessage_Message() {}
 
 func (*ServerMessage_LoggedIn) isServerMessage_Message() {}
@@ -2901,6 +3080,14 @@ func (*ServerMessage_Journal) isServerMessage_Message() {}
 func (*ServerMessage_Trade) isServerMessage_Message() {}
 
 func (*ServerMessage_TradeEnded) isServerMessage_Message() {}
+
+func (*ServerMessage_Calendar) isServerMessage_Message() {}
+
+func (*ServerMessage_Weather) isServerMessage_Message() {}
+
+func (*ServerMessage_Lightning) isServerMessage_Message() {}
+
+func (*ServerMessage_WeatherCalled) isServerMessage_Message() {}
 
 // The first message on a connection.
 type ClientHello struct {
@@ -4085,7 +4272,8 @@ type Refused struct {
 	state   protoimpl.MessageState `protogen:"open.v1"`
 	Request uint32                 `protobuf:"varint,1,opt,name=request,proto3" json:"request,omitempty"`
 	Reason  Refused_Reason         `protobuf:"varint,2,opt,name=reason,proto3,enum=atrinik.play.v1alpha1.Refused_Reason" json:"reason,omitempty"`
-	// With REASON_TOO_MANY_ATTEMPTS: how long to wait. Otherwise 0.
+	// With REASON_TOO_MANY_ATTEMPTS and REASON_WEATHER_CALLED: how long to wait.
+	// Otherwise 0.
 	RetrySeconds  uint32 `protobuf:"varint,3,opt,name=retry_seconds,json=retrySeconds,proto3" json:"retry_seconds,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -8143,6 +8331,7 @@ type Own struct {
 	// Such as strength and protections. A fact replaces the one with the same name.
 	Facts         []*Fact      `protobuf:"bytes,10,rep,name=facts,proto3" json:"facts,omitempty"`
 	QuickSlots    []*QuickSlot `protobuf:"bytes,11,rep,name=quick_slots,json=quickSlots,proto3" json:"quick_slots,omitempty"`
+	Cold          *Cold        `protobuf:"bytes,12,opt,name=cold,proto3" json:"cold,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -8254,6 +8443,68 @@ func (x *Own) GetQuickSlots() []*QuickSlot {
 	return nil
 }
 
+func (x *Own) GetCold() *Cold {
+	if x != nil {
+		return x.Cold
+	}
+	return nil
+}
+
+// How cold the player's character is.
+type Cold struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// 0 to 100.
+	Now uint32 `protobuf:"varint,1,opt,name=now,proto3" json:"now,omitempty"`
+	// What now moves towards, as long as nothing changes.
+	Goal          uint32 `protobuf:"varint,2,opt,name=goal,proto3" json:"goal,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Cold) Reset() {
+	*x = Cold{}
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[80]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Cold) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Cold) ProtoMessage() {}
+
+func (x *Cold) ProtoReflect() protoreflect.Message {
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[80]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Cold.ProtoReflect.Descriptor instead.
+func (*Cold) Descriptor() ([]byte, []int) {
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{80}
+}
+
+func (x *Cold) GetNow() uint32 {
+	if x != nil {
+		return x.Now
+	}
+	return 0
+}
+
+func (x *Cold) GetGoal() uint32 {
+	if x != nil {
+		return x.Goal
+	}
+	return 0
+}
+
 // In whole points, rounded up.
 type Vitals struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -8267,7 +8518,7 @@ type Vitals struct {
 
 func (x *Vitals) Reset() {
 	*x = Vitals{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[80]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[81]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8279,7 +8530,7 @@ func (x *Vitals) String() string {
 func (*Vitals) ProtoMessage() {}
 
 func (x *Vitals) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[80]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[81]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8292,7 +8543,7 @@ func (x *Vitals) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Vitals.ProtoReflect.Descriptor instead.
 func (*Vitals) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{80}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{81}
 }
 
 func (x *Vitals) GetHealth() uint32 {
@@ -8337,7 +8588,7 @@ type Progress struct {
 
 func (x *Progress) Reset() {
 	*x = Progress{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[81]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[82]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8349,7 +8600,7 @@ func (x *Progress) String() string {
 func (*Progress) ProtoMessage() {}
 
 func (x *Progress) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[81]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[82]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8362,7 +8613,7 @@ func (x *Progress) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Progress.ProtoReflect.Descriptor instead.
 func (*Progress) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{81}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{82}
 }
 
 func (x *Progress) GetLevel() uint32 {
@@ -8406,7 +8657,7 @@ type Skill struct {
 
 func (x *Skill) Reset() {
 	*x = Skill{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[82]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[83]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8418,7 +8669,7 @@ func (x *Skill) String() string {
 func (*Skill) ProtoMessage() {}
 
 func (x *Skill) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[82]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[83]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8431,7 +8682,7 @@ func (x *Skill) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Skill.ProtoReflect.Descriptor instead.
 func (*Skill) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{82}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{83}
 }
 
 func (x *Skill) GetId() uint32 {
@@ -8479,7 +8730,7 @@ type Effect struct {
 
 func (x *Effect) Reset() {
 	*x = Effect{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[83]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[84]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8491,7 +8742,7 @@ func (x *Effect) String() string {
 func (*Effect) ProtoMessage() {}
 
 func (x *Effect) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[83]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[84]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8504,7 +8755,7 @@ func (x *Effect) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Effect.ProtoReflect.Descriptor instead.
 func (*Effect) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{83}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{84}
 }
 
 func (x *Effect) GetId() uint32 {
@@ -8573,7 +8824,7 @@ type Spell struct {
 
 func (x *Spell) Reset() {
 	*x = Spell{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[84]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[85]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8585,7 +8836,7 @@ func (x *Spell) String() string {
 func (*Spell) ProtoMessage() {}
 
 func (x *Spell) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[84]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[85]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8598,7 +8849,7 @@ func (x *Spell) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Spell.ProtoReflect.Descriptor instead.
 func (*Spell) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{84}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{85}
 }
 
 func (x *Spell) GetId() uint32 {
@@ -8669,7 +8920,7 @@ type QuickSlot struct {
 
 func (x *QuickSlot) Reset() {
 	*x = QuickSlot{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[85]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[86]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8681,7 +8932,7 @@ func (x *QuickSlot) String() string {
 func (*QuickSlot) ProtoMessage() {}
 
 func (x *QuickSlot) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[85]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[86]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8694,7 +8945,7 @@ func (x *QuickSlot) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QuickSlot.ProtoReflect.Descriptor instead.
 func (*QuickSlot) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{85}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{86}
 }
 
 func (x *QuickSlot) GetSlot() uint32 {
@@ -8776,7 +9027,7 @@ type SetQuickSlot struct {
 
 func (x *SetQuickSlot) Reset() {
 	*x = SetQuickSlot{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[86]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[87]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8788,7 +9039,7 @@ func (x *SetQuickSlot) String() string {
 func (*SetQuickSlot) ProtoMessage() {}
 
 func (x *SetQuickSlot) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[86]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[87]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8801,7 +9052,7 @@ func (x *SetQuickSlot) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetQuickSlot.ProtoReflect.Descriptor instead.
 func (*SetQuickSlot) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{86}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{87}
 }
 
 func (x *SetQuickSlot) GetRequest() uint32 {
@@ -8873,7 +9124,7 @@ type Target struct {
 
 func (x *Target) Reset() {
 	*x = Target{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[87]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[88]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8885,7 +9136,7 @@ func (x *Target) String() string {
 func (*Target) ProtoMessage() {}
 
 func (x *Target) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[87]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[88]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8898,7 +9149,7 @@ func (x *Target) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Target.ProtoReflect.Descriptor instead.
 func (*Target) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{87}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{88}
 }
 
 func (x *Target) GetRequest() uint32 {
@@ -8934,7 +9185,7 @@ type Targeted struct {
 
 func (x *Targeted) Reset() {
 	*x = Targeted{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[88]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[89]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8946,7 +9197,7 @@ func (x *Targeted) String() string {
 func (*Targeted) ProtoMessage() {}
 
 func (x *Targeted) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[88]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[89]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8959,7 +9210,7 @@ func (x *Targeted) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Targeted.ProtoReflect.Descriptor instead.
 func (*Targeted) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{88}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{89}
 }
 
 func (x *Targeted) GetThing() uint32 {
@@ -8993,7 +9244,7 @@ type Shoot struct {
 
 func (x *Shoot) Reset() {
 	*x = Shoot{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[89]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[90]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9005,7 +9256,7 @@ func (x *Shoot) String() string {
 func (*Shoot) ProtoMessage() {}
 
 func (x *Shoot) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[89]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[90]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9018,7 +9269,7 @@ func (x *Shoot) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Shoot.ProtoReflect.Descriptor instead.
 func (*Shoot) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{89}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{90}
 }
 
 func (x *Shoot) GetRequest() uint32 {
@@ -9089,7 +9340,7 @@ type Cast struct {
 
 func (x *Cast) Reset() {
 	*x = Cast{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[90]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[91]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9101,7 +9352,7 @@ func (x *Cast) String() string {
 func (*Cast) ProtoMessage() {}
 
 func (x *Cast) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[90]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[91]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9114,7 +9365,7 @@ func (x *Cast) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Cast.ProtoReflect.Descriptor instead.
 func (*Cast) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{90}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{91}
 }
 
 func (x *Cast) GetRequest() uint32 {
@@ -9189,7 +9440,7 @@ type Sit struct {
 
 func (x *Sit) Reset() {
 	*x = Sit{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[91]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[92]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9201,7 +9452,7 @@ func (x *Sit) String() string {
 func (*Sit) ProtoMessage() {}
 
 func (x *Sit) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[91]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[92]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9214,7 +9465,7 @@ func (x *Sit) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Sit.ProtoReflect.Descriptor instead.
 func (*Sit) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{91}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{92}
 }
 
 func (x *Sit) GetRequest() uint32 {
@@ -9252,7 +9503,7 @@ type Fight struct {
 
 func (x *Fight) Reset() {
 	*x = Fight{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[92]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[93]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9264,7 +9515,7 @@ func (x *Fight) String() string {
 func (*Fight) ProtoMessage() {}
 
 func (x *Fight) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[92]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[93]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9277,7 +9528,7 @@ func (x *Fight) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Fight.ProtoReflect.Descriptor instead.
 func (*Fight) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{92}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{93}
 }
 
 func (x *Fight) GetTick() uint32 {
@@ -9324,7 +9575,7 @@ type Hit struct {
 
 func (x *Hit) Reset() {
 	*x = Hit{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[93]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[94]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9336,7 +9587,7 @@ func (x *Hit) String() string {
 func (*Hit) ProtoMessage() {}
 
 func (x *Hit) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[93]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[94]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9349,7 +9600,7 @@ func (x *Hit) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Hit.ProtoReflect.Descriptor instead.
 func (*Hit) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{93}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{94}
 }
 
 func (x *Hit) GetBy() uint32 {
@@ -9400,7 +9651,7 @@ type Act struct {
 
 func (x *Act) Reset() {
 	*x = Act{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[94]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[95]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9412,7 +9663,7 @@ func (x *Act) String() string {
 func (*Act) ProtoMessage() {}
 
 func (x *Act) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[94]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[95]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9425,7 +9676,7 @@ func (x *Act) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Act.ProtoReflect.Descriptor instead.
 func (*Act) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{94}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{95}
 }
 
 func (x *Act) GetThing() uint32 {
@@ -9464,7 +9715,7 @@ type Shot struct {
 
 func (x *Shot) Reset() {
 	*x = Shot{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[95]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[96]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9476,7 +9727,7 @@ func (x *Shot) String() string {
 func (*Shot) ProtoMessage() {}
 
 func (x *Shot) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[95]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[96]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9489,7 +9740,7 @@ func (x *Shot) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Shot.ProtoReflect.Descriptor instead.
 func (*Shot) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{95}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{96}
 }
 
 func (x *Shot) GetFrom() *Position {
@@ -9538,7 +9789,7 @@ type Died struct {
 
 func (x *Died) Reset() {
 	*x = Died{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[96]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[97]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9550,7 +9801,7 @@ func (x *Died) String() string {
 func (*Died) ProtoMessage() {}
 
 func (x *Died) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[96]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[97]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9563,7 +9814,7 @@ func (x *Died) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Died.ProtoReflect.Descriptor instead.
 func (*Died) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{96}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{97}
 }
 
 func (x *Died) GetBy() string {
@@ -9584,7 +9835,7 @@ type Talk struct {
 
 func (x *Talk) Reset() {
 	*x = Talk{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[97]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[98]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9596,7 +9847,7 @@ func (x *Talk) String() string {
 func (*Talk) ProtoMessage() {}
 
 func (x *Talk) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[97]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[98]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9609,7 +9860,7 @@ func (x *Talk) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Talk.ProtoReflect.Descriptor instead.
 func (*Talk) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{97}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{98}
 }
 
 func (x *Talk) GetRequest() uint32 {
@@ -9643,7 +9894,7 @@ type Answer struct {
 
 func (x *Answer) Reset() {
 	*x = Answer{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[98]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[99]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9655,7 +9906,7 @@ func (x *Answer) String() string {
 func (*Answer) ProtoMessage() {}
 
 func (x *Answer) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[98]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[99]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9668,7 +9919,7 @@ func (x *Answer) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Answer.ProtoReflect.Descriptor instead.
 func (*Answer) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{98}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{99}
 }
 
 func (x *Answer) GetRequest() uint32 {
@@ -9737,7 +9988,7 @@ type EndTalk struct {
 
 func (x *EndTalk) Reset() {
 	*x = EndTalk{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[99]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[100]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9749,7 +10000,7 @@ func (x *EndTalk) String() string {
 func (*EndTalk) ProtoMessage() {}
 
 func (x *EndTalk) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[99]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[100]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9762,7 +10013,7 @@ func (x *EndTalk) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EndTalk.ProtoReflect.Descriptor instead.
 func (*EndTalk) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{99}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{100}
 }
 
 func (x *EndTalk) GetRequest() uint32 {
@@ -9796,7 +10047,7 @@ type Speech struct {
 
 func (x *Speech) Reset() {
 	*x = Speech{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[100]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[101]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9808,7 +10059,7 @@ func (x *Speech) String() string {
 func (*Speech) ProtoMessage() {}
 
 func (x *Speech) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[100]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[101]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9821,7 +10072,7 @@ func (x *Speech) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Speech.ProtoReflect.Descriptor instead.
 func (*Speech) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{100}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{101}
 }
 
 func (x *Speech) GetNumber() uint32 {
@@ -9888,7 +10139,7 @@ type SpeechPart struct {
 
 func (x *SpeechPart) Reset() {
 	*x = SpeechPart{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[101]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[102]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9900,7 +10151,7 @@ func (x *SpeechPart) String() string {
 func (*SpeechPart) ProtoMessage() {}
 
 func (x *SpeechPart) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[101]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[102]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9913,7 +10164,7 @@ func (x *SpeechPart) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SpeechPart.ProtoReflect.Descriptor instead.
 func (*SpeechPart) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{101}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{102}
 }
 
 func (x *SpeechPart) GetKind() SpeechPart_Kind {
@@ -9955,7 +10206,7 @@ type Choice struct {
 
 func (x *Choice) Reset() {
 	*x = Choice{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[102]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[103]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9967,7 +10218,7 @@ func (x *Choice) String() string {
 func (*Choice) ProtoMessage() {}
 
 func (x *Choice) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[102]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[103]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9980,7 +10231,7 @@ func (x *Choice) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Choice.ProtoReflect.Descriptor instead.
 func (*Choice) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{102}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{103}
 }
 
 func (x *Choice) GetNumber() uint32 {
@@ -10006,7 +10257,7 @@ type TalkEnded struct {
 
 func (x *TalkEnded) Reset() {
 	*x = TalkEnded{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[103]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[104]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10018,7 +10269,7 @@ func (x *TalkEnded) String() string {
 func (*TalkEnded) ProtoMessage() {}
 
 func (x *TalkEnded) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[103]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[104]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10031,7 +10282,7 @@ func (x *TalkEnded) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TalkEnded.ProtoReflect.Descriptor instead.
 func (*TalkEnded) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{103}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{104}
 }
 
 // Something to read outside of any window.
@@ -10052,7 +10303,7 @@ type Line struct {
 
 func (x *Line) Reset() {
 	*x = Line{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[104]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[105]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10064,7 +10315,7 @@ func (x *Line) String() string {
 func (*Line) ProtoMessage() {}
 
 func (x *Line) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[104]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[105]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10077,7 +10328,7 @@ func (x *Line) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Line.ProtoReflect.Descriptor instead.
 func (*Line) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{104}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{105}
 }
 
 func (x *Line) GetKind() Line_Kind {
@@ -10145,7 +10396,7 @@ type Journal struct {
 
 func (x *Journal) Reset() {
 	*x = Journal{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[105]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[106]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10157,7 +10408,7 @@ func (x *Journal) String() string {
 func (*Journal) ProtoMessage() {}
 
 func (x *Journal) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[105]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[106]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10170,7 +10421,7 @@ func (x *Journal) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Journal.ProtoReflect.Descriptor instead.
 func (*Journal) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{105}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{106}
 }
 
 func (x *Journal) GetIsStart() bool {
@@ -10213,7 +10464,7 @@ type Quest struct {
 
 func (x *Quest) Reset() {
 	*x = Quest{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[106]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[107]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10225,7 +10476,7 @@ func (x *Quest) String() string {
 func (*Quest) ProtoMessage() {}
 
 func (x *Quest) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[106]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[107]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10238,7 +10489,7 @@ func (x *Quest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Quest.ProtoReflect.Descriptor instead.
 func (*Quest) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{106}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{107}
 }
 
 func (x *Quest) GetId() uint32 {
@@ -10281,7 +10532,7 @@ type QuestPart struct {
 
 func (x *QuestPart) Reset() {
 	*x = QuestPart{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[107]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[108]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10293,7 +10544,7 @@ func (x *QuestPart) String() string {
 func (*QuestPart) ProtoMessage() {}
 
 func (x *QuestPart) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[107]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[108]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10306,7 +10557,7 @@ func (x *QuestPart) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QuestPart.ProtoReflect.Descriptor instead.
 func (*QuestPart) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{107}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{108}
 }
 
 func (x *QuestPart) GetId() uint32 {
@@ -10373,7 +10624,7 @@ type Need struct {
 
 func (x *Need) Reset() {
 	*x = Need{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[108]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[109]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10385,7 +10636,7 @@ func (x *Need) String() string {
 func (*Need) ProtoMessage() {}
 
 func (x *Need) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[108]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[109]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10398,7 +10649,7 @@ func (x *Need) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Need.ProtoReflect.Descriptor instead.
 func (*Need) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{108}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{109}
 }
 
 func (x *Need) GetKind() Need_Kind {
@@ -10461,7 +10712,7 @@ type Trade struct {
 
 func (x *Trade) Reset() {
 	*x = Trade{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[109]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[110]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10473,7 +10724,7 @@ func (x *Trade) String() string {
 func (*Trade) ProtoMessage() {}
 
 func (x *Trade) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[109]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[110]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10486,7 +10737,7 @@ func (x *Trade) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Trade.ProtoReflect.Descriptor instead.
 func (*Trade) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{109}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{110}
 }
 
 func (x *Trade) GetThing() uint32 {
@@ -10571,7 +10822,7 @@ type Offer struct {
 
 func (x *Offer) Reset() {
 	*x = Offer{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[110]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[111]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10583,7 +10834,7 @@ func (x *Offer) String() string {
 func (*Offer) ProtoMessage() {}
 
 func (x *Offer) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[110]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[111]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10596,7 +10847,7 @@ func (x *Offer) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Offer.ProtoReflect.Descriptor instead.
 func (*Offer) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{110}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{111}
 }
 
 func (x *Offer) GetId() uint32 {
@@ -10705,7 +10956,7 @@ type Service struct {
 
 func (x *Service) Reset() {
 	*x = Service{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[111]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[112]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10717,7 +10968,7 @@ func (x *Service) String() string {
 func (*Service) ProtoMessage() {}
 
 func (x *Service) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[111]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[112]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10730,7 +10981,7 @@ func (x *Service) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Service.ProtoReflect.Descriptor instead.
 func (*Service) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{111}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{112}
 }
 
 func (x *Service) GetKind() Service_Kind {
@@ -10782,7 +11033,7 @@ type Price struct {
 
 func (x *Price) Reset() {
 	*x = Price{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[112]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[113]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10794,7 +11045,7 @@ func (x *Price) String() string {
 func (*Price) ProtoMessage() {}
 
 func (x *Price) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[112]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[113]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10807,7 +11058,7 @@ func (x *Price) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Price.ProtoReflect.Descriptor instead.
 func (*Price) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{112}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{113}
 }
 
 func (x *Price) GetItem() uint32 {
@@ -10847,7 +11098,7 @@ type Accept struct {
 
 func (x *Accept) Reset() {
 	*x = Accept{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[113]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[114]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10859,7 +11110,7 @@ func (x *Accept) String() string {
 func (*Accept) ProtoMessage() {}
 
 func (x *Accept) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[113]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[114]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10872,7 +11123,7 @@ func (x *Accept) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Accept.ProtoReflect.Descriptor instead.
 func (*Accept) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{113}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{114}
 }
 
 func (x *Accept) GetRequest() uint32 {
@@ -10926,7 +11177,7 @@ type Sell struct {
 
 func (x *Sell) Reset() {
 	*x = Sell{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[114]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[115]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10938,7 +11189,7 @@ func (x *Sell) String() string {
 func (*Sell) ProtoMessage() {}
 
 func (x *Sell) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[114]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[115]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10951,7 +11202,7 @@ func (x *Sell) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Sell.ProtoReflect.Descriptor instead.
 func (*Sell) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{114}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{115}
 }
 
 func (x *Sell) GetRequest() uint32 {
@@ -10999,7 +11250,7 @@ type EndTrade struct {
 
 func (x *EndTrade) Reset() {
 	*x = EndTrade{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[115]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[116]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11011,7 +11262,7 @@ func (x *EndTrade) String() string {
 func (*EndTrade) ProtoMessage() {}
 
 func (x *EndTrade) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[115]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[116]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11024,7 +11275,7 @@ func (x *EndTrade) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EndTrade.ProtoReflect.Descriptor instead.
 func (*EndTrade) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{115}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{116}
 }
 
 func (x *EndTrade) GetRequest() uint32 {
@@ -11043,7 +11294,7 @@ type TradeEnded struct {
 
 func (x *TradeEnded) Reset() {
 	*x = TradeEnded{}
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[116]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[117]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11055,7 +11306,7 @@ func (x *TradeEnded) String() string {
 func (*TradeEnded) ProtoMessage() {}
 
 func (x *TradeEnded) ProtoReflect() protoreflect.Message {
-	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[116]
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[117]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11068,7 +11319,684 @@ func (x *TradeEnded) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TradeEnded.ProtoReflect.Descriptor instead.
 func (*TradeEnded) Descriptor() ([]byte, []int) {
-	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{116}
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{117}
+}
+
+// The time of the game on the plane of the last Arrived. The browser counts on from it.
+type Calendar struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// How many ticks a day has. It has 24 hours of the same length.
+	DayTicks uint32 `protobuf:"varint,1,opt,name=day_ticks,json=dayTicks,proto3" json:"day_ticks,omitempty"`
+	// The tick of a midnight. It can be negative, because ticks begin with the server.
+	Midnight int32 `protobuf:"zigzag32,2,opt,name=midnight,proto3" json:"midnight,omitempty"`
+	// The day that began then: 1 to 28, which every month has.
+	Day uint32 `protobuf:"varint,3,opt,name=day,proto3" json:"day,omitempty"`
+	// 1 to the number of months.
+	Month uint32 `protobuf:"varint,4,opt,name=month,proto3" json:"month,omitempty"`
+	Year  uint32 `protobuf:"varint,5,opt,name=year,proto3" json:"year,omitempty"`
+	// All months of a year, in their order.
+	Months []*Month `protobuf:"bytes,6,rep,name=months,proto3" json:"months,omitempty"`
+	// If it is there, light and temperature are always those of this hour, 0 to 23.
+	// The date goes on.
+	FixedHour *uint32 `protobuf:"varint,7,opt,name=fixed_hour,json=fixedHour,proto3,oneof" json:"fixed_hour,omitempty"`
+	// If it is there, season, temperature and the height of the sun are always those
+	// of the middle of this month. The date goes on.
+	FixedMonth    *uint32 `protobuf:"varint,8,opt,name=fixed_month,json=fixedMonth,proto3,oneof" json:"fixed_month,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Calendar) Reset() {
+	*x = Calendar{}
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[118]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Calendar) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Calendar) ProtoMessage() {}
+
+func (x *Calendar) ProtoReflect() protoreflect.Message {
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[118]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Calendar.ProtoReflect.Descriptor instead.
+func (*Calendar) Descriptor() ([]byte, []int) {
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{118}
+}
+
+func (x *Calendar) GetDayTicks() uint32 {
+	if x != nil {
+		return x.DayTicks
+	}
+	return 0
+}
+
+func (x *Calendar) GetMidnight() int32 {
+	if x != nil {
+		return x.Midnight
+	}
+	return 0
+}
+
+func (x *Calendar) GetDay() uint32 {
+	if x != nil {
+		return x.Day
+	}
+	return 0
+}
+
+func (x *Calendar) GetMonth() uint32 {
+	if x != nil {
+		return x.Month
+	}
+	return 0
+}
+
+func (x *Calendar) GetYear() uint32 {
+	if x != nil {
+		return x.Year
+	}
+	return 0
+}
+
+func (x *Calendar) GetMonths() []*Month {
+	if x != nil {
+		return x.Months
+	}
+	return nil
+}
+
+func (x *Calendar) GetFixedHour() uint32 {
+	if x != nil && x.FixedHour != nil {
+		return *x.FixedHour
+	}
+	return 0
+}
+
+func (x *Calendar) GetFixedMonth() uint32 {
+	if x != nil && x.FixedMonth != nil {
+		return *x.FixedMonth
+	}
+	return 0
+}
+
+type Month struct {
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	Name   string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Season string                 `protobuf:"bytes,2,opt,name=season,proto3" json:"season,omitempty"`
+	// In degrees Celsius, in the middle of the month, halfway between noon and midnight.
+	Temperature   int32 `protobuf:"zigzag32,3,opt,name=temperature,proto3" json:"temperature,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Month) Reset() {
+	*x = Month{}
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[119]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Month) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Month) ProtoMessage() {}
+
+func (x *Month) ProtoReflect() protoreflect.Message {
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[119]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Month.ProtoReflect.Descriptor instead.
+func (*Month) Descriptor() ([]byte, []int) {
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{119}
+}
+
+func (x *Month) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *Month) GetSeason() string {
+	if x != nil {
+		return x.Season
+	}
+	return ""
+}
+
+func (x *Month) GetTemperature() int32 {
+	if x != nil {
+		return x.Temperature
+	}
+	return 0
+}
+
+// The weather of areas, or what has changed about it.
+type Weather struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Each area at most once, and none that is in areas_gone.
+	Areas []*AreaWeather `protobuf:"bytes,1,rep,name=areas,proto3" json:"areas,omitempty"`
+	// Names of areas that the server says nothing more about. The browser forgets them.
+	AreasGone     []string `protobuf:"bytes,2,rep,name=areas_gone,json=areasGone,proto3" json:"areas_gone,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Weather) Reset() {
+	*x = Weather{}
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[120]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Weather) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Weather) ProtoMessage() {}
+
+func (x *Weather) ProtoReflect() protoreflect.Message {
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[120]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Weather.ProtoReflect.Descriptor instead.
+func (*Weather) Descriptor() ([]byte, []int) {
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{120}
+}
+
+func (x *Weather) GetAreas() []*AreaWeather {
+	if x != nil {
+		return x.Areas
+	}
+	return nil
+}
+
+func (x *Weather) GetAreasGone() []string {
+	if x != nil {
+		return x.AreasGone
+	}
+	return nil
+}
+
+type AreaWeather struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// As in weather_area of a zone in the pieces.
+	Area string `protobuf:"bytes,1,opt,name=area,proto3" json:"area,omitempty"`
+	// The area as a whole. Whatever the browser knew of it no longer counts. Without
+	// this the lines only go on.
+	Start *AreaStart `protobuf:"bytes,2,opt,name=start,proto3" json:"start,omitempty"`
+	// Lines of rain, snow, fog and wind, each kind at most once. With start these are all
+	// that are not 0. Otherwise they go on, and the others stay as they are.
+	Lines         []*WeatherLine `protobuf:"bytes,3,rep,name=lines,proto3" json:"lines,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AreaWeather) Reset() {
+	*x = AreaWeather{}
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[121]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AreaWeather) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AreaWeather) ProtoMessage() {}
+
+func (x *AreaWeather) ProtoReflect() protoreflect.Message {
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[121]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AreaWeather.ProtoReflect.Descriptor instead.
+func (*AreaWeather) Descriptor() ([]byte, []int) {
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{121}
+}
+
+func (x *AreaWeather) GetArea() string {
+	if x != nil {
+		return x.Area
+	}
+	return ""
+}
+
+func (x *AreaWeather) GetStart() *AreaStart {
+	if x != nil {
+		return x.Start
+	}
+	return nil
+}
+
+func (x *AreaWeather) GetLines() []*WeatherLine {
+	if x != nil {
+		return x.Lines
+	}
+	return nil
+}
+
+type AreaStart struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// How much warmer than the calendar it is here, in degrees.
+	Warmer int32   `protobuf:"zigzag32,1,opt,name=warmer,proto3" json:"warmer,omitempty"`
+	Ground *Ground `protobuf:"bytes,2,opt,name=ground,proto3" json:"ground,omitempty"`
+	// The weather is also under roofs and in caves.
+	IsInsideToo bool `protobuf:"varint,3,opt,name=is_inside_too,json=isInsideToo,proto3" json:"is_inside_too,omitempty"`
+	// Deep snow makes slower here.
+	SnowSlows bool `protobuf:"varint,4,opt,name=snow_slows,json=snowSlows,proto3" json:"snow_slows,omitempty"`
+	// One sees less far in fog and storms here.
+	LimitsSight   bool `protobuf:"varint,5,opt,name=limits_sight,json=limitsSight,proto3" json:"limits_sight,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AreaStart) Reset() {
+	*x = AreaStart{}
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[122]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AreaStart) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AreaStart) ProtoMessage() {}
+
+func (x *AreaStart) ProtoReflect() protoreflect.Message {
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[122]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AreaStart.ProtoReflect.Descriptor instead.
+func (*AreaStart) Descriptor() ([]byte, []int) {
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{122}
+}
+
+func (x *AreaStart) GetWarmer() int32 {
+	if x != nil {
+		return x.Warmer
+	}
+	return 0
+}
+
+func (x *AreaStart) GetGround() *Ground {
+	if x != nil {
+		return x.Ground
+	}
+	return nil
+}
+
+func (x *AreaStart) GetIsInsideToo() bool {
+	if x != nil {
+		return x.IsInsideToo
+	}
+	return false
+}
+
+func (x *AreaStart) GetSnowSlows() bool {
+	if x != nil {
+		return x.SnowSlows
+	}
+	return false
+}
+
+func (x *AreaStart) GetLimitsSight() bool {
+	if x != nil {
+		return x.LimitsSight
+	}
+	return false
+}
+
+// Snow and water on the ground of an area. The browser counts on from it by the rule
+// in spec/play.md.
+type Ground struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Of the last step of the rule that is not after now. The next one is 100 ticks later.
+	Tick int32 `protobuf:"zigzag32,1,opt,name=tick,proto3" json:"tick,omitempty"`
+	// 0 to 100000.
+	Snow          uint32 `protobuf:"varint,2,opt,name=snow,proto3" json:"snow,omitempty"`
+	Wet           uint32 `protobuf:"varint,3,opt,name=wet,proto3" json:"wet,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Ground) Reset() {
+	*x = Ground{}
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[123]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Ground) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Ground) ProtoMessage() {}
+
+func (x *Ground) ProtoReflect() protoreflect.Message {
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[123]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Ground.ProtoReflect.Descriptor instead.
+func (*Ground) Descriptor() ([]byte, []int) {
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{123}
+}
+
+func (x *Ground) GetTick() int32 {
+	if x != nil {
+		return x.Tick
+	}
+	return 0
+}
+
+func (x *Ground) GetSnow() uint32 {
+	if x != nil {
+		return x.Snow
+	}
+	return 0
+}
+
+func (x *Ground) GetWet() uint32 {
+	if x != nil {
+		return x.Wet
+	}
+	return 0
+}
+
+// How strong something is over time.
+type WeatherLine struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Kind  WeatherLine_Kind       `protobuf:"varint,1,opt,name=kind,proto3,enum=atrinik.play.v1alpha1.WeatherLine_Kind" json:"kind,omitempty"`
+	// In the order of their ticks. Without start in the area they follow the last point that
+	// the browser has, and the first one is as strong as that.
+	Points        []*WeatherPoint `protobuf:"bytes,2,rep,name=points,proto3" json:"points,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *WeatherLine) Reset() {
+	*x = WeatherLine{}
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[124]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WeatherLine) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WeatherLine) ProtoMessage() {}
+
+func (x *WeatherLine) ProtoReflect() protoreflect.Message {
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[124]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WeatherLine.ProtoReflect.Descriptor instead.
+func (*WeatherLine) Descriptor() ([]byte, []int) {
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{124}
+}
+
+func (x *WeatherLine) GetKind() WeatherLine_Kind {
+	if x != nil {
+		return x.Kind
+	}
+	return WeatherLine_KIND_UNSPECIFIED
+}
+
+func (x *WeatherLine) GetPoints() []*WeatherPoint {
+	if x != nil {
+		return x.Points
+	}
+	return nil
+}
+
+// Between two points it goes straight. After the last one it stays as it is.
+type WeatherPoint struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Tick  int32                  `protobuf:"zigzag32,1,opt,name=tick,proto3" json:"tick,omitempty"`
+	// 0 to 100.
+	Strength uint32 `protobuf:"varint,2,opt,name=strength,proto3" json:"strength,omitempty"`
+	// Only of KIND_WIND: where it blows to. 256 to a full turn, 0 is north, 64 east.
+	Direction     uint32 `protobuf:"varint,3,opt,name=direction,proto3" json:"direction,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *WeatherPoint) Reset() {
+	*x = WeatherPoint{}
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[125]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WeatherPoint) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WeatherPoint) ProtoMessage() {}
+
+func (x *WeatherPoint) ProtoReflect() protoreflect.Message {
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[125]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WeatherPoint.ProtoReflect.Descriptor instead.
+func (*WeatherPoint) Descriptor() ([]byte, []int) {
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{125}
+}
+
+func (x *WeatherPoint) GetTick() int32 {
+	if x != nil {
+		return x.Tick
+	}
+	return 0
+}
+
+func (x *WeatherPoint) GetStrength() uint32 {
+	if x != nil {
+		return x.Strength
+	}
+	return 0
+}
+
+func (x *WeatherPoint) GetDirection() uint32 {
+	if x != nil {
+		return x.Direction
+	}
+	return 0
+}
+
+// A flash. It does no harm.
+type Lightning struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Tick  uint32                 `protobuf:"varint,1,opt,name=tick,proto3" json:"tick,omitempty"`
+	Area  string                 `protobuf:"bytes,2,opt,name=area,proto3" json:"area,omitempty"`
+	// Where it strikes, if the browser has been told of a piece with this tile.
+	Tile          *TilePlace `protobuf:"bytes,3,opt,name=tile,proto3" json:"tile,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Lightning) Reset() {
+	*x = Lightning{}
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[126]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Lightning) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Lightning) ProtoMessage() {}
+
+func (x *Lightning) ProtoReflect() protoreflect.Message {
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[126]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Lightning.ProtoReflect.Descriptor instead.
+func (*Lightning) Descriptor() ([]byte, []int) {
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{126}
+}
+
+func (x *Lightning) GetTick() uint32 {
+	if x != nil {
+		return x.Tick
+	}
+	return 0
+}
+
+func (x *Lightning) GetArea() string {
+	if x != nil {
+		return x.Area
+	}
+	return ""
+}
+
+func (x *Lightning) GetTile() *TilePlace {
+	if x != nil {
+		return x.Tile
+	}
+	return nil
+}
+
+// Somebody has changed the weather in an area where the player is.
+type WeatherCalled struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Area  string                 `protobuf:"bytes,1,opt,name=area,proto3" json:"area,omitempty"`
+	// The name of the one who did it.
+	By            string             `protobuf:"bytes,2,opt,name=by,proto3" json:"by,omitempty"`
+	Call          WeatherCalled_Call `protobuf:"varint,3,opt,name=call,proto3,enum=atrinik.play.v1alpha1.WeatherCalled_Call" json:"call,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *WeatherCalled) Reset() {
+	*x = WeatherCalled{}
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[127]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WeatherCalled) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WeatherCalled) ProtoMessage() {}
+
+func (x *WeatherCalled) ProtoReflect() protoreflect.Message {
+	mi := &file_atrinik_play_v1alpha1_play_proto_msgTypes[127]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WeatherCalled.ProtoReflect.Descriptor instead.
+func (*WeatherCalled) Descriptor() ([]byte, []int) {
+	return file_atrinik_play_v1alpha1_play_proto_rawDescGZIP(), []int{127}
+}
+
+func (x *WeatherCalled) GetArea() string {
+	if x != nil {
+		return x.Area
+	}
+	return ""
+}
+
+func (x *WeatherCalled) GetBy() string {
+	if x != nil {
+		return x.By
+	}
+	return ""
+}
+
+func (x *WeatherCalled) GetCall() WeatherCalled_Call {
+	if x != nil {
+		return x.Call
+	}
+	return WeatherCalled_CALL_UNSPECIFIED
 }
 
 var File_atrinik_play_v1alpha1_play_proto protoreflect.FileDescriptor
@@ -11117,7 +12045,7 @@ const file_atrinik_play_v1alpha1_play_proto_rawDesc = "" +
 	"\x04sell\x184 \x01(\v2\x1b.atrinik.play.v1alpha1.SellH\x00R\x04sell\x12>\n" +
 	"\tend_trade\x185 \x01(\v2\x1f.atrinik.play.v1alpha1.EndTradeH\x00R\bendTrade\x12.\n" +
 	"\x03sit\x18@ \x01(\v2\x1a.atrinik.play.v1alpha1.SitH\x00R\x03sitB\t\n" +
-	"\amessageJ\x04\b\x1d\x10 J\x04\b$\x100J\x04\b6\x10@\"\xf3\x0e\n" +
+	"\amessageJ\x04\b\x1d\x10 J\x04\b$\x100J\x04\b6\x10@\"\xff\x10\n" +
 	"\rServerMessage\x12:\n" +
 	"\x05hello\x18\x01 \x01(\v2\".atrinik.play.v1alpha1.ServerHelloH\x00R\x05hello\x12>\n" +
 	"\tlogged_in\x18\x02 \x01(\v2\x1f.atrinik.play.v1alpha1.LoggedInH\x00R\bloggedIn\x12J\n" +
@@ -11155,7 +12083,11 @@ const file_atrinik_play_v1alpha1_play_proto_rawDesc = "" +
 	"\ajournal\x183 \x01(\v2\x1e.atrinik.play.v1alpha1.JournalH\x00R\ajournal\x124\n" +
 	"\x05trade\x184 \x01(\v2\x1c.atrinik.play.v1alpha1.TradeH\x00R\x05trade\x12D\n" +
 	"\vtrade_ended\x185 \x01(\v2!.atrinik.play.v1alpha1.TradeEndedH\x00R\n" +
-	"tradeEndedB\t\n" +
+	"tradeEnded\x12=\n" +
+	"\bcalendar\x18@ \x01(\v2\x1f.atrinik.play.v1alpha1.CalendarH\x00R\bcalendar\x12:\n" +
+	"\aweather\x18A \x01(\v2\x1e.atrinik.play.v1alpha1.WeatherH\x00R\aweather\x12@\n" +
+	"\tlightning\x18B \x01(\v2 .atrinik.play.v1alpha1.LightningH\x00R\tlightning\x12M\n" +
+	"\x0eweather_called\x18C \x01(\v2$.atrinik.play.v1alpha1.WeatherCalledH\x00R\rweatherCalledB\t\n" +
 	"\amessageJ\x04\b\x17\x10 J\x04\b$\x100J\x04\b6\x10@\"I\n" +
 	"\vClientHello\x12:\n" +
 	"\bfeatures\x18\x01 \x03(\x0e2\x1e.atrinik.play.v1alpha1.FeatureR\bfeatures\"\x80\x01\n" +
@@ -11250,11 +12182,11 @@ const file_atrinik_play_v1alpha1_play_proto_rawDesc = "" +
 	"\arequest\x18\x01 \x01(\rR\arequest\x12\x18\n" +
 	"\aseconds\x18\x02 \x01(\rR\aseconds\" \n" +
 	"\x04Stay\x12\x18\n" +
-	"\arequest\x18\x01 \x01(\rR\arequest\"\xf2\b\n" +
+	"\arequest\x18\x01 \x01(\rR\arequest\"\xbd\t\n" +
 	"\aRefused\x12\x18\n" +
 	"\arequest\x18\x01 \x01(\rR\arequest\x12=\n" +
 	"\x06reason\x18\x02 \x01(\x0e2%.atrinik.play.v1alpha1.Refused.ReasonR\x06reason\x12#\n" +
-	"\rretry_seconds\x18\x03 \x01(\rR\fretrySeconds\"\xe8\a\n" +
+	"\rretry_seconds\x18\x03 \x01(\rR\fretrySeconds\"\xb3\b\n" +
 	"\x06Reason\x12\x16\n" +
 	"\x12REASON_UNSPECIFIED\x10\x00\x12\x1c\n" +
 	"\x18REASON_TOO_MANY_ATTEMPTS\x10\x01\x12\x16\n" +
@@ -11296,7 +12228,10 @@ const file_atrinik_play_v1alpha1_play_proto_rawDesc = "" +
 	"\x0fREASON_SOLD_OUT\x10A\x12\x18\n" +
 	"\x14REASON_PRICE_CHANGED\x10B\x12\x14\n" +
 	"\x10REASON_NOT_TAKEN\x10C\x12\x18\n" +
-	"\x14REASON_ALREADY_KNOWN\x10D\"\x04\b%\x10'\"\x04\b.\x10;\"\x04\bE\x10O\"\"\n" +
+	"\x14REASON_ALREADY_KNOWN\x10D\x12\x19\n" +
+	"\x15REASON_WEATHER_CALLED\x10P\x12\x1a\n" +
+	"\x16REASON_NO_WEATHER_HERE\x10Q\x12\x12\n" +
+	"\x0eREASON_TOO_WET\x10R\"\x04\b%\x10'\"\x04\b.\x10;\"\x04\bE\x10O\"\"\n" +
 	"\x06Saving\x12\x18\n" +
 	"\afailing\x18\x01 \x01(\bR\afailing\"_\n" +
 	"\bPosition\x12\x14\n" +
@@ -11629,7 +12564,7 @@ const file_atrinik_play_v1alpha1_play_proto_rawDesc = "" +
 	"\aReading\x12\x18\n" +
 	"\arequest\x18\x01 \x01(\rR\arequest\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12\x12\n" +
-	"\x04text\x18\x03 \x01(\tR\x04text\"\x92\x04\n" +
+	"\x04text\x18\x03 \x01(\tR\x04text\"\xc3\x04\n" +
 	"\x03Own\x12\x19\n" +
 	"\bis_start\x18\x01 \x01(\bR\aisStart\x125\n" +
 	"\x06vitals\x18\x02 \x01(\v2\x1d.atrinik.play.v1alpha1.VitalsR\x06vitals\x12\x1d\n" +
@@ -11645,7 +12580,11 @@ const file_atrinik_play_v1alpha1_play_proto_rawDesc = "" +
 	"\x05facts\x18\n" +
 	" \x03(\v2\x1b.atrinik.play.v1alpha1.FactR\x05facts\x12A\n" +
 	"\vquick_slots\x18\v \x03(\v2 .atrinik.play.v1alpha1.QuickSlotR\n" +
-	"quickSlots\"n\n" +
+	"quickSlots\x12/\n" +
+	"\x04cold\x18\f \x01(\v2\x1b.atrinik.play.v1alpha1.ColdR\x04cold\",\n" +
+	"\x04Cold\x12\x10\n" +
+	"\x03now\x18\x01 \x01(\rR\x03now\x12\x12\n" +
+	"\x04goal\x18\x02 \x01(\rR\x04goal\"n\n" +
 	"\x06Vitals\x12\x16\n" +
 	"\x06health\x18\x01 \x01(\rR\x06health\x12\x1d\n" +
 	"\n" +
@@ -11895,7 +12834,70 @@ const file_atrinik_play_v1alpha1_play_proto_rawDesc = "" +
 	"\bEndTrade\x12\x18\n" +
 	"\arequest\x18\x01 \x01(\rR\arequest\"\f\n" +
 	"\n" +
-	"TradeEnded*\xad\x02\n" +
+	"TradeEnded\"\x9e\x02\n" +
+	"\bCalendar\x12\x1b\n" +
+	"\tday_ticks\x18\x01 \x01(\rR\bdayTicks\x12\x1a\n" +
+	"\bmidnight\x18\x02 \x01(\x11R\bmidnight\x12\x10\n" +
+	"\x03day\x18\x03 \x01(\rR\x03day\x12\x14\n" +
+	"\x05month\x18\x04 \x01(\rR\x05month\x12\x12\n" +
+	"\x04year\x18\x05 \x01(\rR\x04year\x124\n" +
+	"\x06months\x18\x06 \x03(\v2\x1c.atrinik.play.v1alpha1.MonthR\x06months\x12\"\n" +
+	"\n" +
+	"fixed_hour\x18\a \x01(\rH\x00R\tfixedHour\x88\x01\x01\x12$\n" +
+	"\vfixed_month\x18\b \x01(\rH\x01R\n" +
+	"fixedMonth\x88\x01\x01B\r\n" +
+	"\v_fixed_hourB\x0e\n" +
+	"\f_fixed_month\"U\n" +
+	"\x05Month\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x16\n" +
+	"\x06season\x18\x02 \x01(\tR\x06season\x12 \n" +
+	"\vtemperature\x18\x03 \x01(\x11R\vtemperature\"b\n" +
+	"\aWeather\x128\n" +
+	"\x05areas\x18\x01 \x03(\v2\".atrinik.play.v1alpha1.AreaWeatherR\x05areas\x12\x1d\n" +
+	"\n" +
+	"areas_gone\x18\x02 \x03(\tR\tareasGone\"\x93\x01\n" +
+	"\vAreaWeather\x12\x12\n" +
+	"\x04area\x18\x01 \x01(\tR\x04area\x126\n" +
+	"\x05start\x18\x02 \x01(\v2 .atrinik.play.v1alpha1.AreaStartR\x05start\x128\n" +
+	"\x05lines\x18\x03 \x03(\v2\".atrinik.play.v1alpha1.WeatherLineR\x05lines\"\xc0\x01\n" +
+	"\tAreaStart\x12\x16\n" +
+	"\x06warmer\x18\x01 \x01(\x11R\x06warmer\x125\n" +
+	"\x06ground\x18\x02 \x01(\v2\x1d.atrinik.play.v1alpha1.GroundR\x06ground\x12\"\n" +
+	"\ris_inside_too\x18\x03 \x01(\bR\visInsideToo\x12\x1d\n" +
+	"\n" +
+	"snow_slows\x18\x04 \x01(\bR\tsnowSlows\x12!\n" +
+	"\flimits_sight\x18\x05 \x01(\bR\vlimitsSight\"B\n" +
+	"\x06Ground\x12\x12\n" +
+	"\x04tick\x18\x01 \x01(\x11R\x04tick\x12\x12\n" +
+	"\x04snow\x18\x02 \x01(\rR\x04snow\x12\x10\n" +
+	"\x03wet\x18\x03 \x01(\rR\x03wet\"\xe0\x01\n" +
+	"\vWeatherLine\x12;\n" +
+	"\x04kind\x18\x01 \x01(\x0e2'.atrinik.play.v1alpha1.WeatherLine.KindR\x04kind\x12;\n" +
+	"\x06points\x18\x02 \x03(\v2#.atrinik.play.v1alpha1.WeatherPointR\x06points\"W\n" +
+	"\x04Kind\x12\x14\n" +
+	"\x10KIND_UNSPECIFIED\x10\x00\x12\r\n" +
+	"\tKIND_RAIN\x10\x01\x12\r\n" +
+	"\tKIND_SNOW\x10\x02\x12\f\n" +
+	"\bKIND_FOG\x10\x03\x12\r\n" +
+	"\tKIND_WIND\x10\x04\"\\\n" +
+	"\fWeatherPoint\x12\x12\n" +
+	"\x04tick\x18\x01 \x01(\x11R\x04tick\x12\x1a\n" +
+	"\bstrength\x18\x02 \x01(\rR\bstrength\x12\x1c\n" +
+	"\tdirection\x18\x03 \x01(\rR\tdirection\"i\n" +
+	"\tLightning\x12\x12\n" +
+	"\x04tick\x18\x01 \x01(\rR\x04tick\x12\x12\n" +
+	"\x04area\x18\x02 \x01(\tR\x04area\x124\n" +
+	"\x04tile\x18\x03 \x01(\v2 .atrinik.play.v1alpha1.TilePlaceR\x04tile\"\xbe\x01\n" +
+	"\rWeatherCalled\x12\x12\n" +
+	"\x04area\x18\x01 \x01(\tR\x04area\x12\x0e\n" +
+	"\x02by\x18\x02 \x01(\tR\x02by\x12=\n" +
+	"\x04call\x18\x03 \x01(\x0e2).atrinik.play.v1alpha1.WeatherCalled.CallR\x04call\"J\n" +
+	"\x04Call\x12\x14\n" +
+	"\x10CALL_UNSPECIFIED\x10\x00\x12\r\n" +
+	"\tCALL_RAIN\x10\x01\x12\r\n" +
+	"\tCALL_SNOW\x10\x02\x12\x0e\n" +
+	"\n" +
+	"CALL_CLEAR\x10\x03*\xc2\x02\n" +
 	"\aFeature\x12\x17\n" +
 	"\x13FEATURE_UNSPECIFIED\x10\x00\x12\x11\n" +
 	"\rFEATURE_WORLD\x10\x01\x12\x13\n" +
@@ -11909,7 +12911,8 @@ const file_atrinik_play_v1alpha1_play_proto_rawDesc = "" +
 	"\rFEATURE_TRADE\x10\f\x12\x13\n" +
 	"\x0fFEATURE_FIGURES\x10\x0e\x12\x13\n" +
 	"\x0fFEATURE_RESTING\x10\x0f\x12\x10\n" +
-	"\fFEATURE_DYES\x10\x10\"\x04\b\x06\x10\a\"\x04\b\n" +
+	"\fFEATURE_DYES\x10\x10\x12\x13\n" +
+	"\x0fFEATURE_WEATHER\x10\x11\"\x04\b\x06\x10\a\"\x04\b\n" +
 	"\x10\n" +
 	"\"\x04\b\r\x10\r*\xf7\x01\n" +
 	"\tCondition\x12\x19\n" +
@@ -11987,8 +12990,8 @@ func file_atrinik_play_v1alpha1_play_proto_rawDescGZIP() []byte {
 	return file_atrinik_play_v1alpha1_play_proto_rawDescData
 }
 
-var file_atrinik_play_v1alpha1_play_proto_enumTypes = make([]protoimpl.EnumInfo, 25)
-var file_atrinik_play_v1alpha1_play_proto_msgTypes = make([]protoimpl.MessageInfo, 117)
+var file_atrinik_play_v1alpha1_play_proto_enumTypes = make([]protoimpl.EnumInfo, 27)
+var file_atrinik_play_v1alpha1_play_proto_msgTypes = make([]protoimpl.MessageInfo, 128)
 var file_atrinik_play_v1alpha1_play_proto_goTypes = []any{
 	(Feature)(0),             // 0: atrinik.play.v1alpha1.Feature
 	(Condition)(0),           // 1: atrinik.play.v1alpha1.Condition
@@ -12015,298 +13018,325 @@ var file_atrinik_play_v1alpha1_play_proto_goTypes = []any{
 	(Line_Kind)(0),           // 22: atrinik.play.v1alpha1.Line.Kind
 	(Need_Kind)(0),           // 23: atrinik.play.v1alpha1.Need.Kind
 	(Service_Kind)(0),        // 24: atrinik.play.v1alpha1.Service.Kind
-	(*ClientMessage)(nil),    // 25: atrinik.play.v1alpha1.ClientMessage
-	(*ServerMessage)(nil),    // 26: atrinik.play.v1alpha1.ServerMessage
-	(*ClientHello)(nil),      // 27: atrinik.play.v1alpha1.ClientHello
-	(*ServerHello)(nil),      // 28: atrinik.play.v1alpha1.ServerHello
-	(*Limits)(nil),           // 29: atrinik.play.v1alpha1.Limits
-	(*Login)(nil),            // 30: atrinik.play.v1alpha1.Login
-	(*Register)(nil),         // 31: atrinik.play.v1alpha1.Register
-	(*Resume)(nil),           // 32: atrinik.play.v1alpha1.Resume
-	(*LoggedIn)(nil),         // 33: atrinik.play.v1alpha1.LoggedIn
-	(*TokenReceived)(nil),    // 34: atrinik.play.v1alpha1.TokenReceived
-	(*LoginRefused)(nil),     // 35: atrinik.play.v1alpha1.LoginRefused
-	(*AliveCheck)(nil),       // 36: atrinik.play.v1alpha1.AliveCheck
-	(*Alive)(nil),            // 37: atrinik.play.v1alpha1.Alive
-	(*Goodbye)(nil),          // 38: atrinik.play.v1alpha1.Goodbye
-	(*Characters)(nil),       // 39: atrinik.play.v1alpha1.Characters
-	(*Character)(nil),        // 40: atrinik.play.v1alpha1.Character
-	(*Look)(nil),             // 41: atrinik.play.v1alpha1.Look
-	(*MakeCharacter)(nil),    // 42: atrinik.play.v1alpha1.MakeCharacter
-	(*NameCharacter)(nil),    // 43: atrinik.play.v1alpha1.NameCharacter
-	(*Enter)(nil),            // 44: atrinik.play.v1alpha1.Enter
-	(*Leave)(nil),            // 45: atrinik.play.v1alpha1.Leave
-	(*Leaving)(nil),          // 46: atrinik.play.v1alpha1.Leaving
-	(*Stay)(nil),             // 47: atrinik.play.v1alpha1.Stay
-	(*Refused)(nil),          // 48: atrinik.play.v1alpha1.Refused
-	(*Saving)(nil),           // 49: atrinik.play.v1alpha1.Saving
-	(*Position)(nil),         // 50: atrinik.play.v1alpha1.Position
-	(*Arrived)(nil),          // 51: atrinik.play.v1alpha1.Arrived
-	(*Self)(nil),             // 52: atrinik.play.v1alpha1.Self
-	(*Walking)(nil),          // 53: atrinik.play.v1alpha1.Walking
-	(*Place)(nil),            // 54: atrinik.play.v1alpha1.Place
-	(*Pieces)(nil),           // 55: atrinik.play.v1alpha1.Pieces
-	(*Chunk)(nil),            // 56: atrinik.play.v1alpha1.Chunk
-	(*Sight)(nil),            // 57: atrinik.play.v1alpha1.Sight
-	(*Thing)(nil),            // 58: atrinik.play.v1alpha1.Thing
-	(*Moved)(nil),            // 59: atrinik.play.v1alpha1.Moved
-	(*SpeedChange)(nil),      // 60: atrinik.play.v1alpha1.SpeedChange
-	(*Health)(nil),           // 61: atrinik.play.v1alpha1.Health
-	(*Figure)(nil),           // 62: atrinik.play.v1alpha1.Figure
-	(*FigurePart)(nil),       // 63: atrinik.play.v1alpha1.FigurePart
-	(*NewFigure)(nil),        // 64: atrinik.play.v1alpha1.NewFigure
-	(*NewConditions)(nil),    // 65: atrinik.play.v1alpha1.NewConditions
-	(*Sitting)(nil),          // 66: atrinik.play.v1alpha1.Sitting
-	(*NewSitting)(nil),       // 67: atrinik.play.v1alpha1.NewSitting
-	(*Tile)(nil),             // 68: atrinik.play.v1alpha1.Tile
-	(*Positions)(nil),        // 69: atrinik.play.v1alpha1.Positions
-	(*Steps)(nil),            // 70: atrinik.play.v1alpha1.Steps
-	(*Step)(nil),             // 71: atrinik.play.v1alpha1.Step
-	(*UseExit)(nil),          // 72: atrinik.play.v1alpha1.UseExit
-	(*Corrections)(nil),      // 73: atrinik.play.v1alpha1.Corrections
-	(*Item)(nil),             // 74: atrinik.play.v1alpha1.Item
-	(*DyePot)(nil),           // 75: atrinik.play.v1alpha1.DyePot
-	(*Bag)(nil),              // 76: atrinik.play.v1alpha1.Bag
-	(*Inventory)(nil),        // 77: atrinik.play.v1alpha1.Inventory
-	(*GroupWeight)(nil),      // 78: atrinik.play.v1alpha1.GroupWeight
-	(*Money)(nil),            // 79: atrinik.play.v1alpha1.Money
-	(*Load)(nil),             // 80: atrinik.play.v1alpha1.Load
-	(*Contents)(nil),         // 81: atrinik.play.v1alpha1.Contents
-	(*Closed)(nil),           // 82: atrinik.play.v1alpha1.Closed
-	(*Done)(nil),             // 83: atrinik.play.v1alpha1.Done
-	(*Take)(nil),             // 84: atrinik.play.v1alpha1.Take
-	(*TakeAll)(nil),          // 85: atrinik.play.v1alpha1.TakeAll
-	(*Drop)(nil),             // 86: atrinik.play.v1alpha1.Drop
-	(*DropMoney)(nil),        // 87: atrinik.play.v1alpha1.DropMoney
-	(*Put)(nil),              // 88: atrinik.play.v1alpha1.Put
-	(*Wear)(nil),             // 89: atrinik.play.v1alpha1.Wear
-	(*TakeOff)(nil),          // 90: atrinik.play.v1alpha1.TakeOff
-	(*UseBag)(nil),           // 91: atrinik.play.v1alpha1.UseBag
-	(*UseItem)(nil),          // 92: atrinik.play.v1alpha1.UseItem
-	(*Dye)(nil),              // 93: atrinik.play.v1alpha1.Dye
-	(*Dyed)(nil),             // 94: atrinik.play.v1alpha1.Dyed
-	(*TilePlace)(nil),        // 95: atrinik.play.v1alpha1.TilePlace
-	(*Examine)(nil),          // 96: atrinik.play.v1alpha1.Examine
-	(*ItemDetails)(nil),      // 97: atrinik.play.v1alpha1.ItemDetails
-	(*ItemLook)(nil),         // 98: atrinik.play.v1alpha1.ItemLook
-	(*ItemPart)(nil),         // 99: atrinik.play.v1alpha1.ItemPart
-	(*Fact)(nil),             // 100: atrinik.play.v1alpha1.Fact
-	(*Open)(nil),             // 101: atrinik.play.v1alpha1.Open
-	(*Close)(nil),            // 102: atrinik.play.v1alpha1.Close
-	(*Reading)(nil),          // 103: atrinik.play.v1alpha1.Reading
-	(*Own)(nil),              // 104: atrinik.play.v1alpha1.Own
-	(*Vitals)(nil),           // 105: atrinik.play.v1alpha1.Vitals
-	(*Progress)(nil),         // 106: atrinik.play.v1alpha1.Progress
-	(*Skill)(nil),            // 107: atrinik.play.v1alpha1.Skill
-	(*Effect)(nil),           // 108: atrinik.play.v1alpha1.Effect
-	(*Spell)(nil),            // 109: atrinik.play.v1alpha1.Spell
-	(*QuickSlot)(nil),        // 110: atrinik.play.v1alpha1.QuickSlot
-	(*SetQuickSlot)(nil),     // 111: atrinik.play.v1alpha1.SetQuickSlot
-	(*Target)(nil),           // 112: atrinik.play.v1alpha1.Target
-	(*Targeted)(nil),         // 113: atrinik.play.v1alpha1.Targeted
-	(*Shoot)(nil),            // 114: atrinik.play.v1alpha1.Shoot
-	(*Cast)(nil),             // 115: atrinik.play.v1alpha1.Cast
-	(*Sit)(nil),              // 116: atrinik.play.v1alpha1.Sit
-	(*Fight)(nil),            // 117: atrinik.play.v1alpha1.Fight
-	(*Hit)(nil),              // 118: atrinik.play.v1alpha1.Hit
-	(*Act)(nil),              // 119: atrinik.play.v1alpha1.Act
-	(*Shot)(nil),             // 120: atrinik.play.v1alpha1.Shot
-	(*Died)(nil),             // 121: atrinik.play.v1alpha1.Died
-	(*Talk)(nil),             // 122: atrinik.play.v1alpha1.Talk
-	(*Answer)(nil),           // 123: atrinik.play.v1alpha1.Answer
-	(*EndTalk)(nil),          // 124: atrinik.play.v1alpha1.EndTalk
-	(*Speech)(nil),           // 125: atrinik.play.v1alpha1.Speech
-	(*SpeechPart)(nil),       // 126: atrinik.play.v1alpha1.SpeechPart
-	(*Choice)(nil),           // 127: atrinik.play.v1alpha1.Choice
-	(*TalkEnded)(nil),        // 128: atrinik.play.v1alpha1.TalkEnded
-	(*Line)(nil),             // 129: atrinik.play.v1alpha1.Line
-	(*Journal)(nil),          // 130: atrinik.play.v1alpha1.Journal
-	(*Quest)(nil),            // 131: atrinik.play.v1alpha1.Quest
-	(*QuestPart)(nil),        // 132: atrinik.play.v1alpha1.QuestPart
-	(*Need)(nil),             // 133: atrinik.play.v1alpha1.Need
-	(*Trade)(nil),            // 134: atrinik.play.v1alpha1.Trade
-	(*Offer)(nil),            // 135: atrinik.play.v1alpha1.Offer
-	(*Service)(nil),          // 136: atrinik.play.v1alpha1.Service
-	(*Price)(nil),            // 137: atrinik.play.v1alpha1.Price
-	(*Accept)(nil),           // 138: atrinik.play.v1alpha1.Accept
-	(*Sell)(nil),             // 139: atrinik.play.v1alpha1.Sell
-	(*EndTrade)(nil),         // 140: atrinik.play.v1alpha1.EndTrade
-	(*TradeEnded)(nil),       // 141: atrinik.play.v1alpha1.TradeEnded
+	(WeatherLine_Kind)(0),    // 25: atrinik.play.v1alpha1.WeatherLine.Kind
+	(WeatherCalled_Call)(0),  // 26: atrinik.play.v1alpha1.WeatherCalled.Call
+	(*ClientMessage)(nil),    // 27: atrinik.play.v1alpha1.ClientMessage
+	(*ServerMessage)(nil),    // 28: atrinik.play.v1alpha1.ServerMessage
+	(*ClientHello)(nil),      // 29: atrinik.play.v1alpha1.ClientHello
+	(*ServerHello)(nil),      // 30: atrinik.play.v1alpha1.ServerHello
+	(*Limits)(nil),           // 31: atrinik.play.v1alpha1.Limits
+	(*Login)(nil),            // 32: atrinik.play.v1alpha1.Login
+	(*Register)(nil),         // 33: atrinik.play.v1alpha1.Register
+	(*Resume)(nil),           // 34: atrinik.play.v1alpha1.Resume
+	(*LoggedIn)(nil),         // 35: atrinik.play.v1alpha1.LoggedIn
+	(*TokenReceived)(nil),    // 36: atrinik.play.v1alpha1.TokenReceived
+	(*LoginRefused)(nil),     // 37: atrinik.play.v1alpha1.LoginRefused
+	(*AliveCheck)(nil),       // 38: atrinik.play.v1alpha1.AliveCheck
+	(*Alive)(nil),            // 39: atrinik.play.v1alpha1.Alive
+	(*Goodbye)(nil),          // 40: atrinik.play.v1alpha1.Goodbye
+	(*Characters)(nil),       // 41: atrinik.play.v1alpha1.Characters
+	(*Character)(nil),        // 42: atrinik.play.v1alpha1.Character
+	(*Look)(nil),             // 43: atrinik.play.v1alpha1.Look
+	(*MakeCharacter)(nil),    // 44: atrinik.play.v1alpha1.MakeCharacter
+	(*NameCharacter)(nil),    // 45: atrinik.play.v1alpha1.NameCharacter
+	(*Enter)(nil),            // 46: atrinik.play.v1alpha1.Enter
+	(*Leave)(nil),            // 47: atrinik.play.v1alpha1.Leave
+	(*Leaving)(nil),          // 48: atrinik.play.v1alpha1.Leaving
+	(*Stay)(nil),             // 49: atrinik.play.v1alpha1.Stay
+	(*Refused)(nil),          // 50: atrinik.play.v1alpha1.Refused
+	(*Saving)(nil),           // 51: atrinik.play.v1alpha1.Saving
+	(*Position)(nil),         // 52: atrinik.play.v1alpha1.Position
+	(*Arrived)(nil),          // 53: atrinik.play.v1alpha1.Arrived
+	(*Self)(nil),             // 54: atrinik.play.v1alpha1.Self
+	(*Walking)(nil),          // 55: atrinik.play.v1alpha1.Walking
+	(*Place)(nil),            // 56: atrinik.play.v1alpha1.Place
+	(*Pieces)(nil),           // 57: atrinik.play.v1alpha1.Pieces
+	(*Chunk)(nil),            // 58: atrinik.play.v1alpha1.Chunk
+	(*Sight)(nil),            // 59: atrinik.play.v1alpha1.Sight
+	(*Thing)(nil),            // 60: atrinik.play.v1alpha1.Thing
+	(*Moved)(nil),            // 61: atrinik.play.v1alpha1.Moved
+	(*SpeedChange)(nil),      // 62: atrinik.play.v1alpha1.SpeedChange
+	(*Health)(nil),           // 63: atrinik.play.v1alpha1.Health
+	(*Figure)(nil),           // 64: atrinik.play.v1alpha1.Figure
+	(*FigurePart)(nil),       // 65: atrinik.play.v1alpha1.FigurePart
+	(*NewFigure)(nil),        // 66: atrinik.play.v1alpha1.NewFigure
+	(*NewConditions)(nil),    // 67: atrinik.play.v1alpha1.NewConditions
+	(*Sitting)(nil),          // 68: atrinik.play.v1alpha1.Sitting
+	(*NewSitting)(nil),       // 69: atrinik.play.v1alpha1.NewSitting
+	(*Tile)(nil),             // 70: atrinik.play.v1alpha1.Tile
+	(*Positions)(nil),        // 71: atrinik.play.v1alpha1.Positions
+	(*Steps)(nil),            // 72: atrinik.play.v1alpha1.Steps
+	(*Step)(nil),             // 73: atrinik.play.v1alpha1.Step
+	(*UseExit)(nil),          // 74: atrinik.play.v1alpha1.UseExit
+	(*Corrections)(nil),      // 75: atrinik.play.v1alpha1.Corrections
+	(*Item)(nil),             // 76: atrinik.play.v1alpha1.Item
+	(*DyePot)(nil),           // 77: atrinik.play.v1alpha1.DyePot
+	(*Bag)(nil),              // 78: atrinik.play.v1alpha1.Bag
+	(*Inventory)(nil),        // 79: atrinik.play.v1alpha1.Inventory
+	(*GroupWeight)(nil),      // 80: atrinik.play.v1alpha1.GroupWeight
+	(*Money)(nil),            // 81: atrinik.play.v1alpha1.Money
+	(*Load)(nil),             // 82: atrinik.play.v1alpha1.Load
+	(*Contents)(nil),         // 83: atrinik.play.v1alpha1.Contents
+	(*Closed)(nil),           // 84: atrinik.play.v1alpha1.Closed
+	(*Done)(nil),             // 85: atrinik.play.v1alpha1.Done
+	(*Take)(nil),             // 86: atrinik.play.v1alpha1.Take
+	(*TakeAll)(nil),          // 87: atrinik.play.v1alpha1.TakeAll
+	(*Drop)(nil),             // 88: atrinik.play.v1alpha1.Drop
+	(*DropMoney)(nil),        // 89: atrinik.play.v1alpha1.DropMoney
+	(*Put)(nil),              // 90: atrinik.play.v1alpha1.Put
+	(*Wear)(nil),             // 91: atrinik.play.v1alpha1.Wear
+	(*TakeOff)(nil),          // 92: atrinik.play.v1alpha1.TakeOff
+	(*UseBag)(nil),           // 93: atrinik.play.v1alpha1.UseBag
+	(*UseItem)(nil),          // 94: atrinik.play.v1alpha1.UseItem
+	(*Dye)(nil),              // 95: atrinik.play.v1alpha1.Dye
+	(*Dyed)(nil),             // 96: atrinik.play.v1alpha1.Dyed
+	(*TilePlace)(nil),        // 97: atrinik.play.v1alpha1.TilePlace
+	(*Examine)(nil),          // 98: atrinik.play.v1alpha1.Examine
+	(*ItemDetails)(nil),      // 99: atrinik.play.v1alpha1.ItemDetails
+	(*ItemLook)(nil),         // 100: atrinik.play.v1alpha1.ItemLook
+	(*ItemPart)(nil),         // 101: atrinik.play.v1alpha1.ItemPart
+	(*Fact)(nil),             // 102: atrinik.play.v1alpha1.Fact
+	(*Open)(nil),             // 103: atrinik.play.v1alpha1.Open
+	(*Close)(nil),            // 104: atrinik.play.v1alpha1.Close
+	(*Reading)(nil),          // 105: atrinik.play.v1alpha1.Reading
+	(*Own)(nil),              // 106: atrinik.play.v1alpha1.Own
+	(*Cold)(nil),             // 107: atrinik.play.v1alpha1.Cold
+	(*Vitals)(nil),           // 108: atrinik.play.v1alpha1.Vitals
+	(*Progress)(nil),         // 109: atrinik.play.v1alpha1.Progress
+	(*Skill)(nil),            // 110: atrinik.play.v1alpha1.Skill
+	(*Effect)(nil),           // 111: atrinik.play.v1alpha1.Effect
+	(*Spell)(nil),            // 112: atrinik.play.v1alpha1.Spell
+	(*QuickSlot)(nil),        // 113: atrinik.play.v1alpha1.QuickSlot
+	(*SetQuickSlot)(nil),     // 114: atrinik.play.v1alpha1.SetQuickSlot
+	(*Target)(nil),           // 115: atrinik.play.v1alpha1.Target
+	(*Targeted)(nil),         // 116: atrinik.play.v1alpha1.Targeted
+	(*Shoot)(nil),            // 117: atrinik.play.v1alpha1.Shoot
+	(*Cast)(nil),             // 118: atrinik.play.v1alpha1.Cast
+	(*Sit)(nil),              // 119: atrinik.play.v1alpha1.Sit
+	(*Fight)(nil),            // 120: atrinik.play.v1alpha1.Fight
+	(*Hit)(nil),              // 121: atrinik.play.v1alpha1.Hit
+	(*Act)(nil),              // 122: atrinik.play.v1alpha1.Act
+	(*Shot)(nil),             // 123: atrinik.play.v1alpha1.Shot
+	(*Died)(nil),             // 124: atrinik.play.v1alpha1.Died
+	(*Talk)(nil),             // 125: atrinik.play.v1alpha1.Talk
+	(*Answer)(nil),           // 126: atrinik.play.v1alpha1.Answer
+	(*EndTalk)(nil),          // 127: atrinik.play.v1alpha1.EndTalk
+	(*Speech)(nil),           // 128: atrinik.play.v1alpha1.Speech
+	(*SpeechPart)(nil),       // 129: atrinik.play.v1alpha1.SpeechPart
+	(*Choice)(nil),           // 130: atrinik.play.v1alpha1.Choice
+	(*TalkEnded)(nil),        // 131: atrinik.play.v1alpha1.TalkEnded
+	(*Line)(nil),             // 132: atrinik.play.v1alpha1.Line
+	(*Journal)(nil),          // 133: atrinik.play.v1alpha1.Journal
+	(*Quest)(nil),            // 134: atrinik.play.v1alpha1.Quest
+	(*QuestPart)(nil),        // 135: atrinik.play.v1alpha1.QuestPart
+	(*Need)(nil),             // 136: atrinik.play.v1alpha1.Need
+	(*Trade)(nil),            // 137: atrinik.play.v1alpha1.Trade
+	(*Offer)(nil),            // 138: atrinik.play.v1alpha1.Offer
+	(*Service)(nil),          // 139: atrinik.play.v1alpha1.Service
+	(*Price)(nil),            // 140: atrinik.play.v1alpha1.Price
+	(*Accept)(nil),           // 141: atrinik.play.v1alpha1.Accept
+	(*Sell)(nil),             // 142: atrinik.play.v1alpha1.Sell
+	(*EndTrade)(nil),         // 143: atrinik.play.v1alpha1.EndTrade
+	(*TradeEnded)(nil),       // 144: atrinik.play.v1alpha1.TradeEnded
+	(*Calendar)(nil),         // 145: atrinik.play.v1alpha1.Calendar
+	(*Month)(nil),            // 146: atrinik.play.v1alpha1.Month
+	(*Weather)(nil),          // 147: atrinik.play.v1alpha1.Weather
+	(*AreaWeather)(nil),      // 148: atrinik.play.v1alpha1.AreaWeather
+	(*AreaStart)(nil),        // 149: atrinik.play.v1alpha1.AreaStart
+	(*Ground)(nil),           // 150: atrinik.play.v1alpha1.Ground
+	(*WeatherLine)(nil),      // 151: atrinik.play.v1alpha1.WeatherLine
+	(*WeatherPoint)(nil),     // 152: atrinik.play.v1alpha1.WeatherPoint
+	(*Lightning)(nil),        // 153: atrinik.play.v1alpha1.Lightning
+	(*WeatherCalled)(nil),    // 154: atrinik.play.v1alpha1.WeatherCalled
 }
 var file_atrinik_play_v1alpha1_play_proto_depIdxs = []int32{
-	27,  // 0: atrinik.play.v1alpha1.ClientMessage.hello:type_name -> atrinik.play.v1alpha1.ClientHello
-	30,  // 1: atrinik.play.v1alpha1.ClientMessage.login:type_name -> atrinik.play.v1alpha1.Login
-	32,  // 2: atrinik.play.v1alpha1.ClientMessage.resume:type_name -> atrinik.play.v1alpha1.Resume
-	34,  // 3: atrinik.play.v1alpha1.ClientMessage.token_received:type_name -> atrinik.play.v1alpha1.TokenReceived
-	37,  // 4: atrinik.play.v1alpha1.ClientMessage.alive:type_name -> atrinik.play.v1alpha1.Alive
-	70,  // 5: atrinik.play.v1alpha1.ClientMessage.steps:type_name -> atrinik.play.v1alpha1.Steps
-	72,  // 6: atrinik.play.v1alpha1.ClientMessage.use_exit:type_name -> atrinik.play.v1alpha1.UseExit
-	73,  // 7: atrinik.play.v1alpha1.ClientMessage.corrections:type_name -> atrinik.play.v1alpha1.Corrections
-	31,  // 8: atrinik.play.v1alpha1.ClientMessage.register:type_name -> atrinik.play.v1alpha1.Register
-	42,  // 9: atrinik.play.v1alpha1.ClientMessage.make_character:type_name -> atrinik.play.v1alpha1.MakeCharacter
-	43,  // 10: atrinik.play.v1alpha1.ClientMessage.name_character:type_name -> atrinik.play.v1alpha1.NameCharacter
-	44,  // 11: atrinik.play.v1alpha1.ClientMessage.enter:type_name -> atrinik.play.v1alpha1.Enter
-	45,  // 12: atrinik.play.v1alpha1.ClientMessage.leave:type_name -> atrinik.play.v1alpha1.Leave
-	47,  // 13: atrinik.play.v1alpha1.ClientMessage.stay:type_name -> atrinik.play.v1alpha1.Stay
-	84,  // 14: atrinik.play.v1alpha1.ClientMessage.take:type_name -> atrinik.play.v1alpha1.Take
-	85,  // 15: atrinik.play.v1alpha1.ClientMessage.take_all:type_name -> atrinik.play.v1alpha1.TakeAll
-	86,  // 16: atrinik.play.v1alpha1.ClientMessage.drop:type_name -> atrinik.play.v1alpha1.Drop
-	87,  // 17: atrinik.play.v1alpha1.ClientMessage.drop_money:type_name -> atrinik.play.v1alpha1.DropMoney
-	88,  // 18: atrinik.play.v1alpha1.ClientMessage.put:type_name -> atrinik.play.v1alpha1.Put
-	89,  // 19: atrinik.play.v1alpha1.ClientMessage.wear:type_name -> atrinik.play.v1alpha1.Wear
-	90,  // 20: atrinik.play.v1alpha1.ClientMessage.take_off:type_name -> atrinik.play.v1alpha1.TakeOff
-	91,  // 21: atrinik.play.v1alpha1.ClientMessage.use_bag:type_name -> atrinik.play.v1alpha1.UseBag
-	92,  // 22: atrinik.play.v1alpha1.ClientMessage.use_item:type_name -> atrinik.play.v1alpha1.UseItem
-	96,  // 23: atrinik.play.v1alpha1.ClientMessage.examine:type_name -> atrinik.play.v1alpha1.Examine
-	101, // 24: atrinik.play.v1alpha1.ClientMessage.open:type_name -> atrinik.play.v1alpha1.Open
-	102, // 25: atrinik.play.v1alpha1.ClientMessage.close:type_name -> atrinik.play.v1alpha1.Close
-	93,  // 26: atrinik.play.v1alpha1.ClientMessage.dye:type_name -> atrinik.play.v1alpha1.Dye
-	112, // 27: atrinik.play.v1alpha1.ClientMessage.target:type_name -> atrinik.play.v1alpha1.Target
-	114, // 28: atrinik.play.v1alpha1.ClientMessage.shoot:type_name -> atrinik.play.v1alpha1.Shoot
-	115, // 29: atrinik.play.v1alpha1.ClientMessage.cast:type_name -> atrinik.play.v1alpha1.Cast
-	111, // 30: atrinik.play.v1alpha1.ClientMessage.set_quick_slot:type_name -> atrinik.play.v1alpha1.SetQuickSlot
-	122, // 31: atrinik.play.v1alpha1.ClientMessage.talk:type_name -> atrinik.play.v1alpha1.Talk
-	123, // 32: atrinik.play.v1alpha1.ClientMessage.answer:type_name -> atrinik.play.v1alpha1.Answer
-	124, // 33: atrinik.play.v1alpha1.ClientMessage.end_talk:type_name -> atrinik.play.v1alpha1.EndTalk
-	138, // 34: atrinik.play.v1alpha1.ClientMessage.accept:type_name -> atrinik.play.v1alpha1.Accept
-	139, // 35: atrinik.play.v1alpha1.ClientMessage.sell:type_name -> atrinik.play.v1alpha1.Sell
-	140, // 36: atrinik.play.v1alpha1.ClientMessage.end_trade:type_name -> atrinik.play.v1alpha1.EndTrade
-	116, // 37: atrinik.play.v1alpha1.ClientMessage.sit:type_name -> atrinik.play.v1alpha1.Sit
-	28,  // 38: atrinik.play.v1alpha1.ServerMessage.hello:type_name -> atrinik.play.v1alpha1.ServerHello
-	33,  // 39: atrinik.play.v1alpha1.ServerMessage.logged_in:type_name -> atrinik.play.v1alpha1.LoggedIn
-	35,  // 40: atrinik.play.v1alpha1.ServerMessage.login_refused:type_name -> atrinik.play.v1alpha1.LoginRefused
-	36,  // 41: atrinik.play.v1alpha1.ServerMessage.alive_check:type_name -> atrinik.play.v1alpha1.AliveCheck
-	38,  // 42: atrinik.play.v1alpha1.ServerMessage.goodbye:type_name -> atrinik.play.v1alpha1.Goodbye
-	51,  // 43: atrinik.play.v1alpha1.ServerMessage.arrived:type_name -> atrinik.play.v1alpha1.Arrived
-	54,  // 44: atrinik.play.v1alpha1.ServerMessage.place:type_name -> atrinik.play.v1alpha1.Place
-	55,  // 45: atrinik.play.v1alpha1.ServerMessage.pieces:type_name -> atrinik.play.v1alpha1.Pieces
-	57,  // 46: atrinik.play.v1alpha1.ServerMessage.sight:type_name -> atrinik.play.v1alpha1.Sight
-	69,  // 47: atrinik.play.v1alpha1.ServerMessage.positions:type_name -> atrinik.play.v1alpha1.Positions
-	39,  // 48: atrinik.play.v1alpha1.ServerMessage.characters:type_name -> atrinik.play.v1alpha1.Characters
-	48,  // 49: atrinik.play.v1alpha1.ServerMessage.refused:type_name -> atrinik.play.v1alpha1.Refused
-	46,  // 50: atrinik.play.v1alpha1.ServerMessage.leaving:type_name -> atrinik.play.v1alpha1.Leaving
-	49,  // 51: atrinik.play.v1alpha1.ServerMessage.saving:type_name -> atrinik.play.v1alpha1.Saving
-	83,  // 52: atrinik.play.v1alpha1.ServerMessage.done:type_name -> atrinik.play.v1alpha1.Done
-	77,  // 53: atrinik.play.v1alpha1.ServerMessage.inventory:type_name -> atrinik.play.v1alpha1.Inventory
-	81,  // 54: atrinik.play.v1alpha1.ServerMessage.contents:type_name -> atrinik.play.v1alpha1.Contents
-	82,  // 55: atrinik.play.v1alpha1.ServerMessage.closed:type_name -> atrinik.play.v1alpha1.Closed
-	97,  // 56: atrinik.play.v1alpha1.ServerMessage.item_details:type_name -> atrinik.play.v1alpha1.ItemDetails
-	103, // 57: atrinik.play.v1alpha1.ServerMessage.reading:type_name -> atrinik.play.v1alpha1.Reading
-	94,  // 58: atrinik.play.v1alpha1.ServerMessage.dyed:type_name -> atrinik.play.v1alpha1.Dyed
-	104, // 59: atrinik.play.v1alpha1.ServerMessage.own:type_name -> atrinik.play.v1alpha1.Own
-	113, // 60: atrinik.play.v1alpha1.ServerMessage.targeted:type_name -> atrinik.play.v1alpha1.Targeted
-	117, // 61: atrinik.play.v1alpha1.ServerMessage.fight:type_name -> atrinik.play.v1alpha1.Fight
-	121, // 62: atrinik.play.v1alpha1.ServerMessage.died:type_name -> atrinik.play.v1alpha1.Died
-	125, // 63: atrinik.play.v1alpha1.ServerMessage.speech:type_name -> atrinik.play.v1alpha1.Speech
-	128, // 64: atrinik.play.v1alpha1.ServerMessage.talk_ended:type_name -> atrinik.play.v1alpha1.TalkEnded
-	129, // 65: atrinik.play.v1alpha1.ServerMessage.line:type_name -> atrinik.play.v1alpha1.Line
-	130, // 66: atrinik.play.v1alpha1.ServerMessage.journal:type_name -> atrinik.play.v1alpha1.Journal
-	134, // 67: atrinik.play.v1alpha1.ServerMessage.trade:type_name -> atrinik.play.v1alpha1.Trade
-	141, // 68: atrinik.play.v1alpha1.ServerMessage.trade_ended:type_name -> atrinik.play.v1alpha1.TradeEnded
-	0,   // 69: atrinik.play.v1alpha1.ClientHello.features:type_name -> atrinik.play.v1alpha1.Feature
-	0,   // 70: atrinik.play.v1alpha1.ServerHello.features:type_name -> atrinik.play.v1alpha1.Feature
-	29,  // 71: atrinik.play.v1alpha1.ServerHello.limits:type_name -> atrinik.play.v1alpha1.Limits
-	6,   // 72: atrinik.play.v1alpha1.LoginRefused.reason:type_name -> atrinik.play.v1alpha1.LoginRefused.Reason
-	7,   // 73: atrinik.play.v1alpha1.Goodbye.reason:type_name -> atrinik.play.v1alpha1.Goodbye.Reason
-	0,   // 74: atrinik.play.v1alpha1.Goodbye.missing_features:type_name -> atrinik.play.v1alpha1.Feature
-	40,  // 75: atrinik.play.v1alpha1.Characters.characters:type_name -> atrinik.play.v1alpha1.Character
-	41,  // 76: atrinik.play.v1alpha1.Characters.looks:type_name -> atrinik.play.v1alpha1.Look
-	41,  // 77: atrinik.play.v1alpha1.Character.look:type_name -> atrinik.play.v1alpha1.Look
-	8,   // 78: atrinik.play.v1alpha1.Look.gender:type_name -> atrinik.play.v1alpha1.Look.Gender
-	9,   // 79: atrinik.play.v1alpha1.Refused.reason:type_name -> atrinik.play.v1alpha1.Refused.Reason
-	52,  // 80: atrinik.play.v1alpha1.Arrived.self:type_name -> atrinik.play.v1alpha1.Self
-	53,  // 81: atrinik.play.v1alpha1.Arrived.walking:type_name -> atrinik.play.v1alpha1.Walking
-	50,  // 82: atrinik.play.v1alpha1.Self.position:type_name -> atrinik.play.v1alpha1.Position
-	56,  // 83: atrinik.play.v1alpha1.Pieces.chunks:type_name -> atrinik.play.v1alpha1.Chunk
-	58,  // 84: atrinik.play.v1alpha1.Sight.things:type_name -> atrinik.play.v1alpha1.Thing
-	59,  // 85: atrinik.play.v1alpha1.Sight.moved:type_name -> atrinik.play.v1alpha1.Moved
-	68,  // 86: atrinik.play.v1alpha1.Sight.tiles:type_name -> atrinik.play.v1alpha1.Tile
-	60,  // 87: atrinik.play.v1alpha1.Sight.speed:type_name -> atrinik.play.v1alpha1.SpeedChange
-	61,  // 88: atrinik.play.v1alpha1.Sight.health:type_name -> atrinik.play.v1alpha1.Health
-	64,  // 89: atrinik.play.v1alpha1.Sight.figures:type_name -> atrinik.play.v1alpha1.NewFigure
-	65,  // 90: atrinik.play.v1alpha1.Sight.conditions:type_name -> atrinik.play.v1alpha1.NewConditions
-	67,  // 91: atrinik.play.v1alpha1.Sight.sitting:type_name -> atrinik.play.v1alpha1.NewSitting
-	10,  // 92: atrinik.play.v1alpha1.Thing.kind:type_name -> atrinik.play.v1alpha1.Thing.Kind
-	50,  // 93: atrinik.play.v1alpha1.Thing.position:type_name -> atrinik.play.v1alpha1.Position
-	12,  // 94: atrinik.play.v1alpha1.Thing.body:type_name -> atrinik.play.v1alpha1.Thing.Body
-	11,  // 95: atrinik.play.v1alpha1.Thing.danger:type_name -> atrinik.play.v1alpha1.Thing.Danger
-	62,  // 96: atrinik.play.v1alpha1.Thing.figure:type_name -> atrinik.play.v1alpha1.Figure
-	1,   // 97: atrinik.play.v1alpha1.Thing.conditions:type_name -> atrinik.play.v1alpha1.Condition
-	66,  // 98: atrinik.play.v1alpha1.Thing.sitting:type_name -> atrinik.play.v1alpha1.Sitting
-	50,  // 99: atrinik.play.v1alpha1.Moved.position:type_name -> atrinik.play.v1alpha1.Position
-	63,  // 100: atrinik.play.v1alpha1.Figure.parts:type_name -> atrinik.play.v1alpha1.FigurePart
-	3,   // 101: atrinik.play.v1alpha1.FigurePart.slot:type_name -> atrinik.play.v1alpha1.Slot
-	13,  // 102: atrinik.play.v1alpha1.FigurePart.magic:type_name -> atrinik.play.v1alpha1.FigurePart.Magic
-	62,  // 103: atrinik.play.v1alpha1.NewFigure.figure:type_name -> atrinik.play.v1alpha1.Figure
-	1,   // 104: atrinik.play.v1alpha1.NewConditions.conditions:type_name -> atrinik.play.v1alpha1.Condition
-	66,  // 105: atrinik.play.v1alpha1.NewSitting.sitting:type_name -> atrinik.play.v1alpha1.Sitting
-	14,  // 106: atrinik.play.v1alpha1.Tile.door:type_name -> atrinik.play.v1alpha1.Tile.Door
-	52,  // 107: atrinik.play.v1alpha1.Positions.self:type_name -> atrinik.play.v1alpha1.Self
-	59,  // 108: atrinik.play.v1alpha1.Positions.moved:type_name -> atrinik.play.v1alpha1.Moved
-	71,  // 109: atrinik.play.v1alpha1.Steps.steps:type_name -> atrinik.play.v1alpha1.Step
-	2,   // 110: atrinik.play.v1alpha1.Item.group:type_name -> atrinik.play.v1alpha1.ItemGroup
-	3,   // 111: atrinik.play.v1alpha1.Item.worn:type_name -> atrinik.play.v1alpha1.Slot
-	3,   // 112: atrinik.play.v1alpha1.Item.fits:type_name -> atrinik.play.v1alpha1.Slot
-	4,   // 113: atrinik.play.v1alpha1.Item.use:type_name -> atrinik.play.v1alpha1.ItemUse
-	15,  // 114: atrinik.play.v1alpha1.Item.curse:type_name -> atrinik.play.v1alpha1.Item.Curse
-	76,  // 115: atrinik.play.v1alpha1.Item.bag:type_name -> atrinik.play.v1alpha1.Bag
-	75,  // 116: atrinik.play.v1alpha1.Item.dye:type_name -> atrinik.play.v1alpha1.DyePot
-	2,   // 117: atrinik.play.v1alpha1.Bag.only_for:type_name -> atrinik.play.v1alpha1.ItemGroup
-	2,   // 118: atrinik.play.v1alpha1.Bag.used_for:type_name -> atrinik.play.v1alpha1.ItemGroup
-	74,  // 119: atrinik.play.v1alpha1.Inventory.items:type_name -> atrinik.play.v1alpha1.Item
-	78,  // 120: atrinik.play.v1alpha1.Inventory.groups:type_name -> atrinik.play.v1alpha1.GroupWeight
-	79,  // 121: atrinik.play.v1alpha1.Inventory.money:type_name -> atrinik.play.v1alpha1.Money
-	80,  // 122: atrinik.play.v1alpha1.Inventory.load:type_name -> atrinik.play.v1alpha1.Load
-	2,   // 123: atrinik.play.v1alpha1.GroupWeight.group:type_name -> atrinik.play.v1alpha1.ItemGroup
-	74,  // 124: atrinik.play.v1alpha1.Contents.items:type_name -> atrinik.play.v1alpha1.Item
-	3,   // 125: atrinik.play.v1alpha1.Wear.slot:type_name -> atrinik.play.v1alpha1.Slot
-	2,   // 126: atrinik.play.v1alpha1.UseBag.group:type_name -> atrinik.play.v1alpha1.ItemGroup
-	95,  // 127: atrinik.play.v1alpha1.UseItem.on_tile:type_name -> atrinik.play.v1alpha1.TilePlace
-	100, // 128: atrinik.play.v1alpha1.ItemDetails.facts:type_name -> atrinik.play.v1alpha1.Fact
-	98,  // 129: atrinik.play.v1alpha1.ItemDetails.look:type_name -> atrinik.play.v1alpha1.ItemLook
-	99,  // 130: atrinik.play.v1alpha1.ItemLook.parts:type_name -> atrinik.play.v1alpha1.ItemPart
-	16,  // 131: atrinik.play.v1alpha1.ItemLook.takes:type_name -> atrinik.play.v1alpha1.ItemLook.Takes
-	3,   // 132: atrinik.play.v1alpha1.ItemPart.slot:type_name -> atrinik.play.v1alpha1.Slot
-	105, // 133: atrinik.play.v1alpha1.Own.vitals:type_name -> atrinik.play.v1alpha1.Vitals
-	106, // 134: atrinik.play.v1alpha1.Own.progress:type_name -> atrinik.play.v1alpha1.Progress
-	107, // 135: atrinik.play.v1alpha1.Own.skills:type_name -> atrinik.play.v1alpha1.Skill
-	108, // 136: atrinik.play.v1alpha1.Own.effects:type_name -> atrinik.play.v1alpha1.Effect
-	109, // 137: atrinik.play.v1alpha1.Own.spells:type_name -> atrinik.play.v1alpha1.Spell
-	100, // 138: atrinik.play.v1alpha1.Own.facts:type_name -> atrinik.play.v1alpha1.Fact
-	110, // 139: atrinik.play.v1alpha1.Own.quick_slots:type_name -> atrinik.play.v1alpha1.QuickSlot
-	106, // 140: atrinik.play.v1alpha1.Skill.progress:type_name -> atrinik.play.v1alpha1.Progress
-	17,  // 141: atrinik.play.v1alpha1.Effect.kind:type_name -> atrinik.play.v1alpha1.Effect.Kind
-	18,  // 142: atrinik.play.v1alpha1.Spell.aim:type_name -> atrinik.play.v1alpha1.Spell.Aim
-	118, // 143: atrinik.play.v1alpha1.Fight.hits:type_name -> atrinik.play.v1alpha1.Hit
-	119, // 144: atrinik.play.v1alpha1.Fight.acts:type_name -> atrinik.play.v1alpha1.Act
-	120, // 145: atrinik.play.v1alpha1.Fight.shots:type_name -> atrinik.play.v1alpha1.Shot
-	19,  // 146: atrinik.play.v1alpha1.Hit.result:type_name -> atrinik.play.v1alpha1.Hit.Result
-	20,  // 147: atrinik.play.v1alpha1.Act.kind:type_name -> atrinik.play.v1alpha1.Act.Kind
-	50,  // 148: atrinik.play.v1alpha1.Shot.from:type_name -> atrinik.play.v1alpha1.Position
-	50,  // 149: atrinik.play.v1alpha1.Shot.to:type_name -> atrinik.play.v1alpha1.Position
-	126, // 150: atrinik.play.v1alpha1.Speech.parts:type_name -> atrinik.play.v1alpha1.SpeechPart
-	127, // 151: atrinik.play.v1alpha1.Speech.answers:type_name -> atrinik.play.v1alpha1.Choice
-	21,  // 152: atrinik.play.v1alpha1.SpeechPart.kind:type_name -> atrinik.play.v1alpha1.SpeechPart.Kind
-	74,  // 153: atrinik.play.v1alpha1.SpeechPart.item:type_name -> atrinik.play.v1alpha1.Item
-	22,  // 154: atrinik.play.v1alpha1.Line.kind:type_name -> atrinik.play.v1alpha1.Line.Kind
-	131, // 155: atrinik.play.v1alpha1.Journal.quests:type_name -> atrinik.play.v1alpha1.Quest
-	132, // 156: atrinik.play.v1alpha1.Journal.parts:type_name -> atrinik.play.v1alpha1.QuestPart
-	5,   // 157: atrinik.play.v1alpha1.Quest.state:type_name -> atrinik.play.v1alpha1.QuestState
-	5,   // 158: atrinik.play.v1alpha1.QuestPart.state:type_name -> atrinik.play.v1alpha1.QuestState
-	133, // 159: atrinik.play.v1alpha1.QuestPart.need:type_name -> atrinik.play.v1alpha1.Need
-	23,  // 160: atrinik.play.v1alpha1.Need.kind:type_name -> atrinik.play.v1alpha1.Need.Kind
-	135, // 161: atrinik.play.v1alpha1.Trade.offers:type_name -> atrinik.play.v1alpha1.Offer
-	137, // 162: atrinik.play.v1alpha1.Trade.prices:type_name -> atrinik.play.v1alpha1.Price
-	74,  // 163: atrinik.play.v1alpha1.Offer.costs:type_name -> atrinik.play.v1alpha1.Item
-	74,  // 164: atrinik.play.v1alpha1.Offer.item:type_name -> atrinik.play.v1alpha1.Item
-	109, // 165: atrinik.play.v1alpha1.Offer.spell:type_name -> atrinik.play.v1alpha1.Spell
-	136, // 166: atrinik.play.v1alpha1.Offer.service:type_name -> atrinik.play.v1alpha1.Service
-	24,  // 167: atrinik.play.v1alpha1.Service.kind:type_name -> atrinik.play.v1alpha1.Service.Kind
-	168, // [168:168] is the sub-list for method output_type
-	168, // [168:168] is the sub-list for method input_type
-	168, // [168:168] is the sub-list for extension type_name
-	168, // [168:168] is the sub-list for extension extendee
-	0,   // [0:168] is the sub-list for field type_name
+	29,  // 0: atrinik.play.v1alpha1.ClientMessage.hello:type_name -> atrinik.play.v1alpha1.ClientHello
+	32,  // 1: atrinik.play.v1alpha1.ClientMessage.login:type_name -> atrinik.play.v1alpha1.Login
+	34,  // 2: atrinik.play.v1alpha1.ClientMessage.resume:type_name -> atrinik.play.v1alpha1.Resume
+	36,  // 3: atrinik.play.v1alpha1.ClientMessage.token_received:type_name -> atrinik.play.v1alpha1.TokenReceived
+	39,  // 4: atrinik.play.v1alpha1.ClientMessage.alive:type_name -> atrinik.play.v1alpha1.Alive
+	72,  // 5: atrinik.play.v1alpha1.ClientMessage.steps:type_name -> atrinik.play.v1alpha1.Steps
+	74,  // 6: atrinik.play.v1alpha1.ClientMessage.use_exit:type_name -> atrinik.play.v1alpha1.UseExit
+	75,  // 7: atrinik.play.v1alpha1.ClientMessage.corrections:type_name -> atrinik.play.v1alpha1.Corrections
+	33,  // 8: atrinik.play.v1alpha1.ClientMessage.register:type_name -> atrinik.play.v1alpha1.Register
+	44,  // 9: atrinik.play.v1alpha1.ClientMessage.make_character:type_name -> atrinik.play.v1alpha1.MakeCharacter
+	45,  // 10: atrinik.play.v1alpha1.ClientMessage.name_character:type_name -> atrinik.play.v1alpha1.NameCharacter
+	46,  // 11: atrinik.play.v1alpha1.ClientMessage.enter:type_name -> atrinik.play.v1alpha1.Enter
+	47,  // 12: atrinik.play.v1alpha1.ClientMessage.leave:type_name -> atrinik.play.v1alpha1.Leave
+	49,  // 13: atrinik.play.v1alpha1.ClientMessage.stay:type_name -> atrinik.play.v1alpha1.Stay
+	86,  // 14: atrinik.play.v1alpha1.ClientMessage.take:type_name -> atrinik.play.v1alpha1.Take
+	87,  // 15: atrinik.play.v1alpha1.ClientMessage.take_all:type_name -> atrinik.play.v1alpha1.TakeAll
+	88,  // 16: atrinik.play.v1alpha1.ClientMessage.drop:type_name -> atrinik.play.v1alpha1.Drop
+	89,  // 17: atrinik.play.v1alpha1.ClientMessage.drop_money:type_name -> atrinik.play.v1alpha1.DropMoney
+	90,  // 18: atrinik.play.v1alpha1.ClientMessage.put:type_name -> atrinik.play.v1alpha1.Put
+	91,  // 19: atrinik.play.v1alpha1.ClientMessage.wear:type_name -> atrinik.play.v1alpha1.Wear
+	92,  // 20: atrinik.play.v1alpha1.ClientMessage.take_off:type_name -> atrinik.play.v1alpha1.TakeOff
+	93,  // 21: atrinik.play.v1alpha1.ClientMessage.use_bag:type_name -> atrinik.play.v1alpha1.UseBag
+	94,  // 22: atrinik.play.v1alpha1.ClientMessage.use_item:type_name -> atrinik.play.v1alpha1.UseItem
+	98,  // 23: atrinik.play.v1alpha1.ClientMessage.examine:type_name -> atrinik.play.v1alpha1.Examine
+	103, // 24: atrinik.play.v1alpha1.ClientMessage.open:type_name -> atrinik.play.v1alpha1.Open
+	104, // 25: atrinik.play.v1alpha1.ClientMessage.close:type_name -> atrinik.play.v1alpha1.Close
+	95,  // 26: atrinik.play.v1alpha1.ClientMessage.dye:type_name -> atrinik.play.v1alpha1.Dye
+	115, // 27: atrinik.play.v1alpha1.ClientMessage.target:type_name -> atrinik.play.v1alpha1.Target
+	117, // 28: atrinik.play.v1alpha1.ClientMessage.shoot:type_name -> atrinik.play.v1alpha1.Shoot
+	118, // 29: atrinik.play.v1alpha1.ClientMessage.cast:type_name -> atrinik.play.v1alpha1.Cast
+	114, // 30: atrinik.play.v1alpha1.ClientMessage.set_quick_slot:type_name -> atrinik.play.v1alpha1.SetQuickSlot
+	125, // 31: atrinik.play.v1alpha1.ClientMessage.talk:type_name -> atrinik.play.v1alpha1.Talk
+	126, // 32: atrinik.play.v1alpha1.ClientMessage.answer:type_name -> atrinik.play.v1alpha1.Answer
+	127, // 33: atrinik.play.v1alpha1.ClientMessage.end_talk:type_name -> atrinik.play.v1alpha1.EndTalk
+	141, // 34: atrinik.play.v1alpha1.ClientMessage.accept:type_name -> atrinik.play.v1alpha1.Accept
+	142, // 35: atrinik.play.v1alpha1.ClientMessage.sell:type_name -> atrinik.play.v1alpha1.Sell
+	143, // 36: atrinik.play.v1alpha1.ClientMessage.end_trade:type_name -> atrinik.play.v1alpha1.EndTrade
+	119, // 37: atrinik.play.v1alpha1.ClientMessage.sit:type_name -> atrinik.play.v1alpha1.Sit
+	30,  // 38: atrinik.play.v1alpha1.ServerMessage.hello:type_name -> atrinik.play.v1alpha1.ServerHello
+	35,  // 39: atrinik.play.v1alpha1.ServerMessage.logged_in:type_name -> atrinik.play.v1alpha1.LoggedIn
+	37,  // 40: atrinik.play.v1alpha1.ServerMessage.login_refused:type_name -> atrinik.play.v1alpha1.LoginRefused
+	38,  // 41: atrinik.play.v1alpha1.ServerMessage.alive_check:type_name -> atrinik.play.v1alpha1.AliveCheck
+	40,  // 42: atrinik.play.v1alpha1.ServerMessage.goodbye:type_name -> atrinik.play.v1alpha1.Goodbye
+	53,  // 43: atrinik.play.v1alpha1.ServerMessage.arrived:type_name -> atrinik.play.v1alpha1.Arrived
+	56,  // 44: atrinik.play.v1alpha1.ServerMessage.place:type_name -> atrinik.play.v1alpha1.Place
+	57,  // 45: atrinik.play.v1alpha1.ServerMessage.pieces:type_name -> atrinik.play.v1alpha1.Pieces
+	59,  // 46: atrinik.play.v1alpha1.ServerMessage.sight:type_name -> atrinik.play.v1alpha1.Sight
+	71,  // 47: atrinik.play.v1alpha1.ServerMessage.positions:type_name -> atrinik.play.v1alpha1.Positions
+	41,  // 48: atrinik.play.v1alpha1.ServerMessage.characters:type_name -> atrinik.play.v1alpha1.Characters
+	50,  // 49: atrinik.play.v1alpha1.ServerMessage.refused:type_name -> atrinik.play.v1alpha1.Refused
+	48,  // 50: atrinik.play.v1alpha1.ServerMessage.leaving:type_name -> atrinik.play.v1alpha1.Leaving
+	51,  // 51: atrinik.play.v1alpha1.ServerMessage.saving:type_name -> atrinik.play.v1alpha1.Saving
+	85,  // 52: atrinik.play.v1alpha1.ServerMessage.done:type_name -> atrinik.play.v1alpha1.Done
+	79,  // 53: atrinik.play.v1alpha1.ServerMessage.inventory:type_name -> atrinik.play.v1alpha1.Inventory
+	83,  // 54: atrinik.play.v1alpha1.ServerMessage.contents:type_name -> atrinik.play.v1alpha1.Contents
+	84,  // 55: atrinik.play.v1alpha1.ServerMessage.closed:type_name -> atrinik.play.v1alpha1.Closed
+	99,  // 56: atrinik.play.v1alpha1.ServerMessage.item_details:type_name -> atrinik.play.v1alpha1.ItemDetails
+	105, // 57: atrinik.play.v1alpha1.ServerMessage.reading:type_name -> atrinik.play.v1alpha1.Reading
+	96,  // 58: atrinik.play.v1alpha1.ServerMessage.dyed:type_name -> atrinik.play.v1alpha1.Dyed
+	106, // 59: atrinik.play.v1alpha1.ServerMessage.own:type_name -> atrinik.play.v1alpha1.Own
+	116, // 60: atrinik.play.v1alpha1.ServerMessage.targeted:type_name -> atrinik.play.v1alpha1.Targeted
+	120, // 61: atrinik.play.v1alpha1.ServerMessage.fight:type_name -> atrinik.play.v1alpha1.Fight
+	124, // 62: atrinik.play.v1alpha1.ServerMessage.died:type_name -> atrinik.play.v1alpha1.Died
+	128, // 63: atrinik.play.v1alpha1.ServerMessage.speech:type_name -> atrinik.play.v1alpha1.Speech
+	131, // 64: atrinik.play.v1alpha1.ServerMessage.talk_ended:type_name -> atrinik.play.v1alpha1.TalkEnded
+	132, // 65: atrinik.play.v1alpha1.ServerMessage.line:type_name -> atrinik.play.v1alpha1.Line
+	133, // 66: atrinik.play.v1alpha1.ServerMessage.journal:type_name -> atrinik.play.v1alpha1.Journal
+	137, // 67: atrinik.play.v1alpha1.ServerMessage.trade:type_name -> atrinik.play.v1alpha1.Trade
+	144, // 68: atrinik.play.v1alpha1.ServerMessage.trade_ended:type_name -> atrinik.play.v1alpha1.TradeEnded
+	145, // 69: atrinik.play.v1alpha1.ServerMessage.calendar:type_name -> atrinik.play.v1alpha1.Calendar
+	147, // 70: atrinik.play.v1alpha1.ServerMessage.weather:type_name -> atrinik.play.v1alpha1.Weather
+	153, // 71: atrinik.play.v1alpha1.ServerMessage.lightning:type_name -> atrinik.play.v1alpha1.Lightning
+	154, // 72: atrinik.play.v1alpha1.ServerMessage.weather_called:type_name -> atrinik.play.v1alpha1.WeatherCalled
+	0,   // 73: atrinik.play.v1alpha1.ClientHello.features:type_name -> atrinik.play.v1alpha1.Feature
+	0,   // 74: atrinik.play.v1alpha1.ServerHello.features:type_name -> atrinik.play.v1alpha1.Feature
+	31,  // 75: atrinik.play.v1alpha1.ServerHello.limits:type_name -> atrinik.play.v1alpha1.Limits
+	6,   // 76: atrinik.play.v1alpha1.LoginRefused.reason:type_name -> atrinik.play.v1alpha1.LoginRefused.Reason
+	7,   // 77: atrinik.play.v1alpha1.Goodbye.reason:type_name -> atrinik.play.v1alpha1.Goodbye.Reason
+	0,   // 78: atrinik.play.v1alpha1.Goodbye.missing_features:type_name -> atrinik.play.v1alpha1.Feature
+	42,  // 79: atrinik.play.v1alpha1.Characters.characters:type_name -> atrinik.play.v1alpha1.Character
+	43,  // 80: atrinik.play.v1alpha1.Characters.looks:type_name -> atrinik.play.v1alpha1.Look
+	43,  // 81: atrinik.play.v1alpha1.Character.look:type_name -> atrinik.play.v1alpha1.Look
+	8,   // 82: atrinik.play.v1alpha1.Look.gender:type_name -> atrinik.play.v1alpha1.Look.Gender
+	9,   // 83: atrinik.play.v1alpha1.Refused.reason:type_name -> atrinik.play.v1alpha1.Refused.Reason
+	54,  // 84: atrinik.play.v1alpha1.Arrived.self:type_name -> atrinik.play.v1alpha1.Self
+	55,  // 85: atrinik.play.v1alpha1.Arrived.walking:type_name -> atrinik.play.v1alpha1.Walking
+	52,  // 86: atrinik.play.v1alpha1.Self.position:type_name -> atrinik.play.v1alpha1.Position
+	58,  // 87: atrinik.play.v1alpha1.Pieces.chunks:type_name -> atrinik.play.v1alpha1.Chunk
+	60,  // 88: atrinik.play.v1alpha1.Sight.things:type_name -> atrinik.play.v1alpha1.Thing
+	61,  // 89: atrinik.play.v1alpha1.Sight.moved:type_name -> atrinik.play.v1alpha1.Moved
+	70,  // 90: atrinik.play.v1alpha1.Sight.tiles:type_name -> atrinik.play.v1alpha1.Tile
+	62,  // 91: atrinik.play.v1alpha1.Sight.speed:type_name -> atrinik.play.v1alpha1.SpeedChange
+	63,  // 92: atrinik.play.v1alpha1.Sight.health:type_name -> atrinik.play.v1alpha1.Health
+	66,  // 93: atrinik.play.v1alpha1.Sight.figures:type_name -> atrinik.play.v1alpha1.NewFigure
+	67,  // 94: atrinik.play.v1alpha1.Sight.conditions:type_name -> atrinik.play.v1alpha1.NewConditions
+	69,  // 95: atrinik.play.v1alpha1.Sight.sitting:type_name -> atrinik.play.v1alpha1.NewSitting
+	10,  // 96: atrinik.play.v1alpha1.Thing.kind:type_name -> atrinik.play.v1alpha1.Thing.Kind
+	52,  // 97: atrinik.play.v1alpha1.Thing.position:type_name -> atrinik.play.v1alpha1.Position
+	12,  // 98: atrinik.play.v1alpha1.Thing.body:type_name -> atrinik.play.v1alpha1.Thing.Body
+	11,  // 99: atrinik.play.v1alpha1.Thing.danger:type_name -> atrinik.play.v1alpha1.Thing.Danger
+	64,  // 100: atrinik.play.v1alpha1.Thing.figure:type_name -> atrinik.play.v1alpha1.Figure
+	1,   // 101: atrinik.play.v1alpha1.Thing.conditions:type_name -> atrinik.play.v1alpha1.Condition
+	68,  // 102: atrinik.play.v1alpha1.Thing.sitting:type_name -> atrinik.play.v1alpha1.Sitting
+	52,  // 103: atrinik.play.v1alpha1.Moved.position:type_name -> atrinik.play.v1alpha1.Position
+	65,  // 104: atrinik.play.v1alpha1.Figure.parts:type_name -> atrinik.play.v1alpha1.FigurePart
+	3,   // 105: atrinik.play.v1alpha1.FigurePart.slot:type_name -> atrinik.play.v1alpha1.Slot
+	13,  // 106: atrinik.play.v1alpha1.FigurePart.magic:type_name -> atrinik.play.v1alpha1.FigurePart.Magic
+	64,  // 107: atrinik.play.v1alpha1.NewFigure.figure:type_name -> atrinik.play.v1alpha1.Figure
+	1,   // 108: atrinik.play.v1alpha1.NewConditions.conditions:type_name -> atrinik.play.v1alpha1.Condition
+	68,  // 109: atrinik.play.v1alpha1.NewSitting.sitting:type_name -> atrinik.play.v1alpha1.Sitting
+	14,  // 110: atrinik.play.v1alpha1.Tile.door:type_name -> atrinik.play.v1alpha1.Tile.Door
+	54,  // 111: atrinik.play.v1alpha1.Positions.self:type_name -> atrinik.play.v1alpha1.Self
+	61,  // 112: atrinik.play.v1alpha1.Positions.moved:type_name -> atrinik.play.v1alpha1.Moved
+	73,  // 113: atrinik.play.v1alpha1.Steps.steps:type_name -> atrinik.play.v1alpha1.Step
+	2,   // 114: atrinik.play.v1alpha1.Item.group:type_name -> atrinik.play.v1alpha1.ItemGroup
+	3,   // 115: atrinik.play.v1alpha1.Item.worn:type_name -> atrinik.play.v1alpha1.Slot
+	3,   // 116: atrinik.play.v1alpha1.Item.fits:type_name -> atrinik.play.v1alpha1.Slot
+	4,   // 117: atrinik.play.v1alpha1.Item.use:type_name -> atrinik.play.v1alpha1.ItemUse
+	15,  // 118: atrinik.play.v1alpha1.Item.curse:type_name -> atrinik.play.v1alpha1.Item.Curse
+	78,  // 119: atrinik.play.v1alpha1.Item.bag:type_name -> atrinik.play.v1alpha1.Bag
+	77,  // 120: atrinik.play.v1alpha1.Item.dye:type_name -> atrinik.play.v1alpha1.DyePot
+	2,   // 121: atrinik.play.v1alpha1.Bag.only_for:type_name -> atrinik.play.v1alpha1.ItemGroup
+	2,   // 122: atrinik.play.v1alpha1.Bag.used_for:type_name -> atrinik.play.v1alpha1.ItemGroup
+	76,  // 123: atrinik.play.v1alpha1.Inventory.items:type_name -> atrinik.play.v1alpha1.Item
+	80,  // 124: atrinik.play.v1alpha1.Inventory.groups:type_name -> atrinik.play.v1alpha1.GroupWeight
+	81,  // 125: atrinik.play.v1alpha1.Inventory.money:type_name -> atrinik.play.v1alpha1.Money
+	82,  // 126: atrinik.play.v1alpha1.Inventory.load:type_name -> atrinik.play.v1alpha1.Load
+	2,   // 127: atrinik.play.v1alpha1.GroupWeight.group:type_name -> atrinik.play.v1alpha1.ItemGroup
+	76,  // 128: atrinik.play.v1alpha1.Contents.items:type_name -> atrinik.play.v1alpha1.Item
+	3,   // 129: atrinik.play.v1alpha1.Wear.slot:type_name -> atrinik.play.v1alpha1.Slot
+	2,   // 130: atrinik.play.v1alpha1.UseBag.group:type_name -> atrinik.play.v1alpha1.ItemGroup
+	97,  // 131: atrinik.play.v1alpha1.UseItem.on_tile:type_name -> atrinik.play.v1alpha1.TilePlace
+	102, // 132: atrinik.play.v1alpha1.ItemDetails.facts:type_name -> atrinik.play.v1alpha1.Fact
+	100, // 133: atrinik.play.v1alpha1.ItemDetails.look:type_name -> atrinik.play.v1alpha1.ItemLook
+	101, // 134: atrinik.play.v1alpha1.ItemLook.parts:type_name -> atrinik.play.v1alpha1.ItemPart
+	16,  // 135: atrinik.play.v1alpha1.ItemLook.takes:type_name -> atrinik.play.v1alpha1.ItemLook.Takes
+	3,   // 136: atrinik.play.v1alpha1.ItemPart.slot:type_name -> atrinik.play.v1alpha1.Slot
+	108, // 137: atrinik.play.v1alpha1.Own.vitals:type_name -> atrinik.play.v1alpha1.Vitals
+	109, // 138: atrinik.play.v1alpha1.Own.progress:type_name -> atrinik.play.v1alpha1.Progress
+	110, // 139: atrinik.play.v1alpha1.Own.skills:type_name -> atrinik.play.v1alpha1.Skill
+	111, // 140: atrinik.play.v1alpha1.Own.effects:type_name -> atrinik.play.v1alpha1.Effect
+	112, // 141: atrinik.play.v1alpha1.Own.spells:type_name -> atrinik.play.v1alpha1.Spell
+	102, // 142: atrinik.play.v1alpha1.Own.facts:type_name -> atrinik.play.v1alpha1.Fact
+	113, // 143: atrinik.play.v1alpha1.Own.quick_slots:type_name -> atrinik.play.v1alpha1.QuickSlot
+	107, // 144: atrinik.play.v1alpha1.Own.cold:type_name -> atrinik.play.v1alpha1.Cold
+	109, // 145: atrinik.play.v1alpha1.Skill.progress:type_name -> atrinik.play.v1alpha1.Progress
+	17,  // 146: atrinik.play.v1alpha1.Effect.kind:type_name -> atrinik.play.v1alpha1.Effect.Kind
+	18,  // 147: atrinik.play.v1alpha1.Spell.aim:type_name -> atrinik.play.v1alpha1.Spell.Aim
+	121, // 148: atrinik.play.v1alpha1.Fight.hits:type_name -> atrinik.play.v1alpha1.Hit
+	122, // 149: atrinik.play.v1alpha1.Fight.acts:type_name -> atrinik.play.v1alpha1.Act
+	123, // 150: atrinik.play.v1alpha1.Fight.shots:type_name -> atrinik.play.v1alpha1.Shot
+	19,  // 151: atrinik.play.v1alpha1.Hit.result:type_name -> atrinik.play.v1alpha1.Hit.Result
+	20,  // 152: atrinik.play.v1alpha1.Act.kind:type_name -> atrinik.play.v1alpha1.Act.Kind
+	52,  // 153: atrinik.play.v1alpha1.Shot.from:type_name -> atrinik.play.v1alpha1.Position
+	52,  // 154: atrinik.play.v1alpha1.Shot.to:type_name -> atrinik.play.v1alpha1.Position
+	129, // 155: atrinik.play.v1alpha1.Speech.parts:type_name -> atrinik.play.v1alpha1.SpeechPart
+	130, // 156: atrinik.play.v1alpha1.Speech.answers:type_name -> atrinik.play.v1alpha1.Choice
+	21,  // 157: atrinik.play.v1alpha1.SpeechPart.kind:type_name -> atrinik.play.v1alpha1.SpeechPart.Kind
+	76,  // 158: atrinik.play.v1alpha1.SpeechPart.item:type_name -> atrinik.play.v1alpha1.Item
+	22,  // 159: atrinik.play.v1alpha1.Line.kind:type_name -> atrinik.play.v1alpha1.Line.Kind
+	134, // 160: atrinik.play.v1alpha1.Journal.quests:type_name -> atrinik.play.v1alpha1.Quest
+	135, // 161: atrinik.play.v1alpha1.Journal.parts:type_name -> atrinik.play.v1alpha1.QuestPart
+	5,   // 162: atrinik.play.v1alpha1.Quest.state:type_name -> atrinik.play.v1alpha1.QuestState
+	5,   // 163: atrinik.play.v1alpha1.QuestPart.state:type_name -> atrinik.play.v1alpha1.QuestState
+	136, // 164: atrinik.play.v1alpha1.QuestPart.need:type_name -> atrinik.play.v1alpha1.Need
+	23,  // 165: atrinik.play.v1alpha1.Need.kind:type_name -> atrinik.play.v1alpha1.Need.Kind
+	138, // 166: atrinik.play.v1alpha1.Trade.offers:type_name -> atrinik.play.v1alpha1.Offer
+	140, // 167: atrinik.play.v1alpha1.Trade.prices:type_name -> atrinik.play.v1alpha1.Price
+	76,  // 168: atrinik.play.v1alpha1.Offer.costs:type_name -> atrinik.play.v1alpha1.Item
+	76,  // 169: atrinik.play.v1alpha1.Offer.item:type_name -> atrinik.play.v1alpha1.Item
+	112, // 170: atrinik.play.v1alpha1.Offer.spell:type_name -> atrinik.play.v1alpha1.Spell
+	139, // 171: atrinik.play.v1alpha1.Offer.service:type_name -> atrinik.play.v1alpha1.Service
+	24,  // 172: atrinik.play.v1alpha1.Service.kind:type_name -> atrinik.play.v1alpha1.Service.Kind
+	146, // 173: atrinik.play.v1alpha1.Calendar.months:type_name -> atrinik.play.v1alpha1.Month
+	148, // 174: atrinik.play.v1alpha1.Weather.areas:type_name -> atrinik.play.v1alpha1.AreaWeather
+	149, // 175: atrinik.play.v1alpha1.AreaWeather.start:type_name -> atrinik.play.v1alpha1.AreaStart
+	151, // 176: atrinik.play.v1alpha1.AreaWeather.lines:type_name -> atrinik.play.v1alpha1.WeatherLine
+	150, // 177: atrinik.play.v1alpha1.AreaStart.ground:type_name -> atrinik.play.v1alpha1.Ground
+	25,  // 178: atrinik.play.v1alpha1.WeatherLine.kind:type_name -> atrinik.play.v1alpha1.WeatherLine.Kind
+	152, // 179: atrinik.play.v1alpha1.WeatherLine.points:type_name -> atrinik.play.v1alpha1.WeatherPoint
+	97,  // 180: atrinik.play.v1alpha1.Lightning.tile:type_name -> atrinik.play.v1alpha1.TilePlace
+	26,  // 181: atrinik.play.v1alpha1.WeatherCalled.call:type_name -> atrinik.play.v1alpha1.WeatherCalled.Call
+	182, // [182:182] is the sub-list for method output_type
+	182, // [182:182] is the sub-list for method input_type
+	182, // [182:182] is the sub-list for extension type_name
+	182, // [182:182] is the sub-list for extension extendee
+	0,   // [0:182] is the sub-list for field type_name
 }
 
 func init() { file_atrinik_play_v1alpha1_play_proto_init() }
@@ -12386,6 +13416,10 @@ func file_atrinik_play_v1alpha1_play_proto_init() {
 		(*ServerMessage_Journal)(nil),
 		(*ServerMessage_Trade)(nil),
 		(*ServerMessage_TradeEnded)(nil),
+		(*ServerMessage_Calendar)(nil),
+		(*ServerMessage_Weather)(nil),
+		(*ServerMessage_Lightning)(nil),
+		(*ServerMessage_WeatherCalled)(nil),
 	}
 	file_atrinik_play_v1alpha1_play_proto_msgTypes[59].OneofWrappers = []any{
 		(*Take_Thing)(nil),
@@ -12400,38 +13434,39 @@ func file_atrinik_play_v1alpha1_play_proto_init() {
 		(*Fact_Number)(nil),
 		(*Fact_Text)(nil),
 	}
-	file_atrinik_play_v1alpha1_play_proto_msgTypes[85].OneofWrappers = []any{
+	file_atrinik_play_v1alpha1_play_proto_msgTypes[86].OneofWrappers = []any{
 		(*QuickSlot_Item)(nil),
 		(*QuickSlot_Spell)(nil),
 	}
-	file_atrinik_play_v1alpha1_play_proto_msgTypes[86].OneofWrappers = []any{
+	file_atrinik_play_v1alpha1_play_proto_msgTypes[87].OneofWrappers = []any{
 		(*SetQuickSlot_Item)(nil),
 		(*SetQuickSlot_Spell)(nil),
 	}
-	file_atrinik_play_v1alpha1_play_proto_msgTypes[89].OneofWrappers = []any{
+	file_atrinik_play_v1alpha1_play_proto_msgTypes[90].OneofWrappers = []any{
 		(*Shoot_Thing)(nil),
 		(*Shoot_Direction)(nil),
 	}
-	file_atrinik_play_v1alpha1_play_proto_msgTypes[90].OneofWrappers = []any{
+	file_atrinik_play_v1alpha1_play_proto_msgTypes[91].OneofWrappers = []any{
 		(*Cast_Thing)(nil),
 		(*Cast_Direction)(nil),
 	}
-	file_atrinik_play_v1alpha1_play_proto_msgTypes[98].OneofWrappers = []any{
+	file_atrinik_play_v1alpha1_play_proto_msgTypes[99].OneofWrappers = []any{
 		(*Answer_Answer)(nil),
 		(*Answer_Typed)(nil),
 	}
-	file_atrinik_play_v1alpha1_play_proto_msgTypes[110].OneofWrappers = []any{
+	file_atrinik_play_v1alpha1_play_proto_msgTypes[111].OneofWrappers = []any{
 		(*Offer_Item)(nil),
 		(*Offer_Spell)(nil),
 		(*Offer_Service)(nil),
 	}
+	file_atrinik_play_v1alpha1_play_proto_msgTypes[118].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_atrinik_play_v1alpha1_play_proto_rawDesc), len(file_atrinik_play_v1alpha1_play_proto_rawDesc)),
-			NumEnums:      25,
-			NumMessages:   117,
+			NumEnums:      27,
+			NumMessages:   128,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

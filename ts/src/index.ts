@@ -15,6 +15,7 @@ import { checkDyed } from './dyes.ts';
 import { checkContents, checkInventory, checkItemDetails, checkItemRequest, checkReading } from './items.ts';
 import { checkRestRequest } from './rest.ts';
 import { checkJournal, checkLine, checkSpeech, checkTalkRequest, checkTrade } from './talk.ts';
+import { checkCalendar, checkLightning, checkWeather, checkWeatherCalled } from './weather.ts';
 import { MAXIMUM_LATEST_BYTES, checkArrived, checkCorrections, checkPieces, checkPlace, checkPositions, checkSight, checkSteps, checkUseExit } from './world.ts';
 
 export * from './gen/atrinik/play/v1alpha1/play_pb.ts';
@@ -66,6 +67,22 @@ export {
   PIECE_NAME_BYTES,
   UNITS_PER_TILE,
 } from './world.ts';
+
+export {
+  DAYS_PER_MONTH,
+  GROUND_STEP_TICKS,
+  HOURS_PER_DAY,
+  MAXIMUM_AREAS,
+  MAXIMUM_COLD,
+  MAXIMUM_DAY_TICKS,
+  MAXIMUM_DEGREES,
+  MAXIMUM_GROUND,
+  MAXIMUM_MONTHS,
+  MAXIMUM_STRENGTH,
+  MAXIMUM_WEATHER_LINES,
+  MAXIMUM_WEATHER_POINTS,
+  MINIMUM_DAY_TICKS,
+} from './weather.ts';
 
 /** The smallest limit a server may set for messages from the browser, and the limit until its hello has arrived. */
 export const MINIMUM_CLIENT_MESSAGE_BYTES = 4 << 10;
@@ -256,6 +273,14 @@ function checkServer({ message }: ServerMessage): void {
       return checkJournal(message.value);
     case 'trade':
       return checkTrade(message.value);
+    case 'calendar':
+      return checkCalendar(message.value);
+    case 'weather':
+      return checkWeather(message.value);
+    case 'lightning':
+      return checkLightning(message.value);
+    case 'weatherCalled':
+      return checkWeatherCalled(message.value);
   }
 }
 

@@ -68,6 +68,7 @@ func checkOwn(own *playv1alpha1.Own) error {
 		checkRange("spells_gone", len(own.GetSpellsGone()), 0, MaximumGone),
 		checkRange("quick_slots", len(own.GetQuickSlots()), 0, MaximumQuickSlots),
 		checkFacts(own.GetFacts()),
+		checkCold(own.GetCold()),
 	); err != nil {
 		return err
 	}

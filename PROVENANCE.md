@@ -43,8 +43,8 @@ with deterministic ECDSA signatures; they contain no production identity.
 Go/Rust bindings were regenerated using the repository's exact pinned tools.
 
 The browser play protocol (`atrinik.play.v1alpha1`: schema, `spec/play.md`, Go and
-TypeScript code, tests and `fixtures/play-v1alpha1.json`) is new MIT work from the design
-in [`atrinik/server`](https://github.com/atrinik/server/tree/main/decisions), ADR 0006 and 0007.
+TypeScript code, tests, `fixtures/play-v1alpha1.json` and `fixtures/play-weather-v1.json`) is new MIT work from the design
+in [`atrinik/server`](https://github.com/atrinik/server/tree/main/decisions), ADR 0006, 0007, 0009 and 0010.
 No Classic source was read for it. The example bytes were written by hand-made code
 without a Protobuf library and contain no real account, token, password or invite code. Its Go and
 TypeScript bindings come from the pinned protoc-gen-go and protoc-gen-es.

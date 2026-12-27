@@ -5,6 +5,7 @@
 import { PlayMessageError, checkNumber, checkRange, checkText } from './check.ts';
 import type { Cast, ClientMessage, Died, Effect, Fight, Own, Progress, QuickSlot, SetQuickSlot, Shoot, Spell } from './gen/atrinik/play/v1alpha1/play_pb.ts';
 import { MAXIMUM_LONG_TEXT_BYTES, checkFacts } from './items.ts';
+import { checkCold } from './weather.ts';
 import { MAXIMUM_GONE, MAXIMUM_TEXT_BYTES, checkFacing, checkPosition } from './world.ts';
 
 /** Limits the lists of skills, effects and spells in one message. The state comes in as many messages as it needs. */
@@ -41,6 +42,7 @@ export function checkOwn(own: Own): void {
   checkRange('spells_gone', own.spellsGone.length, 0, MAXIMUM_GONE);
   checkRange('quick_slots', own.quickSlots.length, 0, MAXIMUM_QUICK_SLOTS);
   checkFacts(own.facts);
+  checkCold(own.cold);
   if (own.vitals) checkNumber('max_health', own.vitals.maxHealth);
   if (own.progress) checkProgress(own.progress);
   for (const { id, name, image, progress } of own.skills) {
