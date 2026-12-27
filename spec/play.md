@@ -15,7 +15,7 @@ here, except where this page says so.
 against breaking changes, which does not cover it today.
 
 So far it contains saying hello, registering, logging in, coming back, signs of life, the
-characters of an account, the world around the player, walking, items, what others look like, dyeing,
+characters of an account, the world around the player, walking, items, what others look like, dyeing, choosing a look,
 fighting, resting, talking, the journal, trade, and the calendar and weather.
 
 ## Connection
@@ -104,6 +104,7 @@ Client and server need not have the same version, and never compare versions.
 | `FEATURE_RESTING` = 15 | Everything under [Resting](#resting). It needs `FEATURE_FIGHTING` too |
 | `FEATURE_DYES` = 16 | Everything under [Dyes](#dyes). It needs `FEATURE_ITEMS` and `FEATURE_FIGURES` too, and washing also needs `FEATURE_TRADE` |
 | `FEATURE_WEATHER` = 17 | Everything under [Calendar and weather](#calendar-and-weather), version 1 of its rules. It needs `FEATURE_WORLD` too, and `Own.cold` also needs `FEATURE_FIGHTING` |
+| `FEATURE_CHOICES` = 18 | Everything under [Choosing a look](#choosing-a-look). It needs `FEATURE_FIGURES` too, and changing a look later also needs `FEATURE_TRADE` |
 | `FEATURE_SPEED` = 9 | The message under [Change of speed](#change-of-speed). It needs `FEATURE_WALKING` too. It is apart from fighting, because items alone can already make a character slower |
 
 Every browser and server knows the other messages on this page. A server that has several
@@ -120,7 +121,7 @@ of `reserved`.
 | --- | --- | --- | --- | --- |
 | `Feature` | 4 | 5; 6, 7 are free | 8, 9; 10 is free | 11, 12; 13 is free |
 | Members of `ClientMessage` and `ServerMessage` | up to 15 | 16 to 28, and 16 to 22; the rest up to 31 is free | 32 to 35; the rest up to 47 is free | 48 to 53; the rest up to 63 is free |
-| `Refused.Reason`; 1 to 9 are for all | 10 to 19 | 20 to 36; 37 to 39 are free | 40 to 45; the rest up to 59 is free | 60 to 68; the rest up to 79 is free |
+| `Refused.Reason`; 1 to 9 are for all | 10 to 15; the rest up to 19 is free | 20 to 36; 37 to 39 are free | 40 to 45; the rest up to 59 is free | 60 to 68; the rest up to 79 is free |
 | `Thing.Kind` | | 3 to 5 | 6 to 8, all free | 9 to 11, all free |
 | Fields of `Thing` | | 10 to 12 | 13 to 15 | 16; 17, 18 are free |
 | Fields of `Sight` | | 6, 7, both free | 8, 9 | 10, 11, both free |
@@ -129,6 +130,7 @@ Anywhere else a part takes the next free number, and the one merged later moves 
 14, fields 19 and 20 of `Thing`, and 12 and 13 of `Sight`. `FEATURE_RESTING` came after it and has 15, field 21 of `Thing`, 14 of `Sight`,
 and 64 of `ClientMessage`. `FEATURE_DYES` has 16, and belongs to the items otherwise.
 `FEATURE_WEATHER` has 17, 64 to 67 of `ServerMessage`, 80 to 82 of `Refused.Reason`, and field 12 of `Own`.
+`FEATURE_CHOICES` has 18, fields 2 and 3 of `Figure`, and 14 and 15 of `Refused.Reason`.
 
 ## Values
 
@@ -181,6 +183,13 @@ and 64 of `ClientMessage`. `FEATURE_DYES` has 16, and belongs to the items other
 | `FigurePart.slot` | not 0 |
 | `FigurePart.name`, and each of `Item.dyes` | at most 40 letters `a` to `z`, digits and `_`; empty means none. A part has a name or `magic` |
 | `FigurePart.colours` | at most 4, each 0 or 0x01000000 to 0x01FFFFFF |
+| `people` | at most 16,777,215; 0 means none, and then there are no `choices`. Not 0 in `PeopleChoices` |
+| Every list of `choices` | an even count, at most 64 pairs, and at most 256 bytes for all its numbers as Protobuf writes them |
+| Options and values in it | at most 33,554,431. Options are not 0, and each is higher than the one before |
+| `Characters.offers` | at most 16, each people only once, and at most 16 KiB for all as they are written |
+| `PeopleChoices.options` | 1 to 64, each option only once, not 0 and at most 33,554,431. At most 1024 `values` in all of them together |
+| `ChoiceOption.values` | each only once, and at most 16,777,215. Not empty without `any_colour` |
+| `Service.offers` | must be there for `KIND_LOOK` |
 | `Item.dyes` | at most 4 |
 | `Item.dye_colours` | not more than `dyes`; each as in `FigurePart.colours`, and 0 where the name is empty |
 | `DyePot.name`, `DyePot.colour` | as in `Item.dyes` and `FigurePart.colours`, and never empty or 0 |
@@ -748,6 +757,7 @@ Without it `figure`, `figures`, `conditions` and `dyes` are empty. A server whos
 - **`SLOT_WEAPON` and `SLOT_RANGED`** can both be there. The page shows the weapon, and the other after a shot.
 - **A name that the page does not know** counts as empty, so its magic still shows. A part with an unknown slot is left out. In both places the
   page draws plain clothes, as where nothing is worn.
+- **`people` and `choices`** say what the player has [chosen](#choosing-a-look). Without them the page takes body, skin and hair as for everybody who has chosen nothing.
 - **What goes beyond 20 parts** the server leaves out. The same is true of more than 16 conditions.
 
 Creatures and townspeople have no figure. The page draws whatever has none as before, by its `animation`.
@@ -763,7 +773,7 @@ slowness, fear, blindness. The page ignores those that it does not know, and 0. 
 - A `Thing` that is sent again has its figure and conditions again, because it replaces all. The figure is never left out: it is the one that
   was told last, or the newest, which then counts as told.
 - **Figures of others may come late.** The server tells one at most once a second, and in a crowd spreads newcomers and new figures
-  over several ticks. A figure of 10 parts has about 300 bytes, and the largest 1320. So 200 newcomers may not fit into one message. The own figure
+  over several ticks. A figure of 10 parts has about 300 bytes, and the largest 1590. So 200 newcomers may not fit into one message. The own figure
   comes at once. Conditions come in the same tick, for at most 200 things; the rest follow in the next.
 
 ### What a player may not know from looks
@@ -828,6 +838,61 @@ that it can be done to: those that have a dye. The price can be 0. The dyes are 
 
 - **Which dyes there are** is told only by pots and dyed items that the player can see.
 - **`look` and `takes`** depend only on the picture that the player sees and on whether the item is identified, and `colours` also on its dyes. So they tell nothing that `Item` and the figure do not.
+
+## Choosing a look
+
+With `FEATURE_CHOICES` a player can choose how a character looks, such as its body, skin and hair, and everybody sees it. A server whose world has no list of choices does not
+offer the feature. Without it `people`, `choices` and `offers` are empty, nothing is told of services for looks, and the server ignores what the browser sends in `choices`.
+
+**The numbers are those of the content** ([ADR 0011](https://github.com/atrinik/server/blob/main/decisions/0011-look-choices.md)). They mean the same in every release of it. The page has their names, colours and pictures from its own release, and the server never sends them.
+
+- **`people`** is such as human or dwarf. It follows from the race of the character and never changes. The browser never sends it.
+- **`choices`** are pairs: an option, such as the hair style, and its value. The options rise, so none comes twice.
+- **A value** of 1 to 16,777,215 is an entry of the list. One with 0x01000000 added to red, green and blue is a colour. **0 is none that was chosen**, such as a bald head or a shaven face.
+- **An option that is not there was not chosen.** That is not the same as 0. The page then shows it as without choices: the body by `animation`, skin and hair colour by the name, the hair and beard that the body has.
+- **The body is one of the options.** `Look.gender`, `image` and `animation` stay those of the gender, whatever body was chosen.
+
+### Where it is
+
+| Field | Has |
+| --- | --- |
+| `Figure` | Both, or neither if nothing was chosen |
+| `Look` of a character in the list | `people` always, and the `choices` |
+| `Look` for a new character | `people` always, no `choices` |
+| `MakeCharacter.choices`, `Accept.choices` | What the player has chosen |
+
+What the page does not know never keeps it from showing somebody:
+
+- An option that it does not know it leaves out. A value that it does not know, or has no picture for, counts as not chosen.
+- With a `people` that it does not know it takes the body that `animation` names, and the values that it knows.
+
+### What is offered
+
+`PeopleChoices` has for one people the options and their values, in the order for the screen, and with `any_colour` every colour besides. **The server says what it offers, not which release of the content it has.** The page shows of it what it can draw.
+
+- `Characters.offers` has one for each people that can choose something. They are all in every `Characters`, like `looks`. A people without one can choose nothing.
+- `Service.offers` has the one for the player's own character, because the page may have been loaded anew since.
+- A value that is not offered any more can still be in the `choices` of somebody.
+
+### With a new character
+
+`MakeCharacter.choices` has only what the player has chosen, and is empty if that is nothing. If one of it is not offered to the people of this look, the answer is `REASON_LOOK_NOT_OFFERED`, and no character is made.
+
+### Changing it later
+
+That is a [service](#trade) of the kind `KIND_LOOK`, without `for_item`. `Accept` takes it with `choices` and a `count` of 1.
+
+- **What is not in `choices` stays as it is.** So a page keeps what it does not know. Nobody can go back to having chosen nothing.
+- **The server is strict only about what changes.** A pair that the character has already is allowed, also if it is not offered any more. Any other must be offered, or nothing happens and the answer is `REASON_LOOK_NOT_OFFERED`.
+- `REASON_SAME_LOOK` if nothing would change, also with empty `choices`. Nothing is paid then.
+- `REASON_GONE` for `choices` with any other offer. `REASON_NOT_POSSIBLE` for a `count` other than 1.
+- The own figure comes before `Done`. Others see it as every [new figure](#changes).
+- The price can change with it, for example if only the first change is free. As always, that offer is then `gone` and another comes, so a second click cannot pay.
+
+### What a player may not know from choices
+
+- What somebody has chosen is there for all to see. That they have chosen at all is told with it.
+- **`offers` say nothing about others.** They depend only on the world and on the people.
 
 ## Fighting
 

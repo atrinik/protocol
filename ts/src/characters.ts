@@ -3,6 +3,7 @@
 
 // Checks the messages about accounts and characters.
 import { PlayMessageError, checkNumber, checkRange, checkText } from './check.ts';
+import { checkCharactersOffers, checkPeople } from './choices.ts';
 import type { Characters, Look } from './gen/atrinik/play/v1alpha1/play_pb.ts';
 import { MAXIMUM_TEXT_BYTES } from './world.ts';
 
@@ -21,7 +22,7 @@ export function isCharacterName(name: string): boolean {
   return /^[A-Za-z0-9][A-Za-z0-9 '-]{2,18}[A-Za-z0-9]$/.test(name) && !name.includes('  ');
 }
 
-export function checkCharacters({ characters, looks }: Characters): void {
+export function checkCharacters({ characters, looks, offers }: Characters): void {
   checkRange('characters', characters.length, 0, MAXIMUM_CHARACTERS);
   checkRange('looks', looks.length, 0, MAXIMUM_LOOKS);
   for (const { number, name, look, place } of characters) {
@@ -35,10 +36,12 @@ export function checkCharacters({ characters, looks }: Characters): void {
     checkNumber('number', look.number);
     checkLook(look);
   }
+  checkCharactersOffers(offers);
 }
 
-function checkLook({ race, image, animation }: Look): void {
+function checkLook({ race, image, animation, people, choices }: Look): void {
   checkText('race', race, 0, MAXIMUM_TEXT_BYTES);
   checkText('image', image, 0, MAXIMUM_TEXT_BYTES);
   checkText('animation', animation, 0, MAXIMUM_TEXT_BYTES);
+  checkPeople(people, choices);
 }

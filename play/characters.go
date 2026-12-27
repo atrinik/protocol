@@ -53,7 +53,7 @@ func checkCharacters(list *playv1alpha1.Characters) error {
 			return err
 		}
 	}
-	return nil
+	return checkCharactersOffers(list.GetOffers())
 }
 
 func checkLook(look *playv1alpha1.Look) error {
@@ -61,5 +61,6 @@ func checkLook(look *playv1alpha1.Look) error {
 		checkText("race", look.GetRace()),
 		checkText("image", look.GetImage()),
 		checkText("animation", look.GetAnimation()),
+		checkPeople(look.GetPeople(), look.GetChoices()),
 	)
 }

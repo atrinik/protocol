@@ -10,6 +10,7 @@ import { ClientMessageSchema, ServerMessageSchema } from './gen/atrinik/play/v1a
 import type { ClientMessage, Feature, ServerMessage } from './gen/atrinik/play/v1alpha1/play_pb.ts';
 import { checkCharacters } from './characters.ts';
 import { PlayMessageError, checkNumber, checkRange, checkText } from './check.ts';
+import { checkChoices } from './choices.ts';
 import { checkDied, checkFight, checkFightRequest, checkOwn } from './fight.ts';
 import { checkDyed } from './dyes.ts';
 import { checkContents, checkInventory, checkItemDetails, checkItemRequest, checkReading } from './items.ts';
@@ -22,6 +23,17 @@ export * from './gen/atrinik/play/v1alpha1/play_pb.ts';
 export { MAXIMUM_CHARACTERS, MAXIMUM_CHARACTER_NAME_BYTES, MAXIMUM_LOOKS, isCharacterName } from './characters.ts';
 export { PlayMessageError } from './check.ts';
 export type { PlayMessageProblem } from './check.ts';
+export {
+  MAXIMUM_CHOICE,
+  MAXIMUM_CHOICES,
+  MAXIMUM_CHOICE_BYTES,
+  MAXIMUM_OFFERED_CHOICE,
+  MAXIMUM_OFFERED_VALUES,
+  MAXIMUM_OFFERS_BYTES,
+  MAXIMUM_OPTIONS,
+  MAXIMUM_PEOPLES,
+  areChoices,
+} from './choices.ts';
 export { MAXIMUM_LOOK_PARTS } from './dyes.ts';
 export {
   COLOUR_IS_SET,
@@ -192,7 +204,8 @@ function checkClient(complete: ClientMessage): void {
     case 'makeCharacter':
       checkNumber('request', message.value.request);
       checkText('name', message.value.name, 1, MAXIMUM_NAME_BYTES);
-      return checkNumber('look', message.value.look);
+      checkNumber('look', message.value.look);
+      return checkChoices(message.value.choices);
     case 'nameCharacter':
       checkNumber('request', message.value.request);
       checkNumber('character', message.value.character);

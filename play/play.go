@@ -212,6 +212,7 @@ func checkClient(message *playv1alpha1.ClientMessage) error {
 			checkNumber("request", kind.MakeCharacter.GetRequest()),
 			checkRange("name bytes", len(kind.MakeCharacter.GetName()), 1, MaximumNameBytes),
 			checkNumber("look", kind.MakeCharacter.GetLook()),
+			checkChoices(kind.MakeCharacter.GetChoices()),
 		)
 	case *playv1alpha1.ClientMessage_NameCharacter:
 		return first(
