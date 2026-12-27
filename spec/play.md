@@ -189,7 +189,7 @@ and 64 of `ClientMessage`. `FEATURE_DYES` has 16, and belongs to the items other
 | `Characters.offers` | at most 16, each people only once, and at most 16 KiB for all as they are written |
 | `PeopleChoices.options` | 1 to 64, each option only once, not 0 and at most 33,554,431. At most 1024 `values` in all of them together |
 | `ChoiceOption.values` | each only once, and at most 16,777,215. Not empty without `any_colour` |
-| `Service.offers` | must be there for `KIND_LOOK` |
+| `Service.offers` | must be there for `KIND_LOOK`; ignored for every other kind |
 | `Item.dyes` | at most 4 |
 | `Item.dye_colours` | not more than `dyes`; each as in `FigurePart.colours`, and 0 where the name is empty |
 | `DyePot.name`, `DyePot.colour` | as in `Item.dyes` and `FigurePart.colours`, and never empty or 0 |
@@ -859,6 +859,7 @@ offer the feature. Without it `people`, `choices` and `offers` are empty, nothin
 | `Figure` | Both, or neither if nothing was chosen |
 | `Look` of a character in the list | `people` always, and the `choices` |
 | `Look` for a new character | `people` always, no `choices` |
+| Either, of a character whose people the world does not know any more | Neither. The server keeps what was chosen |
 | `MakeCharacter.choices`, `Accept.choices` | What the player has chosen |
 
 What the page does not know never keeps it from showing somebody:
@@ -887,7 +888,7 @@ That is a [service](#trade) of the kind `KIND_LOOK`, without `for_item`. `Accept
 - `REASON_SAME_LOOK` if nothing would change, also with empty `choices`. Nothing is paid then.
 - `REASON_GONE` for `choices` with any other offer. `REASON_NOT_POSSIBLE` for a `count` other than 1.
 - The own figure comes before `Done`. Others see it as every [new figure](#changes).
-- The price can change with it, for example if only the first change is free. As always, that offer is then `gone` and another comes, so a second click cannot pay.
+- If only the first change is free, that one and the paid one are two offers. After the first the free one is `gone` and the other comes, so a second click gets `REASON_GONE` and pays nothing.
 
 ### What a player may not know from choices
 

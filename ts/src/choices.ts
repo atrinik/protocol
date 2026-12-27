@@ -37,8 +37,7 @@ export function checkChoices(choices: readonly number[]): void {
   checkRange('choices', choices.length / 2, 0, MAXIMUM_CHOICES);
   let [size, before] = [0, 0];
   choices.forEach((number, index) => {
-    // Written this way, it also refuses what is no number at all.
-    if (!(Number.isInteger(number) && number >= 0 && number <= MAXIMUM_CHOICE)) throw invalid('a number in choices is too high');
+    if (!isUpTo(number, MAXIMUM_CHOICE)) throw invalid('a number in choices is too high');
     size += number < 0x80 ? 1 : number < 0x4000 ? 2 : number < 0x200000 ? 3 : 4;
     if (index % 2 === 0) {
       if (number <= before) throw invalid('the options of choices must be 1 or more and rise');
@@ -50,7 +49,7 @@ export function checkChoices(choices: readonly number[]): void {
 
 /** Checks the people of a figure or look, and its choices. */
 export function checkPeople(people: number, choices: readonly number[]): void {
-  if (people > MAXIMUM_OFFERED_CHOICE) throw invalid('people is too high');
+  if (!isUpTo(people, MAXIMUM_OFFERED_CHOICE)) throw invalid('people is too high');
   if (people === 0 && choices.length > 0) throw invalid('there are choices and no people');
   checkChoices(choices);
 }
@@ -69,9 +68,9 @@ function checkPeopleChoices({ people, options }: PeopleChoices): void {
   if (new Set(options.map(({ option }) => option)).size < options.length) throw invalid('an option is there twice');
   checkRange('offered values', options.reduce((sum, { values }) => sum + values.length, 0), 0, MAXIMUM_OFFERED_VALUES);
   for (const { option, values, anyColour } of options) {
-    if (option === 0 || option > MAXIMUM_CHOICE) throw invalid('an option must not have this number');
+    if (option === 0 || !isUpTo(option, MAXIMUM_CHOICE)) throw invalid('an option must not have this number');
     if (values.length === 0 && !anyColour) throw invalid('an option offers nothing');
-    if (values.some((value) => value > MAXIMUM_OFFERED_CHOICE)) throw invalid('an offered value is too high');
+    if (values.some((value) => !isUpTo(value, MAXIMUM_OFFERED_CHOICE))) throw invalid('an offered value is too high');
     if (new Set(values).size < values.length) throw invalid('a value is offered twice');
   }
 }
@@ -80,6 +79,11 @@ function checkPeopleChoices({ people, options }: PeopleChoices): void {
 export function checkServiceOffers({ kind, offers }: Service): void {
   if (offers) return checkPeopleChoices(offers);
   if (kind === Service_Kind.LOOK) throw invalid('a service for looks offers nothing');
+}
+
+/** Also false for what cannot be written at all, such as -1. */
+function isUpTo(number: number, most: number): boolean {
+  return Number.isInteger(number) && number >= 0 && number <= most;
 }
 
 function invalid(why: string): PlayMessageError {

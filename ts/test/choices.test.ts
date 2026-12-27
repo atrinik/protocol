@@ -27,6 +27,16 @@ const offersOf = (last: number): MessageInitShape<typeof ServerMessageSchema> =>
   },
 });
 
+test('what cannot be written is invalid', () => {
+  const offer = (people: number, option: number, value: number): MessageInitShape<typeof ServerMessageSchema> => ({
+    message: { case: 'characters', value: { offers: [{ people, options: [{ option, values: [value] }] }] } },
+  });
+  encodeServer(offer(1, 1, 1));
+  for (const wrong of [-1, 0.5, NaN]) {
+    for (const message of [offer(wrong, 1, 1), offer(1, wrong, 1), offer(1, 1, wrong)]) assert.throws(() => encodeServer(message), invalid);
+  }
+});
+
 // The same numbers are in play/choices_test.go.
 test('the largest offers', () => {
   decodeServer(encodeServer(offersOf(79)));
