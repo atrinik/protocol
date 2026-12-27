@@ -189,7 +189,7 @@ and 64 of `ClientMessage`. `FEATURE_DYES` has 16, and belongs to the items other
 | `Characters.offers` | at most 16, each people only once, and at most 16 KiB for all as they are written |
 | `PeopleChoices.options` | 1 to 64, each option only once, not 0 and at most 33,554,431. At most 1024 `values` in all of them together |
 | `ChoiceOption.values` | each only once, and at most 16,777,215. Not empty without `any_colour` |
-| `Service.offers` | must be there for `KIND_LOOK`; ignored for every other kind |
+| `Service.offers` | must be there for `KIND_LOOK`. Its limits hold for every kind, but no other uses it |
 | `Item.dyes` | at most 4 |
 | `Item.dye_colours` | not more than `dyes`; each as in `FigurePart.colours`, and 0 where the name is empty |
 | `DyePot.name`, `DyePot.colour` | as in `Item.dyes` and `FigurePart.colours`, and never empty or 0 |
