@@ -1450,12 +1450,17 @@ message Act {
   Kind kind = 2;
   // What to show at it besides, by the name in the art.
   string animation = 3;
+  // With KIND_DRAW: the arrow flies in the tick that comes so many after
+  // Fight.tick, or not at all. It says nothing with the other kinds.
+  uint32 ticks = 4;
 
   enum Kind {
     KIND_UNSPECIFIED = 0;
     KIND_STRIKE = 1;
     KIND_SHOOT = 2;
     KIND_CAST = 3;
+    // Begins to draw a bow. KIND_SHOOT follows when the arrow flies.
+    KIND_DRAW = 4;
   }
 }
 

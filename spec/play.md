@@ -223,6 +223,7 @@ and 64 of `ClientMessage`. `FEATURE_DYES` has 16, and belongs to the items other
 | `hits`, `acts` and `shots` in `Fight` | at most 256 each |
 | `Shot.from`, `Shot.to` | must be there |
 | `Shot.ticks` | 1 to 200 |
+| `Act.ticks` | 0 to 200, with `KIND_DRAW` not 0 |
 | Every number of a speech, answer, quest, part or offer; `Need.count`, `Accept.count` | not 0 |
 | `Answer` | with `answer` or `typed`; `typed` has 1 to 128 bytes of UTF-8 |
 | `Speech.parts`, `Speech.answers` | at most 64, at most 16 |
@@ -763,7 +764,7 @@ Without it `figure`, `figures`, `conditions` and `dyes` are empty. A server whos
   and blue, with 0x01000000 added, so black differs from 0. A new dye thus needs no new page.
 - **`magic`** is a gleam, flames, frost or sparks. An unknown one counts as a gleam. If an item has several parts, each has it.
 - **Of parts that cover the same place** the page draws the first. So the server sends a cloak before armor, and armor for the legs before boots.
-- **`SLOT_WEAPON` and `SLOT_RANGED`** can both be there. The page shows the weapon, and the other after a shot.
+- **`SLOT_WEAPON` and `SLOT_RANGED`** can both be there. The page shows the weapon, and the other from `KIND_DRAW` on and after a shot.
 - **`SLOT_UNDERCLOTHES` and `SLOT_SOCKS`** are under all other clothes, socks over underclothes. So they come last, socks first. The server does not know what covers
   them, and tells them also when something does. What is drawn over them where nothing else is worn is up to the page. They came later, so an older page
   leaves them out.
@@ -970,7 +971,13 @@ together. Each gets `Done` or `Refused`. Only `Shoot` and `Cast` can get theirs 
 - **`REASON_WRONG_TARGET`** is the answer if a shot or a spell with `AIM_LINE` goes to somebody without `can_be_attacked`, the player's own character
   included, and if the `thing` for an `AIM_PLAYER` is no player.
 - **`Done`** says that the shot or spell is on its way, not that it hits.
-- **While the last action is not over**, the newest `Shoot` or `Cast` waits for its turn. It then goes before the next strike,
+- **A bow is drawn before each arrow.** [`KIND_DRAW`](#what-happens) says so to everybody in sight. The shot waits for as long, by the rules
+  for waiting that follow, also if no action came before. `busy_ticks` begin when the arrow flies.
+  - If the shot waits for the last action anyway, the drawing begins so early that it ends together with that. Only a `Shoot` that comes too late for this flies later.
+  - A newer `Shoot` with the bow takes over the drawing, and a `Cast` ends it. Walking and being hit do not end it. The arrow is used up only when it flies.
+  - Until then the character strikes nobody, and an item whose spell flies gets `REASON_NOT_POSSIBLE`. If something else that shoots takes the place of
+    the bow while it is drawn, the shot gets `REASON_INTERRUPTED`.
+- **While the last action is not over** or a bow is drawn, the newest `Shoot` or `Cast` waits for its turn. It then goes before the next strike,
   so whoever attacks can still cast. The answer comes when its turn has come, and holds up no other request. What it needs is checked when
   it arrives and again at its turn. Where it goes is settled when it arrives, also without `thing` and `direction`: a target picked later
   changes nothing. If the settled target is gone at its turn, the answer is `REASON_GONE`.
@@ -997,7 +1004,14 @@ together. Each gets `Done` or `Refused`. Only `Shoot` and `Cast` can get theirs 
 
 - **`hits`**: only what the player's character does or gets, with the amount. For a hit on it, `damage` names the main kind, such as `poison`;
   `by` is 0 if nobody did it, or nobody whom the player can see. A hit with amount 0 did no harm.
-- **`acts`**: that somebody in sight, also the player, strikes, shoots or casts. It does not say at whom, nor whether it hit.
+- **`acts`**: that somebody in sight, also the player, strikes, draws a bow, shoots or casts. It does not say at whom, nor whether it hit.
+- **`KIND_DRAW`**: somebody begins to draw a bow. The arrow flies `ticks` later, which `KIND_SHOOT` tells, or it does not fly at all.
+  It never flies later than that.
+  - **Nothing says that a drawing comes to nothing.** From the arrival of `KIND_DRAW` the page counts `ticks` with its own clock, 20 a second. If no `KIND_SHOOT` has
+    come then or shortly after, it lowers the bow. A `KIND_SHOOT` that comes later still shows as usual. The page lowers the bow earlier if it sees the reason: a strike
+    or spell, somebody who sits down, no longer the same thing in `SLOT_RANGED`, or somebody who is gone. A new `KIND_DRAW` begins anew.
+  - **`KIND_SHOOT` without `KIND_DRAW` before it** is usual. Whoever comes into sight in between was not told of the drawing, `acts` can be left out,
+    and whatever is not a bow is not drawn. Which things are drawn is up to the server.
 - **`shots`**: something flies in a straight line from one place to another and takes `ticks` for it. Where it ends is certain when it
   starts; the server says what it does there when it arrives. The page turns the picture along the way.
 - **Order:** what the world does in a tick comes as `Fight`, `Died`, `Arrived` if there is one, `Sight`, `Inventory`, `Own`, `Targeted`, `Journal`, `Trade`. `TalkEnded`, `TradeEnded`, `Line` and a `Speech`
@@ -1076,7 +1090,7 @@ moved to make room for others.
 ### A hit on somebody who sits
 
 - A blow, shot, spell, trap or bad food that does harm makes the character stand up at once, whether it is already seated or still sitting down. `Fight.hits` with the larger amount, and
-  `Sight` without its `sitting`, come in the same tick. Nothing sits it down again by itself.
+  `Sight` without its `sitting`, come in the same tick. Nothing sits the character of a player down again by itself.
 - A blow that misses does not do this, and neither does poison, which does no more harm than usual.
 
 ### What a player may not know about resting

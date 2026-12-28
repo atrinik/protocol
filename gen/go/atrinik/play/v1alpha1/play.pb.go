@@ -1493,6 +1493,8 @@ const (
 	Act_KIND_STRIKE      Act_Kind = 1
 	Act_KIND_SHOOT       Act_Kind = 2
 	Act_KIND_CAST        Act_Kind = 3
+	// Begins to draw a bow. KIND_SHOOT follows when the arrow flies.
+	Act_KIND_DRAW Act_Kind = 4
 )
 
 // Enum value maps for Act_Kind.
@@ -1502,12 +1504,14 @@ var (
 		1: "KIND_STRIKE",
 		2: "KIND_SHOOT",
 		3: "KIND_CAST",
+		4: "KIND_DRAW",
 	}
 	Act_Kind_value = map[string]int32{
 		"KIND_UNSPECIFIED": 0,
 		"KIND_STRIKE":      1,
 		"KIND_SHOOT":       2,
 		"KIND_CAST":        3,
+		"KIND_DRAW":        4,
 	}
 )
 
@@ -9882,7 +9886,10 @@ type Act struct {
 	Thing uint32                 `protobuf:"varint,1,opt,name=thing,proto3" json:"thing,omitempty"`
 	Kind  Act_Kind               `protobuf:"varint,2,opt,name=kind,proto3,enum=atrinik.play.v1alpha1.Act_Kind" json:"kind,omitempty"`
 	// What to show at it besides, by the name in the art.
-	Animation     string `protobuf:"bytes,3,opt,name=animation,proto3" json:"animation,omitempty"`
+	Animation string `protobuf:"bytes,3,opt,name=animation,proto3" json:"animation,omitempty"`
+	// With KIND_DRAW: the arrow flies in the tick that comes so many after
+	// Fight.tick, or not at all. It says nothing with the other kinds.
+	Ticks         uint32 `protobuf:"varint,4,opt,name=ticks,proto3" json:"ticks,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -9936,6 +9943,13 @@ func (x *Act) GetAnimation() string {
 		return x.Animation
 	}
 	return ""
+}
+
+func (x *Act) GetTicks() uint32 {
+	if x != nil {
+		return x.Ticks
+	}
+	return 0
 }
 
 // Something flies past, such as an arrow.
@@ -12956,17 +12970,19 @@ const file_atrinik_play_v1alpha1_play_proto_rawDesc = "" +
 	"\n" +
 	"RESULT_HIT\x10\x01\x12\x11\n" +
 	"\rRESULT_MISSED\x10\x02\x12\x11\n" +
-	"\rRESULT_HEALED\x10\x03\"\xbc\x01\n" +
+	"\rRESULT_HEALED\x10\x03\"\xe1\x01\n" +
 	"\x03Act\x12\x14\n" +
 	"\x05thing\x18\x01 \x01(\rR\x05thing\x123\n" +
 	"\x04kind\x18\x02 \x01(\x0e2\x1f.atrinik.play.v1alpha1.Act.KindR\x04kind\x12\x1c\n" +
-	"\tanimation\x18\x03 \x01(\tR\tanimation\"L\n" +
+	"\tanimation\x18\x03 \x01(\tR\tanimation\x12\x14\n" +
+	"\x05ticks\x18\x04 \x01(\rR\x05ticks\"[\n" +
 	"\x04Kind\x12\x14\n" +
 	"\x10KIND_UNSPECIFIED\x10\x00\x12\x0f\n" +
 	"\vKIND_STRIKE\x10\x01\x12\x0e\n" +
 	"\n" +
 	"KIND_SHOOT\x10\x02\x12\r\n" +
-	"\tKIND_CAST\x10\x03\"\xb6\x01\n" +
+	"\tKIND_CAST\x10\x03\x12\r\n" +
+	"\tKIND_DRAW\x10\x04\"\xb6\x01\n" +
 	"\x04Shot\x123\n" +
 	"\x04from\x18\x01 \x01(\v2\x1f.atrinik.play.v1alpha1.PositionR\x04from\x12/\n" +
 	"\x02to\x18\x02 \x01(\v2\x1f.atrinik.play.v1alpha1.PositionR\x02to\x12\x14\n" +

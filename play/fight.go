@@ -163,7 +163,11 @@ func checkFight(fight *playv1alpha1.Fight) error {
 		}
 	}
 	for _, act := range fight.GetActs() {
-		if err := first(checkNumber("thing", act.GetThing()), checkText("animation", act.GetAnimation())); err != nil {
+		least := 0 // A kind of later may have some too.
+		if act.GetKind() == playv1alpha1.Act_KIND_DRAW {
+			least = 1
+		}
+		if err := first(checkNumber("thing", act.GetThing()), checkText("animation", act.GetAnimation()), checkRange("ticks", int(act.GetTicks()), least, MaximumShotTicks)); err != nil {
 			return err
 		}
 	}
