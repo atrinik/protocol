@@ -4,6 +4,7 @@
 // Checks the messages about fighting, spells and the player's own state.
 import { PlayMessageError, checkNumber, checkRange, checkText } from './check.ts';
 import type { Cast, ClientMessage, Died, Effect, Fight, Own, Progress, QuickSlot, SetQuickSlot, Shoot, Spell } from './gen/atrinik/play/v1alpha1/play_pb.ts';
+import { Act_Kind } from './gen/atrinik/play/v1alpha1/play_pb.ts';
 import { MAXIMUM_LONG_TEXT_BYTES, checkFacts } from './items.ts';
 import { checkCold } from './weather.ts';
 import { MAXIMUM_GONE, MAXIMUM_TEXT_BYTES, checkFacing, checkPosition } from './world.ts';
@@ -77,8 +78,10 @@ export function checkFight({ hits, acts, shots }: Fight): void {
     checkNumber('on', on);
     checkText('damage', damage, 0, MAXIMUM_TEXT_BYTES);
   }
-  for (const { thing, animation } of acts) {
+  for (const { thing, kind, ticks, animation } of acts) {
     checkNumber('thing', thing);
+    // A kind of later may have some too.
+    checkRange('ticks', ticks, kind === Act_Kind.DRAW ? 1 : 0, MAXIMUM_SHOT_TICKS);
     checkText('animation', animation, 0, MAXIMUM_TEXT_BYTES);
   }
   for (const { from, to, ticks, image, animation } of shots) {

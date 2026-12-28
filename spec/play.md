@@ -223,6 +223,7 @@ and 64 of `ClientMessage`. `FEATURE_DYES` has 16, and belongs to the items other
 | `hits`, `acts` and `shots` in `Fight` | at most 256 each |
 | `Shot.from`, `Shot.to` | must be there |
 | `Shot.ticks` | 1 to 200 |
+| `Act.ticks` | 0 to 200, with `KIND_DRAW` not 0 |
 | Every number of a speech, answer, quest, part or offer; `Need.count`, `Accept.count` | not 0 |
 | `Answer` | with `answer` or `typed`; `typed` has 1 to 128 bytes of UTF-8 |
 | `Speech.parts`, `Speech.answers` | at most 64, at most 16 |
@@ -970,6 +971,10 @@ together. Each gets `Done` or `Refused`. Only `Shoot` and `Cast` can get theirs 
 - **`REASON_WRONG_TARGET`** is the answer if a shot or a spell with `AIM_LINE` goes to somebody without `can_be_attacked`, the player's own character
   included, and if the `thing` for an `AIM_PLAYER` is no player.
 - **`Done`** says that the shot or spell is on its way, not that it hits.
+- **A bow is drawn before each arrow.** [`KIND_DRAW`](#what-happens) says so to everybody in sight. The shot waits for as long, and gets its answer when the
+  arrow flies. If a shot waits already while the last action is not over, the drawing ends together with it, so nobody shoots less often by it.
+  A newer `Shoot` with the bow meanwhile takes over the drawing, and a `Cast` ends it. Between the drawing and the arrow the character strikes nobody.
+  Walking and being hit do not end it. The arrow is used up only when it flies.
 - **While the last action is not over**, the newest `Shoot` or `Cast` waits for its turn. It then goes before the next strike,
   so whoever attacks can still cast. The answer comes when its turn has come, and holds up no other request. What it needs is checked when
   it arrives and again at its turn. Where it goes is settled when it arrives, also without `thing` and `direction`: a target picked later
@@ -997,7 +1002,13 @@ together. Each gets `Done` or `Refused`. Only `Shoot` and `Cast` can get theirs 
 
 - **`hits`**: only what the player's character does or gets, with the amount. For a hit on it, `damage` names the main kind, such as `poison`;
   `by` is 0 if nobody did it, or nobody whom the player can see. A hit with amount 0 did no harm.
-- **`acts`**: that somebody in sight, also the player, strikes, shoots or casts. It does not say at whom, nor whether it hit.
+- **`acts`**: that somebody in sight, also the player, strikes, draws a bow, shoots or casts. It does not say at whom, nor whether it hit.
+- **`KIND_DRAW`**: somebody begins to draw a bow. The arrow flies `ticks` later, with `KIND_SHOOT` and its shot in that tick, or it does not fly at all.
+  It never flies later than that.
+  - **Nothing says that a drawing comes to nothing.** If no `KIND_SHOOT` has come by the tick after, the page lowers the bow. It does so earlier if it sees the
+    reason: a strike or spell, somebody who sits down, other things in the hand, or somebody who is gone. A new `KIND_DRAW` begins anew.
+  - **`KIND_SHOOT` without `KIND_DRAW` before it** is usual. Whoever comes into sight in between was not told of the drawing, and
+    whatever is not a bow is not drawn. Which things are drawn is up to the server.
 - **`shots`**: something flies in a straight line from one place to another and takes `ticks` for it. Where it ends is certain when it
   starts; the server says what it does there when it arrives. The page turns the picture along the way.
 - **Order:** what the world does in a tick comes as `Fight`, `Died`, `Arrived` if there is one, `Sight`, `Inventory`, `Own`, `Targeted`, `Journal`, `Trade`. `TalkEnded`, `TradeEnded`, `Line` and a `Speech`
