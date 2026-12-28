@@ -977,8 +977,8 @@ together. Each gets `Done` or `Refused`. Only `Shoot` and `Cast` can get theirs 
   - A newer `Shoot` with the bow takes over the drawing, and a `Cast` ends it. Steps and being hit do not end it. The arrow is used up only when it flies.
   - Until then the character strikes nobody, and an item whose spell flies gets `REASON_NOT_POSSIBLE`. If something else that shoots takes the place of
     the bow while it is drawn, the shot gets `REASON_INTERRUPTED`.
-- **Whoever shoots or casts stands still**: while the bow is drawn, and for 6 ticks from `KIND_SHOOT` or `KIND_CAST` on. So a step can lead somewhere again in the
-  sixth tick after that of the act. This holds for `Shoot`, `Cast` and an item whose spell flies, not for strikes.
+- **Whoever shoots or casts stands still**: while the bow is drawn, for 6 ticks from `KIND_SHOOT` on, and for 12 from `KIND_CAST` on. So a step can lead somewhere
+  again in the sixth tick after that of a shot, and in the twelfth after that of a spell. Wands and rods are shots. This holds for `Shoot`, `Cast` and an item whose spell flies, not for strikes.
   - The server uses steps meanwhile as if they were 0, 0. They count as used in `last_step`, and are neither refused nor kept. Those that had arrived when the standing began still count.
   - It ends at once if the drawing comes to nothing, when the character dies, and with an `Arrived`. An exit within the plane does not end it.
   - No message says so. The browser sends steps with 0, 0 by itself, from before the server begins until after it ends. Otherwise the player is corrected. It
