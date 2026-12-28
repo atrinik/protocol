@@ -719,9 +719,9 @@ sent before `Done` and `Dyed`. If the player leaves the world or the connection 
 A server can demand that places such as ears, brow, nose, lip and belly are pierced before anything is worn there. Which places these are is up to the server.
 
 - `Wear` gets `REASON_NOT_PIERCED` where this has not been done. The item can be carried, bought and sold all the same.
-- A [service](#trade) of the kind `KIND_PIERCE` does it, once for each place. It has no `for_item`, and its name and text say which place it is for. If that is pierced already, the answer is `REASON_NOT_POSSIBLE`, and nothing is paid.
+- A [service](#trade) of the kind `KIND_PIERCE` does it, once for each place. It has no `for_item`, and its name and text say which place it is for. If that is pierced already, or with a `count` other than 1, the answer is `REASON_NOT_POSSIBLE`, and nothing is paid.
 - After that jewellery goes in and out there like anything else that is worn, without a service. The place stays pierced.
-- Others are not told which places are pierced.
+- No message says which places are pierced, neither to others nor to the player's own page. That learns it from the refusal.
 
 ### What a player may not know about items
 
@@ -770,10 +770,10 @@ Without it `figure`, `figures`, `conditions` and `dyes` are empty. A server whos
 - **A name that the page does not know** counts as empty, so its magic still shows. A part with an unknown slot is left out. In both places the
   page draws plain clothes, as where nothing is worn.
 - **`people` and `choices`** say what the player has [chosen](#choosing-a-look). Without them the page takes body, skin and hair as for everybody who has chosen nothing.
-- **Jewellery** comes before socks, in the order hair, hat ornament, ears, wrists, ankles. What is worn at brow, nose, lip and belly is not told, because it is too small to see.
+- **Jewellery** comes before socks, in the order hair, hat ornament, ears, wrists, ankles. What is worn at brow, nose, lip and belly is not told, not even its magic, because it is too small to see.
   The page draws `SLOT_HAT_ORNAMENT` only on a hat. These places came later too, so an older page leaves them out.
-- **What goes beyond 20 parts** the server leaves out. A page has to accept 32, so that servers can send more later. Pages from before December 2026
-  take a figure with more than 20 for a bad message and end the connection. A server must therefore not send more before it can tell such pages apart.
+- **What goes beyond 20 parts** the server leaves out. A page has to accept 32, so that servers can send more later. Pages with a protocol
+  up to 2.48 take a figure with more than 20 for a bad message and end the connection. A server must therefore not send more before it can tell such pages apart.
 - **More than 16 conditions** are left out as well.
 
 Creatures and townspeople have no figure. The page draws whatever has none as before, by its `animation`.
@@ -799,7 +799,7 @@ slowness, fear, blindness. The page ignores those that it does not know, and 0. 
   that changes can show that an item was just identified.
 - **A part depends only on** the slot, the picture that the owner sees, the dyes, and the kind of magic. An item that is not identified has the look
   of its plain kind, and its real magic.
-- **`magic`** does not say whether it is good or bad. The server shows it for every enchantment, also a harmful one.
+- **`magic`** does not say whether it is good or bad. The server shows it for every enchantment, also a harmful one. Only for [jewellery that is too small to see](#figures) it shows nothing.
 - **Nothing is sent if the figure stays the same**, for example after one ring without magic replaced another. A message would show that something was done.
 - **Conditions** come without their strength, how long they last, or who caused them. That somebody is invisible, or slow from
   a heavy load, is never told as one.
