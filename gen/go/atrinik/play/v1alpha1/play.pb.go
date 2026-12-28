@@ -306,6 +306,10 @@ const (
 	Slot_SLOT_LIGHT      Slot = 16
 	Slot_SLOT_TOOL       Slot = 17
 	Slot_SLOT_TALISMAN   Slot = 18
+	// On the skin, under all other clothes.
+	Slot_SLOT_UNDERCLOTHES Slot = 19
+	// Socks and stockings, under what is worn at the feet and legs.
+	Slot_SLOT_SOCKS Slot = 20
 )
 
 // Enum value maps for Slot.
@@ -330,27 +334,31 @@ var (
 		16: "SLOT_LIGHT",
 		17: "SLOT_TOOL",
 		18: "SLOT_TALISMAN",
+		19: "SLOT_UNDERCLOTHES",
+		20: "SLOT_SOCKS",
 	}
 	Slot_value = map[string]int32{
-		"SLOT_UNSPECIFIED": 0,
-		"SLOT_WEAPON":      1,
-		"SLOT_SHIELD":      2,
-		"SLOT_RANGED":      3,
-		"SLOT_AMMUNITION":  4,
-		"SLOT_HEAD":        5,
-		"SLOT_BODY":        6,
-		"SLOT_CLOAK":       7,
-		"SLOT_BRACERS":     8,
-		"SLOT_HANDS":       9,
-		"SLOT_BELT":        10,
-		"SLOT_LEGS":        11,
-		"SLOT_FEET":        12,
-		"SLOT_NECK":        13,
-		"SLOT_RIGHT_RING":  14,
-		"SLOT_LEFT_RING":   15,
-		"SLOT_LIGHT":       16,
-		"SLOT_TOOL":        17,
-		"SLOT_TALISMAN":    18,
+		"SLOT_UNSPECIFIED":  0,
+		"SLOT_WEAPON":       1,
+		"SLOT_SHIELD":       2,
+		"SLOT_RANGED":       3,
+		"SLOT_AMMUNITION":   4,
+		"SLOT_HEAD":         5,
+		"SLOT_BODY":         6,
+		"SLOT_CLOAK":        7,
+		"SLOT_BRACERS":      8,
+		"SLOT_HANDS":        9,
+		"SLOT_BELT":         10,
+		"SLOT_LEGS":         11,
+		"SLOT_FEET":         12,
+		"SLOT_NECK":         13,
+		"SLOT_RIGHT_RING":   14,
+		"SLOT_LEFT_RING":    15,
+		"SLOT_LIGHT":        16,
+		"SLOT_TOOL":         17,
+		"SLOT_TALISMAN":     18,
+		"SLOT_UNDERCLOTHES": 19,
+		"SLOT_SOCKS":        20,
 	}
 )
 
@@ -13169,7 +13177,7 @@ const file_atrinik_play_v1alpha1_play_proto_rawDesc = "" +
 	"\x10ITEM_GROUP_TOOLS\x10\t\x12\x18\n" +
 	"\x14ITEM_GROUP_MATERIALS\x10\n" +
 	"\x12\x13\n" +
-	"\x0fITEM_GROUP_KEYS\x10\v*\xcb\x02\n" +
+	"\x0fITEM_GROUP_KEYS\x10\v*\xf2\x02\n" +
 	"\x04Slot\x12\x14\n" +
 	"\x10SLOT_UNSPECIFIED\x10\x00\x12\x0f\n" +
 	"\vSLOT_WEAPON\x10\x01\x12\x0f\n" +
@@ -13193,7 +13201,10 @@ const file_atrinik_play_v1alpha1_play_proto_rawDesc = "" +
 	"\n" +
 	"SLOT_LIGHT\x10\x10\x12\r\n" +
 	"\tSLOT_TOOL\x10\x11\x12\x11\n" +
-	"\rSLOT_TALISMAN\x10\x12*\x84\x01\n" +
+	"\rSLOT_TALISMAN\x10\x12\x12\x15\n" +
+	"\x11SLOT_UNDERCLOTHES\x10\x13\x12\x0e\n" +
+	"\n" +
+	"SLOT_SOCKS\x10\x14*\x84\x01\n" +
 	"\aItemUse\x12\x18\n" +
 	"\x14ITEM_USE_UNSPECIFIED\x10\x00\x12\x10\n" +
 	"\fITEM_USE_EAT\x10\x01\x12\x12\n" +

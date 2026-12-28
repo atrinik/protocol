@@ -891,6 +891,10 @@ enum Slot {
   SLOT_LIGHT = 16;
   SLOT_TOOL = 17;
   SLOT_TALISMAN = 18;
+  // On the skin, under all other clothes.
+  SLOT_UNDERCLOTHES = 19;
+  // Socks and stockings, under what is worn at the feet and legs.
+  SLOT_SOCKS = 20;
 }
 
 // What UseItem does with an item, for the word on the button.
