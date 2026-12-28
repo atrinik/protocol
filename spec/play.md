@@ -621,7 +621,7 @@ it has a new number. If only a part goes, the rest keeps the number. What is sai
   `ITEM_GROUP_MATERIALS`.
 - **`worn`** says where it is worn. `fits` says where it can be worn, and `use` what `UseItem` does with it. So
   the browser needs no list of kinds. Unknown values of `use` count as `ITEM_USE_OTHER`, of `fits`
-  and `worn` as places without a picture.
+  and `worn` as places without a picture. The server finds the place for something whose `fits` is unknown if `Wear` has none.
 - **`grams`** is for one, without bags. This and every other weight that is larger than its field can hold is sent as the largest.
 - **`dyes`** has a place for each different colour of the item's look, in the order in which they first come in all its parts. So one dye
   for the metal colours the chest and the shoulders of plate mail alike. An empty or missing one means that this colour is not dyed. The names are those
@@ -755,6 +755,9 @@ Without it `figure`, `figures`, `conditions` and `dyes` are empty. A server whos
 - **`magic`** is a gleam, flames, frost or sparks. An unknown one counts as a gleam. If an item has several parts, each has it.
 - **Of parts that cover the same place** the page draws the first. So the server sends a cloak before armor, and armor for the legs before boots.
 - **`SLOT_WEAPON` and `SLOT_RANGED`** can both be there. The page shows the weapon, and the other after a shot.
+- **`SLOT_UNDERCLOTHES` and `SLOT_SOCKS`** are under all other clothes, socks over underclothes. So they come last, socks first. The server does not know what covers
+  them, and tells them also when something does. What is drawn over them where nothing else is worn is up to the page. They came later, so an older page
+  leaves them out.
 - **A name that the page does not know** counts as empty, so its magic still shows. A part with an unknown slot is left out. In both places the
   page draws plain clothes, as where nothing is worn.
 - **`people` and `choices`** say what the player has [chosen](#choosing-a-look). Without them the page takes body, skin and hair as for everybody who has chosen nothing.
