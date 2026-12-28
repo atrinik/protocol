@@ -755,8 +755,9 @@ Without it `figure`, `figures`, `conditions` and `dyes` are empty. A server whos
 - **`magic`** is a gleam, flames, frost or sparks. An unknown one counts as a gleam. If an item has several parts, each has it.
 - **Of parts that cover the same place** the page draws the first. So the server sends a cloak before armor, and armor for the legs before boots.
 - **`SLOT_WEAPON` and `SLOT_RANGED`** can both be there. The page shows the weapon, and the other after a shot.
-- **`SLOT_UNDERCLOTHES` and `SLOT_SOCKS`** are under all other clothes. The server does not know what covers them, so it tells them always, after all else, and
-  the page draws them below. They came later, so an older page leaves them out.
+- **`SLOT_UNDERCLOTHES` and `SLOT_SOCKS`** are under all other clothes, socks over underclothes. So they come last, in this order. The server does not know what covers
+  them, and tells them also when something does. What is drawn over them where nothing else is worn is up to the page. They came later, so an older page
+  leaves them out.
 - **A name that the page does not know** counts as empty, so its magic still shows. A part with an unknown slot is left out. In both places the
   page draws plain clothes, as where nothing is worn.
 - **`people` and `choices`** say what the player has [chosen](#choosing-a-look). Without them the page takes body, skin and hair as for everybody who has chosen nothing.
