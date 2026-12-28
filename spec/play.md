@@ -980,7 +980,7 @@ together. Each gets `Done` or `Refused`. Only `Shoot` and `Cast` can get theirs 
 - **Whoever shoots or casts stands still**: while the bow is drawn, for 6 ticks from `KIND_SHOOT` on, and for 12 from `KIND_CAST` on. So a step can lead somewhere
   again in the sixth tick after that of a shot, and in the twelfth after that of a spell. Wands and rods are shots. This holds for `Shoot`, `Cast` and an item whose spell flies, not for strikes.
   - The server uses steps meanwhile as if they were 0, 0. They count as used in `last_step`, and are neither refused nor kept. Those that had arrived when the standing began still count.
-  - It ends at once if the drawing comes to nothing, when the character dies, and with an `Arrived`. An exit within the plane does not end it.
+  - The later end counts if one act follows another. It ends at once if the drawing comes to nothing and no act before still holds, when the character dies, and with an `Arrived`. An exit within the plane does not end it.
   - No message says so. The browser sends steps with 0, 0 by itself, from before the server begins until after it ends. Otherwise the player is corrected. It
     knows when a shot that waits begins: when `busy_ticks` are over, or as much earlier as the drawing takes.
 - **While the last action is not over** or a bow is drawn, the newest `Shoot` or `Cast` waits for its turn. It then goes before the next strike,
