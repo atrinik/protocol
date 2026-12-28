@@ -445,8 +445,8 @@ message Refused {
     // This place has to be pierced first.
     REASON_NOT_PIERCED = 37;
 
-    // The shot or spell waited for its turn, and something came before: a newer one, a
-    // death, or another plane.
+    // The shot or spell came before the last action was over. Or a bow was drawn for it,
+    // and something came before the arrow flew: a newer one, a death, or another plane.
     REASON_INTERRUPTED = 40;
     REASON_TOO_LITTLE_MANA = 41;
     // This needs a target, and the player has none.
@@ -1381,7 +1381,8 @@ message Targeted {
   bool attacks = 2;
 }
 
-// Shoots or throws once with what is worn at SLOT_RANGED.
+// Shoots or throws once with what is worn at SLOT_RANGED. It does not wait until the last
+// action is over, but is refused before.
 message Shoot {
   uint32 request = 1;
   // Where to. Without it, at the target.
@@ -1392,7 +1393,7 @@ message Shoot {
   }
 }
 
-// Casts a spell once. Like Shoot, it waits until the last action is over.
+// Casts a spell once. Like Shoot, it is refused before the last action is over.
 message Cast {
   uint32 request = 1;
   // Its number in Own.spells.

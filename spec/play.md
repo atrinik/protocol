@@ -973,7 +973,8 @@ together. Each gets `Done` or `Refused`. Only a `Shoot` with a bow can get its a
   included, and if the `thing` for an `AIM_PLAYER` is no player.
 - **`Done`** says that the shot or spell is on its way, not that it hits.
 - **Nothing waits for the last action.** A `Shoot` or `Cast` that comes before it is over gets `REASON_INTERRUPTED` at once. It costs nothing and
-  changes nothing, so a page need not show it. An item whose spell flies gets `REASON_NOT_POSSIBLE` then. If something else is wrong too, such as too little mana, that is the reason.
+  changes nothing, so a page need not show it. If something else is wrong too, such as too little mana, that is the reason.
+  The same holds until the browser has been told of an `Arrived`. An item whose spell flies always gets `REASON_NOT_POSSIBLE` before the last action is over.
   Only a `Shoot` with a bow can come earlier, by as many ticks as its drawing takes. So the arrow can fly as soon as the last action is over.
   While `attacks` is set and the target is within reach, the next strike begins as soon as the last is over. So the player has to switch `attacks` off to cast or throw.
 - **A bow is drawn before each arrow.** [`KIND_DRAW`](#what-happens) says so to everybody in sight. The arrow flies when it is drawn, and `busy_ticks` begin then.
