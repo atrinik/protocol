@@ -7,7 +7,8 @@ import { checkPeople } from './choices.ts';
 import type { Condition, Figure, NewConditions, NewFigure } from './gen/atrinik/play/v1alpha1/play_pb.ts';
 import { MAXIMUM_THINGS } from './world.ts';
 
-export const MAXIMUM_FIGURE_PARTS = 20;
+/** What everybody has to accept. For now servers send at most 20, because older pages refuse more. `spec/play.md` says so. */
+export const MAXIMUM_FIGURE_PARTS = 32;
 /** Limits the name of a part and of a dye. */
 export const MAXIMUM_FIGURE_NAME_BYTES = 40;
 export const MAXIMUM_PART_COLOURS = 4;

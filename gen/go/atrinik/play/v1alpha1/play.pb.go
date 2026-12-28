@@ -310,6 +310,18 @@ const (
 	Slot_SLOT_UNDERCLOTHES Slot = 19
 	// Socks and stockings, under what is worn at the feet and legs.
 	Slot_SLOT_SOCKS Slot = 20
+	// Jewellery. A pair is one item, such as two earrings.
+	Slot_SLOT_HAIR Slot = 21
+	// On what is worn at the head, such as a feather on a hat.
+	Slot_SLOT_HAT_ORNAMENT Slot = 22
+	Slot_SLOT_EARS         Slot = 23
+	Slot_SLOT_BROW         Slot = 24
+	Slot_SLOT_NOSE         Slot = 25
+	Slot_SLOT_LIP          Slot = 26
+	Slot_SLOT_BELLY        Slot = 27
+	// Beside bracers.
+	Slot_SLOT_WRISTS Slot = 28
+	Slot_SLOT_ANKLES Slot = 29
 )
 
 // Enum value maps for Slot.
@@ -336,6 +348,15 @@ var (
 		18: "SLOT_TALISMAN",
 		19: "SLOT_UNDERCLOTHES",
 		20: "SLOT_SOCKS",
+		21: "SLOT_HAIR",
+		22: "SLOT_HAT_ORNAMENT",
+		23: "SLOT_EARS",
+		24: "SLOT_BROW",
+		25: "SLOT_NOSE",
+		26: "SLOT_LIP",
+		27: "SLOT_BELLY",
+		28: "SLOT_WRISTS",
+		29: "SLOT_ANKLES",
 	}
 	Slot_value = map[string]int32{
 		"SLOT_UNSPECIFIED":  0,
@@ -359,6 +380,15 @@ var (
 		"SLOT_TALISMAN":     18,
 		"SLOT_UNDERCLOTHES": 19,
 		"SLOT_SOCKS":        20,
+		"SLOT_HAIR":         21,
+		"SLOT_HAT_ORNAMENT": 22,
+		"SLOT_EARS":         23,
+		"SLOT_BROW":         24,
+		"SLOT_NOSE":         25,
+		"SLOT_LIP":          26,
+		"SLOT_BELLY":        27,
+		"SLOT_WRISTS":       28,
+		"SLOT_ANKLES":       29,
 	}
 )
 
@@ -749,6 +779,8 @@ const (
 	Refused_REASON_CANNOT_DYE Refused_Reason = 35
 	// It has this dye already.
 	Refused_REASON_SAME_DYE Refused_Reason = 36
+	// This place has to be pierced first.
+	Refused_REASON_NOT_PIERCED Refused_Reason = 37
 	// The shot or spell waited for its turn, and something came before: a newer one, a
 	// death, or another plane.
 	Refused_REASON_INTERRUPTED     Refused_Reason = 40
@@ -816,6 +848,7 @@ var (
 		34: "REASON_CANNOT_PUT",
 		35: "REASON_CANNOT_DYE",
 		36: "REASON_SAME_DYE",
+		37: "REASON_NOT_PIERCED",
 		40: "REASON_INTERRUPTED",
 		41: "REASON_TOO_LITTLE_MANA",
 		42: "REASON_NO_TARGET",
@@ -863,6 +896,7 @@ var (
 		"REASON_CANNOT_PUT":          34,
 		"REASON_CANNOT_DYE":          35,
 		"REASON_SAME_DYE":            36,
+		"REASON_NOT_PIERCED":         37,
 		"REASON_INTERRUPTED":         40,
 		"REASON_TOO_LITTLE_MANA":     41,
 		"REASON_NO_TARGET":           42,
@@ -1685,6 +1719,8 @@ const (
 	Service_KIND_WASH Service_Kind = 5
 	// Changes the look of the player's character. Accept has the choices.
 	Service_KIND_LOOK Service_Kind = 6
+	// Pierces one place of the player's character, so that jewellery can be worn there.
+	Service_KIND_PIERCE Service_Kind = 7
 )
 
 // Enum value maps for Service_Kind.
@@ -1697,6 +1733,7 @@ var (
 		4: "KIND_REPAIR",
 		5: "KIND_WASH",
 		6: "KIND_LOOK",
+		7: "KIND_PIERCE",
 	}
 	Service_Kind_value = map[string]int32{
 		"KIND_UNSPECIFIED":  0,
@@ -1706,6 +1743,7 @@ var (
 		"KIND_REPAIR":       4,
 		"KIND_WASH":         5,
 		"KIND_LOOK":         6,
+		"KIND_PIERCE":       7,
 	}
 )
 
@@ -12412,11 +12450,12 @@ const file_atrinik_play_v1alpha1_play_proto_rawDesc = "" +
 	"\arequest\x18\x01 \x01(\rR\arequest\x12\x18\n" +
 	"\aseconds\x18\x02 \x01(\rR\aseconds\" \n" +
 	"\x04Stay\x12\x18\n" +
-	"\arequest\x18\x01 \x01(\rR\arequest\"\xf0\t\n" +
+	"\arequest\x18\x01 \x01(\rR\arequest\"\x8e\n" +
+	"\n" +
 	"\aRefused\x12\x18\n" +
 	"\arequest\x18\x01 \x01(\rR\arequest\x12=\n" +
 	"\x06reason\x18\x02 \x01(\x0e2%.atrinik.play.v1alpha1.Refused.ReasonR\x06reason\x12#\n" +
-	"\rretry_seconds\x18\x03 \x01(\rR\fretrySeconds\"\xe6\b\n" +
+	"\rretry_seconds\x18\x03 \x01(\rR\fretrySeconds\"\x84\t\n" +
 	"\x06Reason\x12\x16\n" +
 	"\x12REASON_UNSPECIFIED\x10\x00\x12\x1c\n" +
 	"\x18REASON_TOO_MANY_ATTEMPTS\x10\x01\x12\x16\n" +
@@ -12446,6 +12485,7 @@ const file_atrinik_play_v1alpha1_play_proto_rawDesc = "" +
 	"\x11REASON_CANNOT_PUT\x10\"\x12\x15\n" +
 	"\x11REASON_CANNOT_DYE\x10#\x12\x13\n" +
 	"\x0fREASON_SAME_DYE\x10$\x12\x16\n" +
+	"\x12REASON_NOT_PIERCED\x10%\x12\x16\n" +
 	"\x12REASON_INTERRUPTED\x10(\x12\x1a\n" +
 	"\x16REASON_TOO_LITTLE_MANA\x10)\x12\x14\n" +
 	"\x10REASON_NO_TARGET\x10*\x12\x17\n" +
@@ -12463,7 +12503,7 @@ const file_atrinik_play_v1alpha1_play_proto_rawDesc = "" +
 	"\x14REASON_ALREADY_KNOWN\x10D\x12\x19\n" +
 	"\x15REASON_WEATHER_CALLED\x10P\x12\x1a\n" +
 	"\x16REASON_NO_WEATHER_HERE\x10Q\x12\x12\n" +
-	"\x0eREASON_TOO_WET\x10R\"\x04\b%\x10'\"\x04\b.\x10;\"\x04\bE\x10O\"\"\n" +
+	"\x0eREASON_TOO_WET\x10R\"\x04\b&\x10&\"\x04\b'\x10'\"\x04\b.\x10;\"\x04\bE\x10O\"\"\n" +
 	"\x06Saving\x12\x18\n" +
 	"\afailing\x18\x01 \x01(\bR\afailing\"_\n" +
 	"\bPosition\x12\x14\n" +
@@ -13035,14 +13075,14 @@ const file_atrinik_play_v1alpha1_play_proto_rawDesc = "" +
 	"\x04item\x18\x06 \x01(\v2\x1b.atrinik.play.v1alpha1.ItemH\x00R\x04item\x124\n" +
 	"\x05spell\x18\a \x01(\v2\x1c.atrinik.play.v1alpha1.SpellH\x00R\x05spell\x12:\n" +
 	"\aservice\x18\b \x01(\v2\x1e.atrinik.play.v1alpha1.ServiceH\x00R\aserviceB\x06\n" +
-	"\x04gets\"\xee\x02\n" +
+	"\x04gets\"\xff\x02\n" +
 	"\aService\x127\n" +
 	"\x04kind\x18\x01 \x01(\x0e2#.atrinik.play.v1alpha1.Service.KindR\x04kind\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
 	"\vdescription\x18\x03 \x01(\tR\vdescription\x12\x14\n" +
 	"\x05image\x18\x04 \x01(\tR\x05image\x12\x19\n" +
 	"\bfor_item\x18\x05 \x01(\bR\aforItem\x12<\n" +
-	"\x06offers\x18\x06 \x01(\v2$.atrinik.play.v1alpha1.PeopleChoicesR\x06offers\"\x84\x01\n" +
+	"\x06offers\x18\x06 \x01(\v2$.atrinik.play.v1alpha1.PeopleChoicesR\x06offers\"\x95\x01\n" +
 	"\x04Kind\x12\x14\n" +
 	"\x10KIND_UNSPECIFIED\x10\x00\x12\r\n" +
 	"\tKIND_HEAL\x10\x01\x12\x15\n" +
@@ -13050,7 +13090,8 @@ const file_atrinik_play_v1alpha1_play_proto_rawDesc = "" +
 	"\rKIND_IDENTIFY\x10\x03\x12\x0f\n" +
 	"\vKIND_REPAIR\x10\x04\x12\r\n" +
 	"\tKIND_WASH\x10\x05\x12\r\n" +
-	"\tKIND_LOOK\x10\x06\"G\n" +
+	"\tKIND_LOOK\x10\x06\x12\x0f\n" +
+	"\vKIND_PIERCE\x10\a\"G\n" +
 	"\x05Price\x12\x12\n" +
 	"\x04item\x18\x01 \x01(\rR\x04item\x12\x14\n" +
 	"\x05offer\x18\x02 \x01(\rR\x05offer\x12\x14\n" +
@@ -13177,7 +13218,7 @@ const file_atrinik_play_v1alpha1_play_proto_rawDesc = "" +
 	"\x10ITEM_GROUP_TOOLS\x10\t\x12\x18\n" +
 	"\x14ITEM_GROUP_MATERIALS\x10\n" +
 	"\x12\x13\n" +
-	"\x0fITEM_GROUP_KEYS\x10\v*\xf2\x02\n" +
+	"\x0fITEM_GROUP_KEYS\x10\v*\x85\x04\n" +
 	"\x04Slot\x12\x14\n" +
 	"\x10SLOT_UNSPECIFIED\x10\x00\x12\x0f\n" +
 	"\vSLOT_WEAPON\x10\x01\x12\x0f\n" +
@@ -13204,7 +13245,17 @@ const file_atrinik_play_v1alpha1_play_proto_rawDesc = "" +
 	"\rSLOT_TALISMAN\x10\x12\x12\x15\n" +
 	"\x11SLOT_UNDERCLOTHES\x10\x13\x12\x0e\n" +
 	"\n" +
-	"SLOT_SOCKS\x10\x14*\x84\x01\n" +
+	"SLOT_SOCKS\x10\x14\x12\r\n" +
+	"\tSLOT_HAIR\x10\x15\x12\x15\n" +
+	"\x11SLOT_HAT_ORNAMENT\x10\x16\x12\r\n" +
+	"\tSLOT_EARS\x10\x17\x12\r\n" +
+	"\tSLOT_BROW\x10\x18\x12\r\n" +
+	"\tSLOT_NOSE\x10\x19\x12\f\n" +
+	"\bSLOT_LIP\x10\x1a\x12\x0e\n" +
+	"\n" +
+	"SLOT_BELLY\x10\x1b\x12\x0f\n" +
+	"\vSLOT_WRISTS\x10\x1c\x12\x0f\n" +
+	"\vSLOT_ANKLES\x10\x1d*\x84\x01\n" +
 	"\aItemUse\x12\x18\n" +
 	"\x14ITEM_USE_UNSPECIFIED\x10\x00\x12\x10\n" +
 	"\fITEM_USE_EAT\x10\x01\x12\x12\n" +

@@ -8,7 +8,9 @@ import (
 )
 
 const (
-	MaximumFigureParts = 20
+	// MaximumFigureParts is what everybody has to accept. For now servers send at
+	// most 20, because older pages refuse more. spec/play.md says so.
+	MaximumFigureParts = 32
 	// MaximumFigureNameBytes limits the name of a part and of a dye.
 	MaximumFigureNameBytes = 40
 	MaximumPartColours     = 4

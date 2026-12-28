@@ -442,6 +442,8 @@ message Refused {
     REASON_CANNOT_DYE = 35;
     // It has this dye already.
     REASON_SAME_DYE = 36;
+    // This place has to be pierced first.
+    REASON_NOT_PIERCED = 37;
 
     // The shot or spell waited for its turn, and something came before: a newer one, a
     // death, or another plane.
@@ -482,7 +484,7 @@ message Refused {
     REASON_TOO_WET = 82;
 
     // Items
-    reserved 37 to 39;
+    reserved 38, 39;
     // Fighting and spells
     reserved 46 to 59;
     // Talking, journal and trade
@@ -895,6 +897,18 @@ enum Slot {
   SLOT_UNDERCLOTHES = 19;
   // Socks and stockings, under what is worn at the feet and legs.
   SLOT_SOCKS = 20;
+  // Jewellery. A pair is one item, such as two earrings.
+  SLOT_HAIR = 21;
+  // On what is worn at the head, such as a feather on a hat.
+  SLOT_HAT_ORNAMENT = 22;
+  SLOT_EARS = 23;
+  SLOT_BROW = 24;
+  SLOT_NOSE = 25;
+  SLOT_LIP = 26;
+  SLOT_BELLY = 27;
+  // Beside bracers.
+  SLOT_WRISTS = 28;
+  SLOT_ANKLES = 29;
 }
 
 // What UseItem does with an item, for the word on the button.
@@ -1679,6 +1693,8 @@ message Service {
     KIND_WASH = 5;
     // Changes the look of the player's character. Accept has the choices.
     KIND_LOOK = 6;
+    // Pierces one place of the player's character, so that jewellery can be worn there.
+    KIND_PIERCE = 7;
   }
 }
 

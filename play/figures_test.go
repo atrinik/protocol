@@ -61,7 +61,8 @@ func TestSizesOfFigures(t *testing.T) {
 		most   int
 	}{
 		{"usual", figure(10, "leg_armour", 3), 320},
-		{"largest", figure(20, strings.Repeat("n", 40), 4), 1320},
+		{"largest so far", figure(20, strings.Repeat("n", 40), 4), 1320},
+		{"largest", figure(32, strings.Repeat("n", 40), 4), 2112},
 	} {
 		if size := proto.Size(test.figure); size > test.most {
 			t.Errorf("%s: %d bytes", test.name, size)
