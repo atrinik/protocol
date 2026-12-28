@@ -121,7 +121,7 @@ of `reserved`.
 | --- | --- | --- | --- | --- |
 | `Feature` | 4 | 5; 6, 7 are free | 8, 9; 10 is free | 11, 12; 13 is free |
 | Members of `ClientMessage` and `ServerMessage` | up to 15 | 16 to 28, and 16 to 22; the rest up to 31 is free | 32 to 35; the rest up to 47 is free | 48 to 53; the rest up to 63 is free |
-| `Refused.Reason`; 1 to 9 are for all | 10 to 15; the rest up to 19 is free | 20 to 36; 37 to 39 are free | 40 to 45; the rest up to 59 is free | 60 to 68; the rest up to 79 is free |
+| `Refused.Reason`; 1 to 9 are for all | 10 to 15; the rest up to 19 is free | 20 to 37; 38 and 39 are free | 40 to 45; the rest up to 59 is free | 60 to 68; the rest up to 79 is free |
 | `Thing.Kind` | | 3 to 5 | 6 to 8, all free | 9 to 11, all free |
 | Fields of `Thing` | | 10 to 12 | 13 to 15 | 16; 17, 18 are free |
 | Fields of `Sight` | | 6, 7, both free | 8, 9 | 10, 11, both free |
@@ -179,7 +179,7 @@ and 64 of `ClientMessage`. `FEATURE_DYES` has 16, and belongs to the items other
 | `health_percent`, `Health.percent` | 0 to 100 and 5 to 100, in steps of 5 |
 | `danger` | only of a `KIND_CREATURE` |
 | `Sight.figures`, `Sight.conditions` | at most 256 each, a figure with `figure` |
-| `Figure.parts` | at most 20 |
+| `Figure.parts` | at most 32, but a server sends [at most 20](#figures) for now |
 | `FigurePart.slot` | not 0 |
 | `FigurePart.name`, and each of `Item.dyes` | at most 40 letters `a` to `z`, digits and `_`; empty means none. A part has a name or `magic` |
 | `FigurePart.colours` | at most 4, each 0 or 0x01000000 to 0x01FFFFFF |
@@ -714,6 +714,15 @@ sent before `Done` and `Dyed`. If the player leaves the world or the connection 
 - **`facts`** in `ItemDetails` have names from the [world](https://github.com/atrinik/content/blob/main/docs/WORLD_FIELDS.md),
   such as `protection.fire`, and a number in thousandths or a text. The page leaves out names that it does not know.
 
+### Piercings
+
+A server can demand that places such as ears, brow, nose, lip and belly are pierced before anything is worn there. Which places these are is up to the server.
+
+- `Wear` gets `REASON_NOT_PIERCED` where this has not been done. The item can be carried, bought and sold all the same.
+- A [service](#trade) of the kind `KIND_PIERCE` does it, once for each place. It has no `for_item`, and its name and text say which place it is for. If that is pierced already, the answer is `REASON_NOT_POSSIBLE`, and nothing is paid.
+- After that jewellery goes in and out there like anything else that is worn, without a service. The place stays pierced.
+- Others are not told which places are pierced.
+
 ### What a player may not know about items
 
 A changed client sees every message, so these rules bind the server:
@@ -761,7 +770,11 @@ Without it `figure`, `figures`, `conditions` and `dyes` are empty. A server whos
 - **A name that the page does not know** counts as empty, so its magic still shows. A part with an unknown slot is left out. In both places the
   page draws plain clothes, as where nothing is worn.
 - **`people` and `choices`** say what the player has [chosen](#choosing-a-look). Without them the page takes body, skin and hair as for everybody who has chosen nothing.
-- **What goes beyond 20 parts** the server leaves out. The same is true of more than 16 conditions.
+- **Jewellery** comes before socks, in the order hair, hat ornament, ears, wrists, ankles. What is worn at brow, nose, lip and belly is not told, because it is too small to see.
+  The page draws `SLOT_HAT_ORNAMENT` only on a hat. These places came later too, so an older page leaves them out.
+- **What goes beyond 20 parts** the server leaves out. A page has to accept 32, so that servers can send more later. Pages from before December 2026
+  take a figure with more than 20 for a bad message and end the connection. A server must therefore not send more before it can tell such pages apart.
+- **More than 16 conditions** are left out as well.
 
 Creatures and townspeople have no figure. The page draws whatever has none as before, by its `animation`.
 
@@ -776,7 +789,7 @@ slowness, fear, blindness. The page ignores those that it does not know, and 0. 
 - A `Thing` that is sent again has its figure and conditions again, because it replaces all. The figure is never left out: it is the one that
   was told last, or the newest, which then counts as told.
 - **Figures of others may come late.** The server tells one at most once a second, and in a crowd spreads newcomers and new figures
-  over several ticks. A figure of 10 parts has about 300 bytes, and the largest 1590. So 200 newcomers may not fit into one message. The own figure
+  over several ticks. A figure of 10 parts has about 300 bytes, and the largest 1590 with 20 parts. So 200 newcomers may not fit into one message. The own figure
   comes at once. Conditions come in the same tick, for at most 200 things; the rest follow in the next.
 
 ### What a player may not know from looks
