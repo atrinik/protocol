@@ -976,7 +976,7 @@ together. Each gets `Done` or `Refused`. Only `Shoot` and `Cast` can get theirs 
   - If the shot waits for the last action anyway, the drawing begins so early that it ends together with that. Only a `Shoot` that comes too late for this flies later.
   - A newer `Shoot` with the bow takes over the drawing, and a `Cast` ends it. Walking and being hit do not end it. The arrow is used up only when it flies.
   - Until then the character strikes nobody, and an item whose spell flies gets `REASON_NOT_POSSIBLE`. If something else that shoots takes the place of
-    the bow, the shot gets `REASON_INTERRUPTED`.
+    the bow while it is drawn, the shot gets `REASON_INTERRUPTED`.
 - **While the last action is not over** or a bow is drawn, the newest `Shoot` or `Cast` waits for its turn. It then goes before the next strike,
   so whoever attacks can still cast. The answer comes when its turn has come, and holds up no other request. What it needs is checked when
   it arrives and again at its turn. Where it goes is settled when it arrives, also without `thing` and `direction`: a target picked later
