@@ -974,12 +974,18 @@ together. Each gets `Done` or `Refused`. Only `Shoot` and `Cast` can get theirs 
 - **A bow is drawn before each arrow.** [`KIND_DRAW`](#what-happens) says so to everybody in sight. The shot waits for as long, by the rules
   for waiting that follow, also if no action came before. `busy_ticks` begin when the arrow flies.
   - If the shot waits for the last action anyway, the drawing begins so early that it ends together with that. Only a `Shoot` that comes too late for this flies later.
-  - A newer `Shoot` with the bow takes over the drawing, and a `Cast` ends it. Walking and being hit do not end it. The arrow is used up only when it flies.
+  - A newer `Shoot` with the bow takes over the drawing, and a `Cast` ends it. Steps and being hit do not end it. The arrow is used up only when it flies.
   - Until then the character strikes nobody, and an item whose spell flies gets `REASON_NOT_POSSIBLE`. If something else that shoots takes the place of
     the bow while it is drawn, the shot gets `REASON_INTERRUPTED`.
+- **Whoever shoots or casts stands still**: while the bow is drawn, and for 6 ticks from `KIND_SHOOT` or `KIND_CAST` on. So a step can lead somewhere again in the
+  sixth tick after that of the act. This holds for `Shoot`, `Cast` and an item whose spell flies, not for strikes.
+  - The server uses steps meanwhile as if they were 0, 0. They count as used in `last_step`, and are neither refused nor kept. Those that had arrived when the standing began still count.
+  - It ends at once if the drawing comes to nothing, and with an `Arrived`.
+  - No message says so. The browser sends steps with 0, 0 by itself, from before the server begins until after it ends. Otherwise the player is corrected. It
+    knows when a shot that waits begins: when `busy_ticks` are over, or as much earlier as the drawing takes.
 - **While the last action is not over** or a bow is drawn, the newest `Shoot` or `Cast` waits for its turn. It then goes before the next strike,
   so whoever attacks can still cast. The answer comes when its turn has come, and holds up no other request. What it needs is checked when
-  it arrives and again at its turn. Where it goes is settled when it arrives, also without `thing` and `direction`: a target picked later
+  it arrives, for a bow also when the drawing begins, and again at its turn. Where it goes is settled when it arrives, also without `thing` and `direction`: a target picked later
   changes nothing. If the settled target is gone at its turn, the answer is `REASON_GONE`.
 - **Only one waits.** A newer `Shoot` or `Cast` that is not refused when it arrives takes its place, and the older one gets
   `REASON_INTERRUPTED`. So does one that waits when the character dies or gets to another plane. If the player leaves the world or the
