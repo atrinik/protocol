@@ -493,7 +493,8 @@ give the tag `ground` to everything that people can stand on, such as a wooden f
 
 `Positions` says where things in sight are that moved in this tick, and where the player
 is. What does not fit into one message goes into another one with the same tick. The
-player's own character is only in `self`; the browser turns it the way it walks. The
+player's own character is only in `self`; the browser turns it the way it walks, and
+[to what it shoots at](#requests-in-a-fight). The
 browser ignores:
 
 - the whole message, if `arrival` is not that of the last `Arrived`;
@@ -945,7 +946,7 @@ the target: whoever is attacked while `attacks` is set, and has no target, gets 
 Without `attacks` being hit changes nothing here.
 
 - While `attacks` is set, the character strikes whenever the target is within reach, nothing is between them, and the
-  last action is over. The player walks freely meanwhile. A strike has no answer of its own.
+  last action is over. The player walks freely meanwhile, except to [shoot or cast](#requests-in-a-fight). A strike has no answer of its own.
 - A player can be a target too, for a spell that helps. To attack someone without `can_be_attacked` is refused with
   `REASON_WRONG_TARGET`.
 - `attack` without a target stands ready: the next target is attacked at once.
@@ -984,8 +985,16 @@ together. Each gets `Done` or `Refused`. Only a `Shoot` with a bow can get its a
   - A newer `Shoot` with the bow takes over the drawing, which takes no longer by that. A `Cast` ends it. Both only if they are not refused. Then the older `Shoot` gets `REASON_INTERRUPTED`. So
     does one whose character sits down, dies or gets to another plane, or if something else that shoots takes the place of the bow.
     If the player leaves the world or the connection breaks, it is dropped without an answer.
-  - Walking and being hit do not end the drawing. The arrow is used up only when it flies.
+  - Steps and being hit do not end the drawing. The arrow is used up only when it flies.
   - Until then the character strikes nobody, and an item whose spell flies gets `REASON_NOT_POSSIBLE`.
+- **Whoever shoots or casts stands still**: while the bow is drawn, for 6 ticks from `KIND_SHOOT` on, and for 12 from `KIND_CAST` on. So a step can lead somewhere
+  again in the sixth tick after that of a shot, and in the twelfth after that of a spell. Wands and rods are shots. This holds for `Shoot`, `Cast` and an item whose spell flies, not for strikes.
+  - The server uses steps meanwhile as if they were 0, 0. They count as used in `last_step`, and are neither refused nor kept. Those that had arrived when the standing began still count.
+  - The later end counts if one act follows another. It ends at once if the drawing comes to nothing and no act before still holds, when the character dies, and with an `Arrived`. An exit within the plane does not end it.
+  - The character turns to where something flies: at `KIND_DRAW` and again at `KIND_SHOOT`, or at `KIND_CAST`. A spell that helps turns nobody. Others are told in `Positions`, and for
+    the player's own character the browser does it.
+  - No message says so. The browser sends steps with 0, 0 by itself from the `Shoot`, the `Cast` or the use of such an item on until after it ends. Otherwise the player is corrected. If the answer is a
+    `Refused`, the character can walk on at once, unless an act before still holds.
 - An item, spell or thing that is not there gets `REASON_GONE`. A line without a target and without `at` gets `REASON_NO_TARGET`.
 - **Quick slots** are kept with the character. The server remembers which kind of item is in one. If its stack gets another
   number or the character has none left, it sends the slot again: then with `name` and `image` instead of `item`, until there is one again.
@@ -1067,7 +1076,7 @@ browser made before the request, also one with 0, 0.
 
 **What makes it stand up**, whether it is seated or still sitting down. All but the first also drop a `Sit` that waits.
 
-- A step after `last_step` that is not 0, 0, also if something is in the way. A `Sit` that waits for a still later step goes on waiting.
+- A step after `last_step` that is not 0, 0, also if something is in the way. One that is used as 0, 0 after a shot or spell does not count. A `Sit` that waits for a still later step goes on waiting.
 - `Target` with `attack`, `Shoot` and `Cast`, unless they are refused when they arrive. Also using an item whose spell flies, because that is an action like a shot. Other items are not.
 - An exit that takes the character along, death, and whatever else puts it elsewhere.
 - A hit, as said [below](#a-hit-on-somebody-who-sits).
