@@ -493,7 +493,8 @@ give the tag `ground` to everything that people can stand on, such as a wooden f
 
 `Positions` says where things in sight are that moved in this tick, and where the player
 is. What does not fit into one message goes into another one with the same tick. The
-player's own character is only in `self`; the browser turns it the way it walks. The
+player's own character is only in `self`; the browser turns it the way it walks, and
+[to what it shoots at](#requests-in-a-fight). The
 browser ignores:
 
 - the whole message, if `arrival` is not that of the last `Arrived`;
@@ -990,7 +991,9 @@ together. Each gets `Done` or `Refused`. Only a `Shoot` with a bow can get its a
   again in the sixth tick after that of a shot, and in the twelfth after that of a spell. Wands and rods are shots. This holds for `Shoot`, `Cast` and an item whose spell flies, not for strikes.
   - The server uses steps meanwhile as if they were 0, 0. They count as used in `last_step`, and are neither refused nor kept. Those that had arrived when the standing began still count.
   - The later end counts if one act follows another. It ends at once if the drawing comes to nothing and no act before still holds, when the character dies, and with an `Arrived`. An exit within the plane does not end it.
-  - No message says so. The browser sends steps with 0, 0 by itself from the `Shoot` or `Cast` on until after it ends. Otherwise the player is corrected. If the answer is a
+  - The character turns to where something flies: at `KIND_DRAW` and again at `KIND_SHOOT`, or at `KIND_CAST`. A spell that helps turns nobody. Others are told in `Positions`, and for
+    the player's own character the browser does it.
+  - No message says so. The browser sends steps with 0, 0 by itself from the `Shoot`, the `Cast` or the use of such an item on until after it ends. Otherwise the player is corrected. If the answer is a
     `Refused`, the character can walk on at once, unless an act before still holds.
 - An item, spell or thing that is not there gets `REASON_GONE`. A line without a target and without `at` gets `REASON_NO_TARGET`.
 - **Quick slots** are kept with the character. The server remembers which kind of item is in one. If its stack gets another
