@@ -941,7 +941,8 @@ plane changes nothing about it. The browser forgets everything here when it gets
 
 `Target` picks a creature or player in sight, or nobody, and says whether to attack. `Targeted` says what the
 character has now. It comes after every change, before the `Done` of the `Target` that made it, and also when the server changes
-the target: whoever is attacked and has none gets the attacker as target, if that one is in sight.
+the target: whoever is attacked while `attacks` is set, and has no target, gets the attacker as target, if that one is in sight.
+Without `attacks` being hit changes nothing here.
 
 - While `attacks` is set, the character strikes whenever the target is within reach, nothing is between them, and the
   last action is over. The player walks freely meanwhile, except to [shoot or cast](#requests-in-a-fight). A strike has no answer of its own.
@@ -956,7 +957,7 @@ the target: whoever is attacked and has none gets the attacker as target, if tha
 ### Requests in a fight
 
 They follow the rules of the [requests about items](#requests-about-items): one count, one order, and at most 16 waiting
-together. Each gets `Done` or `Refused`. Only `Shoot` and `Cast` can get theirs later, as said below.
+together. Each gets `Done` or `Refused`. Only a `Shoot` with a bow can get its answer later, as said below.
 
 | Request | Does |
 | --- | --- |
@@ -971,25 +972,26 @@ together. Each gets `Done` or `Refused`. Only `Shoot` and `Cast` can get theirs 
 - **`REASON_WRONG_TARGET`** is the answer if a shot or a spell with `AIM_LINE` goes to somebody without `can_be_attacked`, the player's own character
   included, and if the `thing` for an `AIM_PLAYER` is no player.
 - **`Done`** says that the shot or spell is on its way, not that it hits.
-- **A bow is drawn before each arrow.** [`KIND_DRAW`](#what-happens) says so to everybody in sight. The shot waits for as long, by the rules
-  for waiting that follow, also if no action came before. `busy_ticks` begin when the arrow flies.
-  - If the shot waits for the last action anyway, the drawing begins so early that it ends together with that. Only a `Shoot` that comes too late for this flies later.
-  - A newer `Shoot` with the bow takes over the drawing, and a `Cast` ends it. Steps and being hit do not end it. The arrow is used up only when it flies.
-  - Until then the character strikes nobody, and an item whose spell flies gets `REASON_NOT_POSSIBLE`. If something else that shoots takes the place of
-    the bow while it is drawn, the shot gets `REASON_INTERRUPTED`.
+- **Nothing waits for the last action.** A `Shoot` or `Cast` that comes before it is over gets `REASON_INTERRUPTED` at once. It costs nothing and
+  changes nothing, so a page need not show it. If something else is wrong too, such as too little mana, that is the reason.
+  The same holds until the browser has been told of an `Arrived`. An item whose spell flies always gets `REASON_NOT_POSSIBLE` before the last action is over.
+  Only a `Shoot` with a bow can come earlier, by as many ticks as its drawing takes. So the arrow can fly as soon as the last action is over.
+  While `attacks` is set and the target is within reach, the next strike begins as soon as the last is over. So the player has to switch `attacks` off to cast or throw.
+- **A bow is drawn before each arrow.** [`KIND_DRAW`](#what-happens) says so to everybody in sight. The arrow flies when it is drawn, and `busy_ticks` begin then.
+  - The answer to the `Shoot` comes when the arrow flies, or when it is certain that it does not. It holds up no other request.
+  - What the shot needs is checked when the `Shoot` arrives and again when the arrow would fly. Where it goes is settled when the `Shoot` arrives, also without `thing` and
+    `direction`: a target picked later changes nothing. If the settled target is gone, the answer is `REASON_GONE`.
+  - A newer `Shoot` with the bow takes over the drawing, which takes no longer by that. A `Cast` ends it. Both only if they are not refused. Then the older `Shoot` gets `REASON_INTERRUPTED`. So
+    does one whose character sits down, dies or gets to another plane, or if something else that shoots takes the place of the bow.
+    If the player leaves the world or the connection breaks, it is dropped without an answer.
+  - Steps and being hit do not end the drawing. The arrow is used up only when it flies.
+  - Until then the character strikes nobody, and an item whose spell flies gets `REASON_NOT_POSSIBLE`.
 - **Whoever shoots or casts stands still**: while the bow is drawn, for 6 ticks from `KIND_SHOOT` on, and for 12 from `KIND_CAST` on. So a step can lead somewhere
   again in the sixth tick after that of a shot, and in the twelfth after that of a spell. Wands and rods are shots. This holds for `Shoot`, `Cast` and an item whose spell flies, not for strikes.
   - The server uses steps meanwhile as if they were 0, 0. They count as used in `last_step`, and are neither refused nor kept. Those that had arrived when the standing began still count.
   - The later end counts if one act follows another. It ends at once if the drawing comes to nothing and no act before still holds, when the character dies, and with an `Arrived`. An exit within the plane does not end it.
-  - No message says so. The browser sends steps with 0, 0 by itself, from before the server begins until after it ends. Otherwise the player is corrected. It
-    knows when a shot that waits begins: when `busy_ticks` are over, or as much earlier as the drawing takes.
-- **While the last action is not over** or a bow is drawn, the newest `Shoot` or `Cast` waits for its turn. It then goes before the next strike,
-  so whoever attacks can still cast. The answer comes when its turn has come, and holds up no other request. What it needs is checked when
-  it arrives, for a bow also when the drawing begins, and again at its turn. Where it goes is settled when it arrives, also without `thing` and `direction`: a target picked later
-  changes nothing. If the settled target is gone at its turn, the answer is `REASON_GONE`.
-- **Only one waits.** A newer `Shoot` or `Cast` that is not refused when it arrives takes its place, and the older one gets
-  `REASON_INTERRUPTED`. So does one that waits when the character dies or gets to another plane. If the player leaves the world or the
-  connection breaks, it is dropped without an answer.
+  - No message says so. The browser sends steps with 0, 0 by itself from the `Shoot` or `Cast` on until after it ends. Otherwise the player is corrected. If the answer is a
+    `Refused`, the character can walk on at once, unless an act before still holds.
 - An item, spell or thing that is not there gets `REASON_GONE`. A line without a target and without `at` gets `REASON_NO_TARGET`.
 - **Quick slots** are kept with the character. The server remembers which kind of item is in one. If its stack gets another
   number or the character has none left, it sends the slot again: then with `name` and `image` instead of `item`, until there is one again.
@@ -1057,7 +1059,7 @@ to decide. Without the feature `sitting` is empty, so somebody who sits seems to
 character sits already. That is only so when `sitting` says it, which can come after `Done`, or never if the player has walked on.
 
 - **With `down`** the character sits down once its turn has come, as said next. The attack ends as soon as the request arrives: the target stays, and `Targeted` comes
-  without `attacks`. A `Shoot` or `Cast` that waits gets `REASON_INTERRUPTED`.
+  without `attacks`. A `Shoot` for which a bow is drawn gets `REASON_INTERRUPTED`.
 - **Without `down`** it stands up at once, and a `Sit` that waits is dropped. `last_step` does not count then.
 
 **The turn of a `Sit`.** Steps can arrive later than a request that was sent after them, or earlier than one that was sent before them. So `last_step` names the last step that the
