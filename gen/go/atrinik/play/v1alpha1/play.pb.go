@@ -781,8 +781,8 @@ const (
 	Refused_REASON_SAME_DYE Refused_Reason = 36
 	// This place has to be pierced first.
 	Refused_REASON_NOT_PIERCED Refused_Reason = 37
-	// The shot or spell waited for its turn, and something came before: a newer one, a
-	// death, or another plane.
+	// The shot or spell came before the last action was over. Or a bow was drawn for it,
+	// and something came before the arrow flew: a newer one, a death, or another plane.
 	Refused_REASON_INTERRUPTED     Refused_Reason = 40
 	Refused_REASON_TOO_LITTLE_MANA Refused_Reason = 41
 	// This needs a target, and the player has none.
@@ -9469,7 +9469,8 @@ func (x *Targeted) GetAttacks() bool {
 	return false
 }
 
-// Shoots or throws once with what is worn at SLOT_RANGED.
+// Shoots or throws once with what is worn at SLOT_RANGED. It does not wait until the last
+// action is over, but is refused before.
 type Shoot struct {
 	state   protoimpl.MessageState `protogen:"open.v1"`
 	Request uint32                 `protobuf:"varint,1,opt,name=request,proto3" json:"request,omitempty"`
@@ -9563,7 +9564,7 @@ func (*Shoot_Thing) isShoot_At() {}
 
 func (*Shoot_Direction) isShoot_At() {}
 
-// Casts a spell once. Like Shoot, it waits until the last action is over.
+// Casts a spell once. Like Shoot, it is refused before the last action is over.
 type Cast struct {
 	state   protoimpl.MessageState `protogen:"open.v1"`
 	Request uint32                 `protobuf:"varint,1,opt,name=request,proto3" json:"request,omitempty"`

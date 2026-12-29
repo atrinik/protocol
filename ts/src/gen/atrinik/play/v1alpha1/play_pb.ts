@@ -1561,8 +1561,8 @@ export const Refused_Reason = {
   NOT_PIERCED: 37,
 
   /**
-   * The shot or spell waited for its turn, and something came before: a newer one, a
-   * death, or another plane.
+   * The shot or spell came before the last action was over. Or a bow was drawn for it,
+   * and something came before the arrow flew: a newer one, a death, or another plane.
    *
    * @generated from enum value: REASON_INTERRUPTED = 40;
    */
@@ -4654,7 +4654,8 @@ export const TargetedSchema: GenMessage<Targeted> = /*@__PURE__*/
   messageDesc(file_atrinik_play_v1alpha1_play, 91);
 
 /**
- * Shoots or throws once with what is worn at SLOT_RANGED.
+ * Shoots or throws once with what is worn at SLOT_RANGED. It does not wait until the last
+ * action is over, but is refused before.
  *
  * @generated from message atrinik.play.v1alpha1.Shoot
  */
@@ -4694,7 +4695,7 @@ export const ShootSchema: GenMessage<Shoot> = /*@__PURE__*/
   messageDesc(file_atrinik_play_v1alpha1_play, 92);
 
 /**
- * Casts a spell once. Like Shoot, it waits until the last action is over.
+ * Casts a spell once. Like Shoot, it is refused before the last action is over.
  *
  * @generated from message atrinik.play.v1alpha1.Cast
  */
